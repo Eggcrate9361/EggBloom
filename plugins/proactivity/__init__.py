@@ -468,6 +468,16 @@ def _deliver(action: Dict[str, Any]):
             _ledger.mark_fired(dk, now)
             _ledger.save()
         _save_runtime()
+        # 2026-12-09 S4：主动层也记一次决策，撞车只记不裁（见 harness/conflict.py）
+        try:
+            from harness import conflict as _cf
+            _c = _cf.note("%s:%s" % (scene, target), "proactivity",
+                          str(action.get("action") or act))
+            if _c:
+                _log("[冲突] %s 与 proactivity 相隔 %.0f 秒对 %s 各做了一次动作（只记录）"
+                     % (_c["first"]["source"], _c["gap_s"], _c["key"]), "warn")
+        except Exception:
+            pass
         _log("[主动] %s(%s) → %s:%s｜%s" % (
             obs.get("kind"), act, scene, target, text[:40] or "(无文案)"))
     finally:

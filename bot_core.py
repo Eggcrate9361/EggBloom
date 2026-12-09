@@ -283,6 +283,27 @@ def _with_outbound_origin(origin: str, fn, *args, **kwargs):
         _ol.reset(tok)
 
 
+def _note_decision(scene: str, target: str, source: str, action: str) -> None:
+    """第 3 步 S4：记一次决策；同一会话 60 秒内被**不同来源**各做一次 → 写一行冲突。
+
+    ★ 只记不裁：不拦任何一条发送。现在没有冲突样本，阈值和谁让路都该从数据里来。
+    写 data/conflicts.jsonl，一行一个 JSON；进程内表由 harness.conflict 维护。
+    """
+    try:
+        from harness import conflict as _cf
+        c = _cf.note("%s:%s" % (scene, target), source, action)
+        if not c:
+            return
+        log("[冲突] %s 与 %s 相隔 %.0f 秒对 %s 各做了一次动作（只记录，未拦截）" % (
+            c["first"]["source"], c["second"]["source"], c["gap_s"], c["key"]))
+        p = os.path.join(_USER_DATA_ROOT, "data", "conflicts.jsonl")
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "a", encoding="utf-8") as f:
+            f.write(json.dumps(dict(c, ts=time.time()), ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+
+
 def _note_self_action(kind: str, *, text: str = "", scene: str = "",
                       target: str = "", group_id: str = "", detail: str = "",
                       source: str = "", ref: str = "",
@@ -4468,6 +4489,7 @@ def _record_bot_group_msg(group_id, text):
                        detail=str(text)[:40])
     except Exception:
         pass
+    _note_decision("group", str(group_id), "chat", "reply")
     try:
         gh = group_chat_history.setdefault(group_id, [])
         gh.append({"role": "assistant", "content": str(text)[:_hist_chars()],
@@ -21950,6 +21972,7 @@ def main():
                                        detail=str(_pm_text)[:40])
                         except Exception:
                             pass
+                        _note_decision("private", str(sender), "chat", "reply")
                         # C2 存储对齐：私聊截断 60→24 轮（组装只取最近10轮，储存更多纯占内存+IO）
                         chat_history[sender] = ch[-_PRIVATE_HISTORY_CAP:]
                         # ★ 2026-11-16（路线图 3.3）：SuperMemory 同样在发送成功后提交，

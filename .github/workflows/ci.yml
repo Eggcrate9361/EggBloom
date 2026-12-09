@@ -120,6 +120,7 @@ jobs:
             "test_proactive_premodel",
             "test_proactive_action",
             "test_pending_stale",
+            "test_conflict",
             "test_private_policy",
             "test_humanness_engineering",
             "test_ego_topic_real",
