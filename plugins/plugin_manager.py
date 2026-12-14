@@ -476,11 +476,15 @@ class PluginManager:
         fn = (entry.get("hooks") or {}).get(hook_name)
         if not callable(fn):
             return None
+        _t0 = time.perf_counter()
         try:
             return fn(ctx, **kwargs) if kwargs else fn(ctx)
         except Exception as e:
             print(f"[Plugin:{name}] {hook_name} 异常: {e}")
             return None
+        finally:
+            self._record_hook(name, hook_name,
+                              (time.perf_counter() - _t0) * 1000.0)
 
     def has_typed_hook(self, hook_name: str) -> bool:
         """是否有已启用的 spec 插件注册了指定类型化钩子。"""
@@ -501,12 +505,16 @@ class PluginManager:
                 candidates.append((int(e.get("meta", {}).get("priority") or 50), name, fn, e.get("ctx")))
         candidates.sort(key=lambda x: x[0])
         for _, name, fn, ctx in candidates:
+            _t0 = time.perf_counter()
             try:
                 r = fn(ctx, **kwargs) if kwargs else fn(ctx)
                 if r is not None:
                     return r
             except Exception as e:
                 print(f"[Plugin:{name}] {hook_name} 异常: {e}")
+            finally:
+                self._record_hook(name, hook_name,
+                                  (time.perf_counter() - _t0) * 1000.0)
         return None
 
     def execute_typed_hooks(self, hook_name: str, **kwargs) -> List[Tuple[str, Any]]:
@@ -521,10 +529,14 @@ class PluginManager:
                 candidates.append((int(e.get("meta", {}).get("priority") or 50), name, fn, e.get("ctx")))
         candidates.sort(key=lambda x: x[0])
         for _, name, fn, ctx in candidates:
+            _t0 = time.perf_counter()
             try:
                 results.append((name, fn(ctx, **kwargs) if kwargs else fn(ctx)))
             except Exception as e:
                 print(f"[Plugin:{name}] {hook_name} 异常: {e}")
+            finally:
+                self._record_hook(name, hook_name,
+                                  (time.perf_counter() - _t0) * 1000.0)
         return results
 
     def unload(self, name: str, force: bool = False) -> bool:
@@ -777,16 +789,64 @@ class PluginManager:
 
         return None
 
-    def _invoke_hook(self, name: str, hook_func: Callable, kwargs: dict):
+    # ── 钩子耗时记账（2026-12-14，先记不裁）─────────────────────
+    #: 单次钩子调用超过这个毫秒数就打一行慢日志。**只记录，不中断、不降级**——
+    #: 没有分布数据之前加超时等于拍脑袋（见 plugins 架构现状 §7）。
+    SLOW_HOOK_MS = 1500.0
+
+    def _hook_stats_dict(self) -> dict:
+        d = getattr(self, "_hook_stats", None)
+        if d is None:
+            d = {}
+            self._hook_stats = d
+        return d
+
+    def _record_hook(self, name: str, hook_name: str, ms: float) -> None:
+        """记一次钩子耗时。永不抛异常——记账坏了也不能影响主链。"""
+        try:
+            key = "%s|%s" % (name, hook_name or "?")
+            st = self._hook_stats_dict().setdefault(
+                key, {"count": 0, "total_ms": 0.0, "max_ms": 0.0,
+                      "last_ms": 0.0, "slow": 0})
+            st["count"] += 1
+            st["total_ms"] = round(st["total_ms"] + ms, 1)
+            st["last_ms"] = round(ms, 1)
+            if ms > st["max_ms"]:
+                st["max_ms"] = round(ms, 1)
+            if ms >= self.SLOW_HOOK_MS:
+                st["slow"] += 1
+                print(f"[Plugin:{name}] {hook_name or '?'} 耗时 {ms:.0f}ms"
+                      f"（慢，仅记录，未中断）")
+        except Exception:
+            pass
+
+    def hook_stats(self) -> dict:
+        """各插件各钩子的耗时统计（副本）。key = "插件|钩子"。"""
+        return {k: dict(v) for k, v in self._hook_stats_dict().items()}
+
+    def dump_hook_stats(self, path: str) -> bool:
+        """把统计写到 JSON 文件，失败返回 False。"""
+        try:
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(self.hook_stats(), f, ensure_ascii=False, indent=1)
+            return True
+        except Exception:
+            return False
+
+    def _invoke_hook(self, name: str, hook_func: Callable, kwargs: dict,
+                     hook_name: str = ""):
         """调用一次钩子并**计入在途**（供卸载的 fail-closed 判断，不变量 A14）。"""
         with _INFLIGHT_CV:
             _INFLIGHT[name] = _INFLIGHT.get(name, 0) + 1
+        _t0 = time.perf_counter()
         try:
             return hook_func(**kwargs)
         finally:
             with _INFLIGHT_CV:
                 _INFLIGHT[name] = max(0, _INFLIGHT.get(name, 1) - 1)
                 _INFLIGHT_CV.notify_all()
+            self._record_hook(name, hook_name,
+                              (time.perf_counter() - _t0) * 1000.0)
 
     def inflight_count(self, name: str) -> int:
         """该插件当前正在执行的钩子数（0 = 完全静止）。"""
@@ -828,7 +888,7 @@ class PluginManager:
         results: List[Tuple[str, Any]] = []
         for priority, name, hook_func in self._hook_candidates(hook_name):
             try:
-                result = self._invoke_hook(name, hook_func, kwargs)
+                result = self._invoke_hook(name, hook_func, kwargs, hook_name)
                 if result is not None:
                     results.append((name, result))
             except Exception as e:
@@ -860,7 +920,7 @@ class PluginManager:
             call_kwargs = dict(kwargs)
             call_kwargs[text_key] = cur
             try:
-                r = self._invoke_hook(name, hook_func, call_kwargs)
+                r = self._invoke_hook(name, hook_func, call_kwargs, hook_name)
             except Exception as e:
                 print(f"[Plugin:{name}] hook {hook_name} 异常: {e}")
                 continue
@@ -902,7 +962,7 @@ class PluginManager:
             if semantics == "waterfall":
                 call_kwargs["carry"] = carry
             try:
-                result = self._invoke_hook(name, hook_func, call_kwargs)
+                result = self._invoke_hook(name, hook_func, call_kwargs, hook_name)
             except Exception as e:
                 # 三档共同兜底：单个插件异常绝不影响其它环与主流程
                 print(f"[Plugin:{name}] hook {hook_name}（{semantics}）异常: {e}")
