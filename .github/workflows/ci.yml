@@ -122,6 +122,7 @@ jobs:
             "test_pending_stale",
             "test_conflict",
             "test_plugin_hook_timing",
+            "test_plugin_permissions_report",
             "test_private_policy",
             "test_humanness_engineering",
             "test_ego_topic_real",

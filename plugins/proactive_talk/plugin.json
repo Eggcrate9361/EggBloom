@@ -5,5 +5,10 @@
   "priority": 90,
   "default_enabled": true,
   "merged_into": "proactivity",
-  "hidden": true
+  "hidden": true,
+  "permissions": [
+    "ai",
+    "network",
+    "send"
+  ]
 }

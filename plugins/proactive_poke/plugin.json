@@ -15,5 +15,8 @@
     "group": "触达"
   },
   "merged_into": "proactivity",
-  "hidden": true
+  "hidden": true,
+  "permissions": [
+    "send"
+  ]
 }

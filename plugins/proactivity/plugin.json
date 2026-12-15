@@ -5,7 +5,11 @@
   "description": "观察会话状态（未回应 / 被@没回 / 未兑现话头 / 撤回），规则+模型混合判断后统一预算下主动反馈",
   "provides": [],
   "requires": [],
-  "permissions": ["read"],
+  "permissions": [
+    "read",
+    "ai",
+    "send"
+  ],
   "scope": "global",
   "priority": 80,
   "default_enabled": true
