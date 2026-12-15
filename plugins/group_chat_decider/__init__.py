@@ -1862,6 +1862,13 @@ def _before_reply_impl(message: str = "", group_id: str = "", context: dict = No
         return None
     if not message or not message.strip():
         return None
+    # ★ 2026-12-15：私聊没有群上下文——直接让过。
+    #   私聊主链也会把 before_reply 派给所有旧式插件（pm.execute_hooks），但
+    #   _run_ego_before_reply 只收 plugin_name == "ego" 的注入，本插件的返回值被丢掉。
+    #   真机日志（12-15 私聊 4 轮）：每轮白跑一次决策模型 1777–2305ms / ~0.004 元，
+    #   还以 group_id="" 的 "__no_group__" 键污染决策锁与缓存。没有群号就不是群聊决策。
+    if not str(group_id or "").strip():
+        return None
 
     ctx = context or {}
 
