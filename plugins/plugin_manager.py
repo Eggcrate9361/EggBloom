@@ -907,11 +907,18 @@ class PluginManager:
                 _INFLIGHT_CV.wait(remain)
             return True
 
-    def _hook_candidates(self, hook_name: str):
+    def _hook_candidates(self, hook_name: str, only=None):
         """钩子候选，按 priority 升序。execute_hooks 与三档语义共用同一筛选，
-        避免两套筛选各自漂移（这正是 N2 类问题的成因）。"""
+        避免两套筛选各自漂移（这正是 N2 类问题的成因）。
+
+        only —— 可选插件名集合（2026-12-15）：只取集合内的插件。
+        私聊主链只需要 ego 的 before_reply，其余旧式插件的返回值会被丢，
+        不该再让它们白跑（web_search/bili 等还会去拉网）。
+        """
         candidates = []
         for name, entry in self._plugins.items():
+            if only is not None and name not in only:
+                continue
             if not entry["meta"].get("enabled", False):
                 continue
             hook_func = entry["hooks"].get(hook_name)
@@ -921,7 +928,7 @@ class PluginManager:
         candidates.sort(key=lambda x: x[0])
         return candidates
 
-    def execute_hooks(self, hook_name: str, **kwargs) -> List[Tuple[str, Any]]:
+    def execute_hooks(self, hook_name: str, only=None, **kwargs) -> List[Tuple[str, Any]]:
         """
         执行指定钩子，返回所有非 None 结果。
         结果按 (plugin_name, result) 组织，保持 priority 升序。
@@ -929,7 +936,7 @@ class PluginManager:
         （旧语义：只做「收集」。三档拦截语义见 execute_hooks_semantic。）
         """
         results: List[Tuple[str, Any]] = []
-        for priority, name, hook_func in self._hook_candidates(hook_name):
+        for priority, name, hook_func in self._hook_candidates(hook_name, only=only):
             try:
                 result = self._invoke_hook(name, hook_func, kwargs, hook_name)
                 if result is not None:

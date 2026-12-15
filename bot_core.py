@@ -758,7 +758,12 @@ def _run_ego_before_reply(message: str, group_id: str = "", ctx: Optional[dict] 
         pm = get_plugin_manager()
         if pm is None or not pm.has_hook("before_reply"):
             return "", None
-        interventions = pm.execute_hooks("before_reply", message=message, group_id=group_id, context=ctx or {})
+        # 2026-12-15：只派给 ego。私聊侧只收 plugin_name == "ego" 的注入，
+        # 其它旧式 before_reply（web_search/bili/schedule/vitals…）结果被丢，
+        # 再让它们跑等于白做（web_search/bili 会去拉网）。群聊路径不受影响。
+        interventions = pm.execute_hooks("before_reply", only={"ego"},
+                                         message=message, group_id=group_id,
+                                         context=ctx or {})
         # ── typed 钩子并列派发（ABI v2 的 on_before_reply，此前从未被调用）──
         # 与旧式**并列**收集，不动上面那行；下面同一循环按同一协议处理两者，
         # 避免"两套 skip/inject 各管一段"导致的行为分叉。
