@@ -49,6 +49,7 @@ jobs:
             "test_typing_delay",
             "test_dev_watch",
             "test_decider_degrade",
+            "test_decider_skips_private",
             "test_decider_pacing",
             "test_group_decider_logic",
             "test_memory_feed",
