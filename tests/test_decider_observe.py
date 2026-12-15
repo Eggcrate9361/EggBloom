@@ -80,7 +80,18 @@ def main():
     print("\n[2] observe 真的会中断本轮")
     # 关键：读到了却不用，等于没修。必须能看到 _schedule_observe + return。
     check("裁决循环里会排观察窗口", "_schedule_observe(" in body, "")
-    seg = body[body.find("_obs_after > 0"):][:600] if "_obs_after > 0" in body else ""
+    # 2026-12-15：原来固定取 600 字窗口——2026-10-25 之后 observe 分支里加了
+    # trace_note / keep 字典等，return 被挤出窗口就误报。改成取
+    # 「从 _obs_after > 0 到下一个同级块 if inject_parts:」之间的整段分支。
+    _obs_i = body.find("_obs_after > 0")
+    if _obs_i >= 0:
+        _rest = body[_obs_i:]
+        _cut = _rest.find("\n                    if inject_parts:")
+        if _cut < 0:
+            _cut = _rest.find("if inject_parts:")
+        seg = _rest[:_cut] if _cut > 0 else _rest[:1500]
+    else:
+        seg = ""
     check("排完观察后 return（不继续注入/回复）", "return" in seg, seg[:160])
     check("已有观察窗口时不重复排", "in GROUP_OBSERVE" in seg, seg[:160])
 
