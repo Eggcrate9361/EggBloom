@@ -824,6 +824,49 @@ class PluginManager:
         """各插件各钩子的耗时统计（副本）。key = "插件|钩子"。"""
         return {k: dict(v) for k, v in self._hook_stats_dict().items()}
 
+    # ── 权限审计（2026-12-15，先只 audit 不拦）─────────────────────
+    def declared_permissions(self, name: str):
+        """该插件 plugin.json 声明的权限列表；无清单返回 None（审计豁免）。"""
+        try:
+            m = (getattr(self, "_manifests", None) or {}).get(str(name))
+        except Exception:
+            m = None
+        if not isinstance(m, dict):
+            return None
+        return list(m.get("permissions") or [])
+
+    def record_permission_miss(self, name: str, api: str, perm: str) -> None:
+        """调用期权限审计计数：同一 (插件|能力|权限) 只告警一次，调用本身照常放行。"""
+        try:
+            d = getattr(self, "_perm_audit", None)
+            if d is None:
+                d = {}
+                self._perm_audit = d
+            key = "%s|%s|%s" % (name, api, perm)
+            d[key] = int(d.get(key, 0)) + 1
+            seen = getattr(self, "_perm_audit_logged", None)
+            if seen is None:
+                seen = set()
+                self._perm_audit_logged = seen
+            if key not in seen:
+                seen.add(key)
+                print(f"[Plugin:{name}] 权限审计：{api} 需要 {perm}，清单未声明（仅告警，未拦截）")
+        except Exception:
+            pass
+
+    def permission_audit(self) -> dict:
+        """权限审计计数副本：key = "插件|能力|权限" → 次数。"""
+        return dict(getattr(self, "_perm_audit", None) or {})
+
+    def dump_permission_audit(self, path: str) -> bool:
+        """把权限审计计数写到 JSON，失败返回 False。"""
+        try:
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(self.permission_audit(), f, ensure_ascii=False, indent=1)
+            return True
+        except Exception:
+            return False
+
     def dump_hook_stats(self, path: str) -> bool:
         """把统计写到 JSON 文件，失败返回 False。"""
         try:

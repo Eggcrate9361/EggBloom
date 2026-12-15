@@ -53,6 +53,17 @@ HOOK_BEFORE_REPLY = "on_before_reply"    # (ctx, event) -> Optional[dict]
 HOOK_AFTER_REPLY = "on_after_reply"      # (ctx, event, reply) -> Optional[str]
 HOOK_EVENT = "on_event"                  # (ctx, event_name, payload) -> None
 
+# ── 权限审计（2026-12-15，先只 audit 不拦）───────────────────────
+#: 宿主能力 → plugin.json 里应声明的权限名。
+#: 与 tools/plugin_permissions_report.py 的静态映射保持同一张表：
+#:   网络能力 → network；共享模型 → ai；发消息/调 OneBot → send。
+_PERMISSION_FOR_API = {
+    "http_get": "network", "http_post": "network",
+    "ai_chat_raw": "ai", "ai_chat": "ai",
+    "send_text": "send", "send_image": "send", "send_video": "send",
+    "api_call": "send",
+}
+
 
 def validate_manifest(manifest: Dict[str, Any]) -> Optional[str]:
     """校验 manifest，返回错误信息或 None。"""
@@ -107,6 +118,29 @@ class PluginContext:
     @property
     def self_modify_allowed(self) -> bool:
         return bool(self.root and self.root.self_modify_allowed())
+
+    # ── 权限审计（只 audit，不拦）──────────────────────────────
+    def _audit_perm(self, api: str) -> None:
+        """调用期权限审计：清单没声明该能力所需权限 → 记一笔 + 首次告警一行。
+
+        **不拦截**：返回值、异常行为都和加审计前一模一样。
+        无清单的老插件（declared is None）豁免；测试替身没有审计方法也不影响调用。
+        """
+        try:
+            perm = _PERMISSION_FOR_API.get(api)
+            mgr = self._manager
+            if not perm or mgr is None:
+                return
+            dcl = getattr(mgr, "declared_permissions", None)
+            rec = getattr(mgr, "record_permission_miss", None)
+            if not callable(dcl) or not callable(rec):
+                return
+            declared = dcl(self.name)
+            if declared is None or perm in declared:
+                return
+            rec(self.name, api, perm)
+        except Exception:
+            pass
 
     # ── 日志：优先走主程序统一日志，不可用时退化 print ──
     def log(self, msg: str, level: str = "info") -> None:
@@ -167,6 +201,7 @@ class PluginContext:
         `AIClient.call()` 的形状是 `(content, tool_calls, usage)` 三元组。
         需要 tool_calls / usage 的调用方用这个；只要正文用 `ai_chat()`。
         """
+        self._audit_perm("ai_chat_raw")
         try:
             ac = self._manager._ai_client if self._manager else None
             if ac is None:
@@ -210,10 +245,12 @@ class PluginContext:
 
     # ── HTTP：requests 优先，urllib 兜底 ──
     def http_get(self, url: str, timeout: float = 15, headers: Optional[dict] = None) -> Optional[dict]:
+        self._audit_perm("http_get")
         return _http("GET", url, timeout=timeout, headers=headers)
 
     def http_post(self, url: str, json_body: Optional[dict] = None, timeout: float = 15,
                   headers: Optional[dict] = None) -> Optional[dict]:
+        self._audit_perm("http_post")
         return _http("POST", url, timeout=timeout, json_body=json_body, headers=headers)
 
     # ── 宿主能力：OneBot 调用（ABI v2，由主程序 set_host_api 注入）──
@@ -231,6 +268,7 @@ class PluginContext:
         群聊传 group_id，私聊传 target。宿主没注入时返回 False 并告警 ——
         插件应据此降级，**不要**自己拼 OneBot HTTP（加载期扫描会拒绝）。
         """
+        self._audit_perm("send_text")
         fn = self._host("send_text")
         if not fn:
             self.log("send_text 未注入（宿主未提供该能力）", "warn")
@@ -244,6 +282,7 @@ class PluginContext:
     def send_image(self, file_path: str, target: Optional[str] = None,
                    group_id: Optional[str] = None) -> bool:
         """发图片，走主程序 send_image / send_group_image（压缩、限频、审计）。"""
+        self._audit_perm("send_image")
         fn = self._host("send_image")
         if not fn:
             self.log("send_image 未注入（宿主未提供该能力）", "warn")
@@ -257,6 +296,7 @@ class PluginContext:
     def send_video(self, file_path: str, target: Optional[str] = None,
                    group_id: Optional[str] = None, thumb: str = "") -> bool:
         """发视频（已有文件/URL，不是 AIGC 生成），走主程序 video 段出口。"""
+        self._audit_perm("send_video")
         fn = self._host("send_video")
         if not fn:
             self.log("send_video 未注入（宿主未提供该能力）", "warn")
@@ -275,6 +315,7 @@ class PluginContext:
         （send_qzone_msg / set_self_longnick / send_group_ai_record …）也由此调用。
         宿主未注入时返回 None —— 插件应据此降级，而不是抛异常。
         """
+        self._audit_perm("api_call")
         fn = self._host("api_call")
         if not callable(fn):
             self.log("api_call 未注入（宿主未提供该能力）", "warn")
