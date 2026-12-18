@@ -400,7 +400,9 @@ async function call(action,params){
     body:JSON.stringify({plugin_id:'group_chat_decider',action,params:params||{}})});
   const t=await r.text(); try{return JSON.parse(t)}catch{return {raw:t}}
 }
-function setMsg(t,ok){ msg.className='pv-msg '+(ok?'ok':'err'); msg.textContent=t||''; }
+function setMsg(t,ok){ msg.className='pv-msg '+(ok?'ok':'err'); msg.textContent=t||''; toast(t,ok); }
+/* 2026-12-18：操作反馈统一走 EBUI.toast + 行内 msg 双通道 */
+function toast(t,ok){ try { if (window.EBUI && EBUI.toast) EBUI.toast(t || '', ok ? 'ok' : 'err'); } catch (e) {} }
 function fmtTime(ts){ const d=new Date(ts*1000); return d.toTimeString().slice(0,8); }
 const ACT_LABEL={inject:'放行',skip:'跳过',observe:'观察',none:'—'};
 const ACT_CLASS={inject:'ok',skip:'',observe:'bad'};

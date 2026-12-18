@@ -146,3 +146,21 @@
 
 `proactive_talk` 额外：`list_friends / get_config / get_status` 加 try/catch 与失败 toast；
 `probe` 结果 pre 改用 `pt-pre` 类（不再内联写死背景色）；勾选对象/称呼/追加人设变更标 DIRTY。
+
+## 7. 批次 3（B3）反馈统一：共享兜底 + 薄弱页补齐（2026-12-18 晚）
+
+**共享层 `webui/plugin-ui.js`（对全部 27 个插件页自动生效）**
+
+- 包装 `window.fetch`：网络失败 / HTTP ≥400 → 顶部 `EBUI.toast('请求失败…','err')`（同文案 15s、任意错误 3s 内不重复，5s 轮询挂掉不会刷屏）；仍向页面抛错，原 catch 照常走。
+- `unhandledrejection` / `window.error` → 错误 toast（过滤 ResizeObserver 噪音）。
+- `.pv-msg` 自动补 `role=status` / `aria-live=polite`（已有不覆盖；动态节点经 MutationObserver 补）。
+
+**逐页补齐（筛选条件：无任何失败反馈路径 / 保存无 toast）**
+
+| 页面 | 原状 | 补丁 |
+|---|---|---|
+| `capabilities` | 无 `#msg`、`call()` 无 try/catch、保存无反馈 | 加 `#msg` + `notify()`（行内 msg + toast）；`call()` try/catch；run/toggleEnabled/toggleGroup 成功/失败提示 |
+| `group_chat_decider` | 有 `#msg` 但无 toast | `setMsg` 同时弹 `EBUI.toast`（参与度/参数/模型/启用切换都覆盖） |
+| `proactivity` / `proactive_talk` | 见 §6 | 已是完整样板（busy 文案、错误条+重试、脏标记、骨架） |
+
+**剩余（下一批）**：其余 20 余页里只有行内 msg 的，先靠共享层兜底网络级失败；后续再逐页补「保存 busy 文案 / 错误重试条 / 骨架 / 脏标记」，并统一 `setMsg` 双通道（行内 + toast）。

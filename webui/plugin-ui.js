@@ -235,6 +235,18 @@
     var scope = root || doc;
     var list = scope.querySelectorAll('select');
     for (var i = 0; i < list.length; i++) enhanceSelect(list[i]);
+    enhanceMsgStates(scope);
+  }
+
+  /* 2026-12-18：给 .pv-msg 补无障碍属性（role=status / aria-live=polite）。
+     页面自己写了的不覆盖；动态插入的节点经 MutationObserver → enhanceAll 也会补。 */
+  function enhanceMsgStates(scope) {
+    var msgs = scope.querySelectorAll ? scope.querySelectorAll('.pv-msg') : [];
+    for (var i = 0; i < msgs.length; i++) {
+      var el = msgs[i];
+      if (!el.getAttribute('role')) el.setAttribute('role', 'status');
+      if (!el.getAttribute('aria-live')) el.setAttribute('aria-live', 'polite');
+    }
   }
 
   function toast(msg, type) {
@@ -308,6 +320,44 @@
     refresh: function () { enhanceAll(doc); },
     enhanceSelect: enhanceSelect
   };
+
+  /* ── 统一反馈兜底（2026-12-18）────────────────────────────────────
+     任何插件页的 fetch 网络失败 / 未捕获 Promise 拒绝 / 脚本错误，都在顶部用
+     共享 toast 显形；页面自己的 catch 照常执行。同文案 15 秒内、任意错误 3 秒内
+     不重复弹（5 秒轮询挂掉时不会刷屏）。 */
+  var _errToast = { msg: '', ts: 0 };
+  function toastErr(text) {
+    var t = String(text == null ? '' : text).slice(0, 120);
+    var now = Date.now();
+    if (t && t === _errToast.msg && now - _errToast.ts < 15000) return;
+    if (now - _errToast.ts < 3000) return;
+    _errToast = { msg: t, ts: now };
+    toast(t || '操作失败', 'err');
+  }
+  try {
+    var _origFetch = window.fetch;
+    if (typeof _origFetch === 'function') {
+      window.fetch = function () {
+        return _origFetch.apply(this, arguments).then(function (resp) {
+          if (resp && resp.status >= 400) toastErr('请求失败（HTTP ' + resp.status + '）');
+          return resp;
+        }, function (err) {
+          toastErr('请求失败：' + ((err && err.message) || err || '网络错误'));
+          throw err;
+        });
+      };
+    }
+  } catch (e) { /* ignore */ }
+  try {
+    window.addEventListener('unhandledrejection', function (ev) {
+      var r = ev && ev.reason;
+      toastErr('操作失败：' + ((r && r.message) || r || '未知错误'));
+    });
+    window.addEventListener('error', function (ev) {
+      var m = ev && ev.message;
+      if (m && !/ResizeObserver/.test(m)) toastErr('页面脚本出错：' + m);
+    });
+  } catch (e) { /* ignore */ }
 
   ready(function () {
     enhanceAll(doc);

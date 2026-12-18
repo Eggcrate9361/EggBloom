@@ -84,6 +84,20 @@ def main():
     check("全部清零（window.confirm 仅允许出现在 ebConfirm 退化分支）", not c_bad, c_bad[:5])
     print("  已带 ebConfirm 辅助的页数: %d" % len(confirm_helpers))
 
+    print("\n=== F) 共享反馈层（plugin-ui.js）===")
+    kit_js = (ROOT / "webui" / "plugin-ui.js").read_text(encoding="utf-8")
+    check("F1 fetch 失败兜底（包了 window.fetch）", "_origFetch" in kit_js and "window.fetch =" in kit_js)
+    check("F2 未捕获 Promise 拒绝 → toast", "unhandledrejection" in kit_js)
+    check("F3 脚本错误 → toast", "'error'" in kit_js and "页面脚本出错" in kit_js)
+    check("F4 .pv-msg 自动补 aria-live", "enhanceMsgStates" in kit_js and "aria-live" in kit_js)
+
+    print("\n=== G) 反馈薄弱页已补（样板/补丁）===")
+    cap = (ROOT / "plugins" / "capabilities" / "ui.html").read_text(encoding="utf-8")
+    check("G1 capabilities 有 #msg + notify + EBUI.toast",
+          'id="msg"' in cap and "function notify(" in cap and "EBUI.toast" in cap)
+    dec = (ROOT / "plugins" / "group_chat_decider" / "ui.html").read_text(encoding="utf-8")
+    check("G2 decider 的 setMsg 同时弹 toast", "toast(t,ok)" in dec and "EBUI.toast" in dec)
+
     print("\n" + "=" * 56)
     print(f"通过 {PASS} / 失败 {FAIL}")
     for x in FAILURES:

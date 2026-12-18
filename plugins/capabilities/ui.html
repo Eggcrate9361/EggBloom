@@ -416,6 +416,7 @@ select.eb-native-hidden{
       <span class="sw" id="sw_enabled" onclick="toggleEnabled()"><span class="dot"></span>面板启用</span>
     </div>
     <div class="pv-flex" id="groups" style="margin-top:var(--pv-3)"></div>
+    <div class="pv-msg" id="msg" role="status" aria-live="polite"></div>
     <div class="pv-hint">头像组单独二次确认（风控风险）。发语音（send_group_ai_record）按决定不收录。</div>
   </div>
 
@@ -444,10 +445,21 @@ select.eb-native-hidden{
 <script>
 const API='/api/plugins/action';
 let S=null;
+function notify(t, ok){
+  var m = document.getElementById('msg');
+  if (m) { m.className = 'pv-msg ' + (ok ? 'ok' : 'err'); m.textContent = t || ''; }
+  try { if (window.EBUI && EBUI.toast) EBUI.toast(t || '', ok ? 'ok' : 'err'); } catch (e) {}
+}
 async function call(action,params){
-  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({plugin_id:'capabilities',action,params:params||{}})});
-  return r.json();
+  try{
+    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({plugin_id:'capabilities',action,params:params||{}})});
+    return await r.json();
+  }catch(e){
+    const why='请求失败：'+((e&&e.message)||e);
+    notify(why, false);
+    return {error: why};
+  }
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function show(o){document.getElementById('out').textContent=JSON.stringify(o,null,2);}
@@ -503,8 +515,20 @@ function collect(a){
   }
   return p;
 }
-async function run(a){ clearErr(); const r=await call('run',{action:a,params:collect(a)}); show(r); }
-function toggleEnabled(){ call('set_config',{enabled:!S.enabled}).then(()=>load()); }
+async function run(a){
+  clearErr();
+  const r=await call('run',{action:a,params:collect(a)});
+  show(r);
+  const bad=!!(r&&(r.error||r.ok===false));
+  notify(bad?('执行失败：'+((r&&r.error)||'未知')):'已执行，返回见下方', !bad);
+}
+function toggleEnabled(){
+  call('set_config',{enabled:!S.enabled}).then(r=>{
+    const bad=!!(r&&(r.error||r.ok===false));
+    notify(bad?('保存失败：'+((r&&r.error)||'未知')):'已保存', !bad);
+    load();
+  });
+}
 async function toggleGroup(k){
   const groups=Object.assign({},S.groups); groups[k]=!groups[k];
   const body={groups};
@@ -512,7 +536,11 @@ async function toggleGroup(k){
     if(!await ebConfirm('改头像有风控风险，确定要开启「头像」组吗？')) return;
     body.confirm_avatar=true;
   }
-  call('set_config',body).then(r=>{show(r);load();});
+  call('set_config',body).then(r=>{
+    const bad=!!(r&&(r.error||r.ok===false));
+    notify(bad?('保存失败：'+((r&&r.error)||'未知')):'已保存', !bad);
+    show(r); load();
+  });
 }
 async function load(){
   const d=await call('status');
