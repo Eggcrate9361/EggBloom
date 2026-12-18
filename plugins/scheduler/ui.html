@@ -474,11 +474,13 @@ async function load(){
   document.getElementById('stat').innerHTML =
     `引擎 <b>${d.engine?'运行中':'已停止'}</b> · 任务 <b>${(d.tasks||[]).length}</b> · ` +
     `已派发 <b>${s.fired||0}</b> · 跳过 <b>${s.skipped||0}</b> · 错误 <b>${s.errors||0}</b>`;
+  _taskNames = {};
   const rows = d.tasks||[];
   if(!rows.length){ document.getElementById('list').innerHTML='<div class="empty">还没有任务</div>'; return; }
   let h = '<table><thead><tr><th>状态</th><th>名称</th><th>排程</th><th>下次</th>'+
           '<th>已运行</th><th>事件</th><th></th></tr></thead><tbody>';
   for(const t of rows){
+    _taskNames[t.id] = t.name || '';
     const running=(d.running||[]).includes(t.id);
     h += `<tr class="${t.enabled?'':'off'}">
       <td><span class="dot ${running?'run':(t.enabled?'on':'')}"></span>${running?'执行中':(t.enabled?'启用':'停用')}</td>
@@ -490,10 +492,16 @@ async function load(){
       <td style="white-space:nowrap">
         <button onclick="act('toggle',{id:'${t.id}'})">${t.enabled?'停用':'启用'}</button>
         <button onclick="act('run_now',{id:'${t.id}'})">立即</button>
-        <button class="danger" onclick="if(confirm('删除任务：${esc(t.name)}？'))act('remove',{id:'${t.id}'})">删除</button>
+        <button class="danger" onclick="delTask('${t.id}')">删除</button>
       </td></tr>`;
   }
   document.getElementById('list').innerHTML = h + '</tbody></table>';
+}
+let _taskNames = {};
+async function delTask(id){
+  const name = _taskNames[id] || id;
+  if (!(await ebConfirm('删除任务：' + name + '？'))) return;
+  await act('remove', {id});
 }
 async function act(action, params){ await call(action, params); load(); }
 async function add(){
@@ -516,6 +524,13 @@ async function add(){
 kindChanged();
 load();
 setInterval(load, 5000);
+</script>
+<!-- 2026-12-18：确认框统一走共享 EBUI.confirm（Promise<boolean>）；无 EBUI 时退化原生 -->
+<script>
+function ebConfirm(message, opts){
+  if (window.EBUI && EBUI.confirm) return EBUI.confirm(message, opts || {});
+  return Promise.resolve(window.confirm(message));
+}
 </script>
 </body>
 </html>

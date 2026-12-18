@@ -511,11 +511,18 @@ $('save-task').onclick=async()=>{
   else setMsg('保存失败：'+JSON.stringify(r),false);
 };
 $('clear-hist').onclick=async()=>{
-  if(!confirm('清空全部任务历史？')) return;
+  if(!await ebConfirm('清空全部任务历史？')) return;
   const r=await call('clear_history');
   if(r&&r.ok!==false){ setMsg('历史已清空',true); await load(); } else setMsg('失败：'+JSON.stringify(r),false);
 };
 load();
+</script>
+<!-- 2026-12-18：确认框统一走共享 EBUI.confirm（Promise<boolean>）；无 EBUI 时退化原生 -->
+<script>
+function ebConfirm(message, opts){
+  if (window.EBUI && EBUI.confirm) return EBUI.confirm(message, opts || {});
+  return Promise.resolve(window.confirm(message));
+}
 </script>
 </body>
 </html>

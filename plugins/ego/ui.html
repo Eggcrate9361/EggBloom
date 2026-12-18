@@ -864,7 +864,7 @@ async function exportPersona(){
 }
 async function clearMemory(){
   console.log('[ego] clearMemory click');
-  if(!confirm('确定清空该 scope 的记忆？此操作不可恢复。')) return;
+  if(!await ebConfirm('确定清空该 scope 的记忆？此操作不可恢复。')) return;
   const scope=egoRoot('#memory-scope')?egoRoot('#memory-scope').value.trim()||'default':'default';
   const data=await api(API,{method:'POST',body:JSON.stringify({plugin_id:'ego',action:'memory_clear',params:{scope_id:scope}})});
   console.log('[ego] clearMemory data', data);
@@ -976,7 +976,7 @@ function toggleSelectAll(){
 }
 async function clearInjected(){
   console.log('[ego] clearInjected click');
-  if(!confirm('确定清空所有已注入黑话？')) return;
+  if(!await ebConfirm('确定清空所有已注入黑话？')) return;
   const data=await api(API,{method:'POST',body:JSON.stringify({plugin_id:'ego',action:'slang_clear_injected'})});
   console.log('[ego] clearInjected data', data);
   log('slang_clear_injected='+JSON.stringify(data));
@@ -1064,7 +1064,7 @@ async function addExample(){
 }
 async function deleteExample(idx){
   console.log('[ego] deleteExample', idx);
-  if(!confirm('删除这条示例？')) return;
+  if(!await ebConfirm('删除这条示例？')) return;
   let raw=egoRoot('#example-json').value||'[]';let list;try{list=JSON.parse(raw);}catch(e){return;}
   list.splice(idx,1);const exJson=egoRoot('#example-json');if(exJson)exJson.value=JSON.stringify(list,null,2);await saveExamples();
 }
@@ -1425,6 +1425,13 @@ function bindDebugClicks(){  const map = {
 
 
 
+</script>
+<!-- 2026-12-18：确认框统一走共享 EBUI.confirm（Promise<boolean>）；无 EBUI 时退化原生 -->
+<script>
+function ebConfirm(message, opts){
+  if (window.EBUI && EBUI.confirm) return EBUI.confirm(message, opts || {});
+  return Promise.resolve(window.confirm(message));
+}
 </script>
 </body>
 </html>

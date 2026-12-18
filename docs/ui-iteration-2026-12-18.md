@@ -24,7 +24,7 @@
 | P0-1 | 插件页内联 `pv-kit` 三版本分叉：18 页同版、`proactive_talk` 旧版、`proactivity` 只有占位符 `/*PV-KIT*/` 无样式、`separation` 仅占位符、6 个嵌套页各自不同 | 内联块 md5 对比 | ✅ 已用 `scripts/inject_ui_kit.py` 全量同步为 `kit.css`，新测试逐字比对 |
 | P0-2 | 2 个页面缺 `<meta name="viewport">`（移动端/窄窗缩放错乱）：`capabilities`、`scheduler` | 结构体检 | ✅ 已补 |
 | P0-3 | 14 处原生 `alert()`（`chat_style` 6、`ego/chat_style` 6、`scheduler` 2）—— 阻塞、样式与套件不符、与共享 toast 重复 | 全文计数 | ✅ 改为 `EBUI.toast`（无 EBUI 退化 console）；测试禁止裸 `alert(` |
-| P0-4 | 原生 `confirm()` 22 处、覆盖 14 页（`这样脆弱的东西` 6、`ego` 3、`slang_learner` 3、`qzone` 2、其余 1） | 全文计数 | ⬜ 下一批（改为 `EBUI.confirm`，需改异步回调） |
+| P0-4 | 原生 `confirm()` 26 处、覆盖 14 页（`这样脆弱的东西` 6、`ego`/`ego.slang_learner`/`slang_learner` 各 3、`qzone` 2、其余 1；`scheduler` 为内联 `onclick` 里的 `if(confirm(...))act(...)`） | 全文计数 | ✅ B2 已改为 `EBUI.confirm`（见 §5） |
 | P0-5 | 共享层 `EBUI`（`toast/confirm/refresh`）已注入全部插件页，但 27 页此前**采用数 0** | 关键字计数 | ◐ `toast` 本批开始用；`confirm` 仍 0 |
 | P0-6 | v4 主界面 6 张 `<img>` 缺 `alt` | 正则扫描 | ✅ 补 `alt=""`（装饰性预览图） |
 
@@ -113,3 +113,14 @@
 - 交互：27 页无 `alert/confirm` 原生弹窗；每个保存动作有可见反馈（成功/失败 + 原因）；未保存离开有提示。
 - 视觉：每页有统一页头与状态徽章；不新增独立色板（新 token 必须进 `kit.css`）；Playwright 截图基线通过（待环境具备）。
 - 体验：B2–B5 至少各一个样板页完成并经人工截图确认（在 PR/文档留图）。
+
+## 5. 批次 2（B2，2026-12-18 晚）——原生 confirm 清零
+
+- 26 处 / 14 页全部改为 `await ebConfirm(...)`：每页在 `</body>` 前加同一个 6 行
+  `ebConfirm(message, opts)` 辅助——有 `EBUI.confirm` 走共享弹窗（Promise<boolean>），
+  没有时退化成 `window.confirm`（只剩这一处退化分支）。
+- `capabilities.toggleGroup` 改 `async`（原同步 `.then` 风格，内联 onclick 兼容 async）。
+- `scheduler` 表格内联 `onclick="if(confirm(...))act('remove',...)">` 拆成
+  `delTask(id)` + `_taskNames` 映射（不再把任务名拼进内联属性，顺带消除名字里的引号注入面）。
+- `tests/test_plugin_ui_consistency.py` 的 [E] 从「只报告」升级为断言：页面无裸 `confirm(`；
+  现有 8 条断言全过。

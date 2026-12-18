@@ -505,11 +505,11 @@ function collect(a){
 }
 async function run(a){ clearErr(); const r=await call('run',{action:a,params:collect(a)}); show(r); }
 function toggleEnabled(){ call('set_config',{enabled:!S.enabled}).then(()=>load()); }
-function toggleGroup(k){
+async function toggleGroup(k){
   const groups=Object.assign({},S.groups); groups[k]=!groups[k];
   const body={groups};
   if(k==='avatar' && groups[k]){
-    if(!confirm('改头像有风控风险，确定要开启「头像」组吗？')) return;
+    if(!await ebConfirm('改头像有风控风险，确定要开启「头像」组吗？')) return;
     body.confirm_avatar=true;
   }
   call('set_config',body).then(r=>{show(r);load();});
@@ -532,6 +532,13 @@ async function load(){
 }
 load();
 setInterval(load, 8000);
+</script>
+<!-- 2026-12-18：确认框统一走共享 EBUI.confirm（Promise<boolean>）；无 EBUI 时退化原生 -->
+<script>
+function ebConfirm(message, opts){
+  if (window.EBUI && EBUI.confirm) return EBUI.confirm(message, opts || {});
+  return Promise.resolve(window.confirm(message));
+}
 </script>
 </body>
 </html>

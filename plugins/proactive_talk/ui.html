@@ -536,7 +536,7 @@ document.addEventListener('change',async ev=>{
   if(r&&(r.ok!==false)){ setMsg('已更新 '+k,true); await load(); } else setMsg('更新失败：'+JSON.stringify(r),false);
 });
 $('send-now').onclick=async()=>{
-  if(!confirm('立即主动发一条？会跳过所有闸门。')) return;
+  if(!await ebConfirm('立即主动发一条？会跳过所有闸门。')) return;
   const r=await call('send_now');
   setMsg((r&&r.msg)||JSON.stringify(r), !!(r&&r.ok));
   setTimeout(load, 3000);
@@ -551,6 +551,13 @@ $('probe').onclick=async()=>{
 };
 load();
 setInterval(async()=>{ const st=await call('get_status'); if(st&&st.ok) drawStatus(st); }, 15000);
+</script>
+<!-- 2026-12-18：确认框统一走共享 EBUI.confirm（Promise<boolean>）；无 EBUI 时退化原生 -->
+<script>
+function ebConfirm(message, opts){
+  if (window.EBUI && EBUI.confirm) return EBUI.confirm(message, opts || {});
+  return Promise.resolve(window.confirm(message));
+}
 </script>
 </body>
 </html>

@@ -639,7 +639,7 @@ $('save').onclick = async () => {
 };
 $('refresh').onclick = load;
 $('take-recall').onclick = async () => {
-  if (!confirm('交棒后主链不再回撤回，由主动性接管。确定？')) return;
+  if (!await ebConfirm('交棒后主链不再回撤回，由主动性接管。确定？')) return;
   const r = await call('take_recall');
   if (r && r.ok) { await load(); setMsg('已交棒：主链让位，撤回改由主动性判断', true); }
   else setMsg('交棒失败：' + ((r && r.error) || '未知'), false);
@@ -648,6 +648,13 @@ $('lv').oninput = () => { $('lv-label').textContent = LEVELS[Number($('lv').valu
 
 load();
 setInterval(() => { if (!document.hidden) load(); }, 15000);
+</script>
+<!-- 2026-12-18：确认框统一走共享 EBUI.confirm（Promise<boolean>）；无 EBUI 时退化原生 -->
+<script>
+function ebConfirm(message, opts){
+  if (window.EBUI && EBUI.confirm) return EBUI.confirm(message, opts || {});
+  return Promise.resolve(window.confirm(message));
+}
 </script>
 </body>
 </html>

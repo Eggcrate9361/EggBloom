@@ -520,13 +520,20 @@ async function load(){
 }
 $('refresh').onclick=load;
 $('reset').onclick=async()=>{
-  if(!confirm('把所有状态清零？')) return;
+  if(!await ebConfirm('把所有状态清零？')) return;
   const r=await call('reset_vitals');
   setMsg(r&&r.ok?'已清零':'清零失败：'+JSON.stringify(r), !!(r&&r.ok));
   load();
 };
 load();
 setInterval(load, 20000);
+</script>
+<!-- 2026-12-18：确认框统一走共享 EBUI.confirm（Promise<boolean>）；无 EBUI 时退化原生 -->
+<script>
+function ebConfirm(message, opts){
+  if (window.EBUI && EBUI.confirm) return EBUI.confirm(message, opts || {});
+  return Promise.resolve(window.confirm(message));
+}
 </script>
 </body>
 </html>

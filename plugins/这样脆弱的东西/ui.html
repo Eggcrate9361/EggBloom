@@ -1434,7 +1434,7 @@ async function viewFullPersona(id) {
 
 // Delete distillation
 async function deleteDistill(id) {
-  if (!confirm('确定要删除这条蒸馏记录吗？人格文件将被永久删除。')) return;
+  if (!await ebConfirm('确定要删除这条蒸馏记录吗？人格文件将被永久删除。')) return;
   try {
     await api('delete', {id: id});
     toast('已删除', 'success');
@@ -1733,7 +1733,7 @@ function downloadText(filename, content) {
 async function publishPersona() {
   const t = (document.getElementById('ledgerTarget') || {}).value || '';
   if (!t) { toast('先在左边填目标用户 ID', 'error'); return; }
-  if (!confirm('把 ' + t + ' 的蒸馏人格卡发布给 bot？\n（bot 的说话方式将切换为蒸馏结果；手写人设的【禁忌】等硬约束保留；可随时下线或回滚）')) return;
+  if (!await ebConfirm('把 ' + t + ' 的蒸馏人格卡发布给 bot？\n（bot 的说话方式将切换为蒸馏结果；手写人设的【禁忌】等硬约束保留；可随时下线或回滚）')) return;
   try {
     const data = await apiAction('publish', { target_id: t });
     if (data.error) { toast('发布失败: ' + data.error, 'error'); return; }
@@ -1743,7 +1743,7 @@ async function publishPersona() {
 }
 
 async function unpublishPersona() {
-  if (!confirm('下线蒸馏人格？bot 将回到手写人设 personality.txt。')) return;
+  if (!await ebConfirm('下线蒸馏人格？bot 将回到手写人设 personality.txt。')) return;
   try {
     await apiAction('publish', { action: 'disable' });
     toast('已下线，bot 回到手写人设', 'success');
@@ -1841,7 +1841,7 @@ function renderLedger(data) {
 
 async function forgetEntry(eidEnc, label) {
   const eid = decodeURIComponent(eidEnc);
-  if (!confirm(`确定抹除「${label}」？\n\n这会把这条结论从账本里直接删掉（并在演化日志里留痕），之后重新蒸馏会重新观察它。`)) return;
+  if (!await ebConfirm(`确定抹除「${label}」？\n\n这会把这条结论从账本里直接删掉（并在演化日志里留痕），之后重新蒸馏会重新观察它。`)) return;
   const t = (document.getElementById('ledgerTarget') || {}).value || '';
   const res = await api('forget', { target_id: t, eid });
   if (res.error) { toast(res.error, 'error'); return; }
@@ -2095,7 +2095,7 @@ function updateReviewStats() {
 
 async function approveReview() {
   if (!reviewData) return;
-  if (!confirm('确认审核通过？审核后的特征将被保存为最终人格文件。')) return;
+  if (!await ebConfirm('确认审核通过？审核后的特征将被保存为最终人格文件。')) return;
 
   try {
     await api('approve_review', {
@@ -2112,7 +2112,7 @@ async function approveReview() {
 
 async function discardReview() {
   if (!reviewData) return;
-  if (!confirm('确定要丢弃这次蒸馏结果吗？')) return;
+  if (!await ebConfirm('确定要丢弃这次蒸馏结果吗？')) return;
 
   try {
     await api('discard_review', {id: reviewData.id});
@@ -2195,6 +2195,13 @@ async function refreshGlobalProgress() {
 
 refreshGlobalProgress();
 
+</script>
+<!-- 2026-12-18：确认框统一走共享 EBUI.confirm（Promise<boolean>）；无 EBUI 时退化原生 -->
+<script>
+function ebConfirm(message, opts){
+  if (window.EBUI && EBUI.confirm) return EBUI.confirm(message, opts || {});
+  return Promise.resolve(window.confirm(message));
+}
 </script>
 </body>
 </html>

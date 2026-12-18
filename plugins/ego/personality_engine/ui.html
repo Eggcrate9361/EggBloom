@@ -499,7 +499,7 @@ $('save').onclick=async()=>{
   const keys=Object.keys(SECTIONS);
   if(!keys.length){ setMsg(msg,'没有段落，拒绝保存',false); return; }
   const total=keys.reduce((n,k)=>n+String(SECTIONS[k]||'').length,0);
-  if(TOTAL>0 && total<TOTAL*0.5 && !confirm('总字数从 '+TOTAL+' 降到 '+total+'，确定保存？')) return;
+  if(TOTAL>0 && total<TOTAL*0.5 && !await ebConfirm('总字数从 '+TOTAL+' 降到 '+total+'，确定保存？')) return;
   const r=await post(ACT,{plugin_id:'ego.personality_engine',action:'save_personality',
     params:{sections:SECTIONS,config:{example_enabled:$('ex').checked}}});
   if(r&&r.success!==false){ setMsg(msg,'已保存（'+keys.length+' 段 / '+total+' 字）',true); refreshTotal(); }
@@ -528,6 +528,13 @@ $('save-ex').onclick=async()=>{
 };
 load();
 loadExamples();
+</script>
+<!-- 2026-12-18：确认框统一走共享 EBUI.confirm（Promise<boolean>）；无 EBUI 时退化原生 -->
+<script>
+function ebConfirm(message, opts){
+  if (window.EBUI && EBUI.confirm) return EBUI.confirm(message, opts || {});
+  return Promise.resolve(window.confirm(message));
+}
 </script>
 </body>
 </html>

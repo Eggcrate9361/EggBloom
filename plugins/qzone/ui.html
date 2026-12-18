@@ -469,7 +469,7 @@ $('gen').onclick=async()=>{
     +'<div style="white-space:pre-wrap;line-height:1.8">'+String(r.content||'').replace(/</g,'&lt;')+'</div>'
     +'<div class="pv-flex" style="margin-top:12px"><button class="primary" id="publish">确认发布</button></div></div>';
   $('publish').onclick=async()=>{
-    if(!confirm('确定发布这条说说？')) return;
+    if(!await ebConfirm('确定发布这条说说？')) return;
     const rr=await call('run',{action:'send_qzone_msg',params:{
       content:r.content, ugc_right:Number($('f-ugc').value)}});
     setMsg(rr&&rr.ok?('已发布：'+(rr.tid||rr.fid||'成功')):null, !!(rr&&rr.ok));
@@ -478,11 +478,18 @@ $('gen').onclick=async()=>{
   };
 };
 $('reset-limit').onclick=async()=>{
-  if(!confirm('清空今日发布记录？（仅用于误操作恢复）')) return;
+  if(!await ebConfirm('清空今日发布记录？（仅用于误操作恢复）')) return;
   const r=await call('reset_limit',{confirm:true});
   if(r&&r.ok){ setMsg('已清空今日记录',true); await load(); } else setMsg('失败：'+JSON.stringify(r),false);
 };
 load();
+</script>
+<!-- 2026-12-18：确认框统一走共享 EBUI.confirm（Promise<boolean>）；无 EBUI 时退化原生 -->
+<script>
+function ebConfirm(message, opts){
+  if (window.EBUI && EBUI.confirm) return EBUI.confirm(message, opts || {});
+  return Promise.resolve(window.confirm(message));
+}
 </script>
 </body>
 </html>
