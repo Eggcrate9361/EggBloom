@@ -258,13 +258,74 @@ button.sm{padding:5px 10px;font-size:var(--pv-fs-xs)}
   padding:1px 5px;font-family:var(--pv-mono);font-size:var(--pv-fs-xs)}
 .pv-truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* 好友勾选面板（2026-11-01） */
-.pt-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
-.pt-friends{display:flex;flex-direction:column;gap:6px;max-height:280px;overflow:auto}
-.pt-fr{display:flex;align-items:center;gap:8px;border:1px solid var(--line);
-  border-radius:6px;padding:6px 10px;background:rgba(0,0,0,.10)}
-.pt-fr .pt-name{flex:1;min-width:80px;color:var(--ink);font-size:var(--z3)}
-.pt-fr .pt-nick{width:130px;min-width:90px}
+/* ═══ 自建下拉框（plugin-ui.js 渐进增强原生 select）══════════════════
+   原生 select 保留在 DOM 里、继续触发 change；这里只换外观。
+   主题全部吃 pv token，和面板/按钮同一套颜色。 */
+select.eb-native-hidden{
+  position:absolute!important;opacity:0!important;pointer-events:none!important;
+  width:1px!important;height:1px!important;margin:0!important;padding:0!important;border:0!important;
+}
+.eb-select{position:relative;display:inline-block;min-width:150px;max-width:100%;vertical-align:middle;text-align:left}
+.eb-select-btn{
+  width:100%;min-height:36px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 11px;text-align:left;color:var(--pv-ink);background:var(--pv-surface-2);
+  border:1px solid var(--pv-line-2);border-radius:var(--pv-r-sm);
+  font:500 var(--pv-fs-sm)/1.3 var(--pv-font);letter-spacing:.01em;cursor:pointer;
+  transition:border-color .18s var(--pv-ease),box-shadow .18s var(--pv-ease),background .18s var(--pv-ease);
+}
+.eb-select-btn:hover{border-color:rgba(232,226,214,.22);background:var(--pv-surface-3)}
+.eb-select-btn[aria-expanded="true"]{border-color:var(--pv-gold);box-shadow:var(--pv-ring)}
+.eb-select-btn:disabled{opacity:.45;cursor:not-allowed}
+.eb-select-label{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.eb-select-btn.eb-placeholder .eb-select-label{color:var(--pv-ink-3)}
+.eb-select-arrow{flex:0 0 auto;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;
+  border-top:5px solid var(--pv-ink-3);transition:transform .18s var(--pv-ease)}
+.eb-select-btn[aria-expanded="true"] .eb-select-arrow{transform:rotate(180deg)}
+.eb-select-panel{
+  position:absolute;z-index:9999;left:0;right:0;top:calc(100% + 5px);max-height:260px;overflow:auto;
+  padding:5px;background:var(--pv-surface-3);border:1px solid var(--pv-line-2);border-radius:var(--pv-r-sm);
+  box-shadow:0 18px 48px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.35);animation:pv-pop .12s var(--pv-ease);
+}
+.eb-select-panel.eb-up{top:auto;bottom:calc(100% + 5px)}
+@keyframes pv-pop{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.eb-select-search{
+  width:100%;margin-bottom:5px;padding:6px 9px;font:var(--pv-fs-xs)/1.4 var(--pv-font);
+  color:var(--pv-ink);background:var(--pv-surface-2);border:1px solid var(--pv-line-2);
+  border-radius:5px;outline:none;
+}
+.eb-select-search:focus{border-color:var(--pv-gold);box-shadow:var(--pv-ring)}
+.eb-select-option{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:7px 9px;border-radius:5px;font-size:var(--pv-fs-sm);color:var(--pv-ink-2);cursor:pointer;user-select:none}
+.eb-select-option:hover,.eb-select-option.eb-active{background:var(--pv-gold-soft);color:var(--pv-ink)}
+.eb-select-option.eb-selected{color:var(--pv-gold);font-weight:600}
+.eb-select-option.eb-selected::after{content:"✓";font-size:11px}
+.eb-select-empty{padding:10px;font-size:var(--pv-fs-xs);color:var(--pv-ink-3);text-align:center}
+
+/* ═══ 共用 toast / confirm（EBUI，不依赖页面自己的 toast）════════════ */
+.eb-toast-host{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:10050;
+  display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.eb-toast{max-width:min(520px,86vw);padding:9px 15px;border-radius:var(--pv-r-sm);
+  font-size:var(--pv-fs-sm);line-height:1.6;color:var(--pv-ink);background:var(--pv-surface-3);
+  border:1px solid var(--pv-line-2);box-shadow:0 12px 34px rgba(0,0,0,.5);
+  opacity:0;transform:translateY(-6px);transition:opacity .18s var(--pv-ease),transform .18s var(--pv-ease);
+  word-break:break-word}
+.eb-toast.eb-show{opacity:1;transform:none}
+.eb-toast.eb-ok{border-color:rgba(143,196,160,.55)}
+.eb-toast.eb-err{border-color:rgba(217,123,108,.6)}
+.eb-modal-backdrop{position:fixed;inset:0;z-index:10060;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.62);backdrop-filter:blur(3px)}
+.eb-modal{width:min(440px,90vw);padding:18px;border-radius:var(--pv-r);
+  background:var(--pv-surface);border:1px solid var(--pv-line-2);
+  box-shadow:0 22px 70px rgba(0,0,0,.65);color:var(--pv-ink);
+  font-family:var(--pv-font);font-size:var(--pv-fs-sm);line-height:1.65}
+.eb-modal h3{margin:0 0 8px;font-size:15px;color:var(--pv-ink)}
+.eb-modal p{margin:0 0 16px;color:var(--pv-ink-2);white-space:pre-wrap}
+.eb-modal-actions{display:flex;justify-content:flex-end;gap:8px}
+.eb-modal button{padding:7px 14px;border-radius:var(--pv-r-sm);border:1px solid var(--pv-line-2);
+  background:var(--pv-surface-2);color:var(--pv-ink);font:500 var(--pv-fs-sm)/1 var(--pv-font);cursor:pointer}
+.eb-modal button.eb-primary{background:linear-gradient(180deg,#e3c68a,#c9a463);border-color:transparent;
+  color:#161310;font-weight:600}
+@media (max-width:640px){.eb-select{min-width:120px}.eb-toast-host{top:10px}}
 </style>
 </head>
 <body>

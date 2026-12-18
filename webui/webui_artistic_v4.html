@@ -9091,7 +9091,7 @@ async function pageImagegen(el) {
       const nm = String(im.name || '');
       const url = '/memes/' + encodeURI(nm);
       return '<div class="me-card" data-name="' + esc(nm) + '" data-url="' + esc(url) + '" data-tags="">'
-        + '<div class="pic"><img src="' + esc(url) + '" loading="lazy" onerror="this.style.opacity=.15"></div>'
+        + '<div class="pic"><img alt="" src="' + esc(url) + '" loading="lazy" onerror="this.style.opacity=.15"></div>'
         + '<div class="me-nm">' + esc(nm) + '</div>'
         + '<div class="me-nm">' + esc(fmtRaw(im.time || '')) + ' · ' + esc(fmtRaw(im.size_kb || 0)) + ' KB</div>'
         + '</div>';
@@ -9118,7 +9118,7 @@ async function pageImagegen(el) {
       msg(ok, ok ? '生成完成' : ((r && (r.error || r.msg)) || '生成失败'));
       const img = r && (r.image || r.url);
       $('igOut').innerHTML = img ? '<div class="hd"><span class="lab">结果</span><i class="rule"></i></div>'
-        + '<img src="' + esc(img) + '" style="max-width:100%;border:1px solid var(--line2)">' : '';
+        + '<img alt="" src="' + esc(img) + '" style="max-width:100%;border:1px solid var(--line2)">' : '';
     } catch (e) { msg(false, e.message); }
     $('igGo').disabled = false; $('igGo').textContent = '生成';
   };
@@ -9176,7 +9176,7 @@ function memeLightbox(name, url, tags, api) {
     + '<div style="padding:var(--s5);display:grid;grid-template-columns:1fr 210px;gap:var(--s5)">'
     +   '<div style="background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;'
     +     'min-height:320px;max-height:60vh;overflow:auto">'
-    +     '<img src="' + esc(url) + '" style="max-width:100%;max-height:60vh"></div>'
+    +     '<img alt="" src="' + esc(url) + '" style="max-width:100%;max-height:60vh"></div>'
     +   '<div><div class="cf-lab">标签</div>'
     +     '<div id="mlTags" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">'
     +       (tagList.length ? tagList.map(function (t) {
@@ -9339,7 +9339,7 @@ async function pageMemes(el) {
           const url = '/memes/' + name.split('/').map(encodeURIComponent).join('/');
           return '<label class="me-card" style="min-width:132px;max-width:132px;cursor:pointer">'
             + '<input type="checkbox" data-rev="' + esc(name) + '" style="position:absolute;margin:4px">'
-            + '<div class="pic"><img src="' + esc(url) + '" loading="lazy" draggable="false"></div>'
+            + '<div class="pic"><img alt="" src="' + esc(url) + '" loading="lazy" draggable="false"></div>'
             + '<div class="me-nm" style="font-size:9px">' + esc(name.split('/').pop()) + '</div>'
             + '<div class="dim" style="font-size:9px;line-height:1.35;padding:2px 4px" title="' + esc(m.suggest_reason || '') + '">'
             + ((m.suggest_tags && m.suggest_tags.length) ? '建议：' + esc(m.suggest_tags.join('/')) : '待人工打标签')
@@ -9384,7 +9384,7 @@ async function pageMemes(el) {
       const day = m.ts ? new Date(m.ts * 1000).toISOString().slice(5, 10) : '';
       return '<div class="me-card" data-recent="1" data-name="' + esc(name) + '" '
         + 'style="min-width:132px;max-width:132px;opacity:' + (m.blocked ? '.4' : '1') + '">'
-        + '<div class="pic"><img src="' + esc(url) + '" loading="lazy" draggable="false"></div>'
+        + '<div class="pic"><img alt="" src="' + esc(url) + '" loading="lazy" draggable="false"></div>'
         + '<div class="me-nm" style="font-size:9px">' + esc(day) + ' · ' + esc(name.split('/').pop())
         + (m.blocked ? '（已不喜欢）' : '') + '</div>'
         + '<div class="me-ac"><button class="btn sm" data-nb="' + esc(name) + '">'
@@ -9429,7 +9429,7 @@ async function pageMemes(el) {
       const tg = (m.tags || []).slice(0, 4).map(t => '<span>' + esc(t) + '</span>').join('');
       return '<div class="me-card" data-name="' + esc(name) + '" data-url="' + esc(url)
         + '" data-tags="' + esc((m.tags || []).join(',')) + '">'
-        + '<div class="pic"><img src="' + esc(url) + '" loading="lazy" draggable="false"></div>'
+        + '<div class="pic"><img alt="" src="' + esc(url) + '" loading="lazy" draggable="false"></div>'
         + '<div class="me-nm">' + esc(name) + '</div>'
         + (tg ? '<div class="me-tg">' + tg + '</div>' : '')
         + '<div class="me-ac"><button class="btn sm" data-me="tag">标签</button>'

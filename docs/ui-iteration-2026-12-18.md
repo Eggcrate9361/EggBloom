@@ -1,0 +1,115 @@
+# UI 迭代：审计清单、第一批修复与 1.7 方案（2026-12-18）
+
+> 范围：主界面 `webui/webui_artistic_v4.html`（及 v3 对照）、`plugins/**/ui.html`
+> 共 27 页（21 个一级插件 + 6 个 ego 子插件页）、`plugins/_ui/kit.css`、
+> `webui/plugin-ui.js`、`webui_server.py` 的 `/page` 注入层。
+
+## 1. 审计方法与边界
+
+- 静态扫描：对 27 个插件页做结构体检（体积、内联 kit 版本与 md5、原生弹窗次数、
+  viewport/title 等元信息）；对 v4 主界面做结构统计（内联 style、`!important`、
+  按钮 `type`、图片 `alt`、重复 id）。
+- 现有 UI 测试（`test_design_tokens`、`test_separation_ui_contract`、
+  `test_proactivity_panel`、`test_plugins_stub_page`、`test_webui_v4_*`）全部通过；
+  其中 Playwright 相关三项在本机因未安装被跳过 → 视觉/几何回归目前没有门禁。
+- 本轮未做：真实浏览器视觉走查（无 Playwright）。涉及观感的判断只写「需实测」，
+  不冒充已看过。
+
+## 2. 问题清单（按优先级）
+
+### P0 —— 硬伤 / 一致性（本批已修 ✅ 或已立闸）
+
+| # | 问题 | 证据 | 状态 |
+|---|---|---|---|
+| P0-1 | 插件页内联 `pv-kit` 三版本分叉：18 页同版、`proactive_talk` 旧版、`proactivity` 只有占位符 `/*PV-KIT*/` 无样式、`separation` 仅占位符、6 个嵌套页各自不同 | 内联块 md5 对比 | ✅ 已用 `scripts/inject_ui_kit.py` 全量同步为 `kit.css`，新测试逐字比对 |
+| P0-2 | 2 个页面缺 `<meta name="viewport">`（移动端/窄窗缩放错乱）：`capabilities`、`scheduler` | 结构体检 | ✅ 已补 |
+| P0-3 | 14 处原生 `alert()`（`chat_style` 6、`ego/chat_style` 6、`scheduler` 2）—— 阻塞、样式与套件不符、与共享 toast 重复 | 全文计数 | ✅ 改为 `EBUI.toast`（无 EBUI 退化 console）；测试禁止裸 `alert(` |
+| P0-4 | 原生 `confirm()` 22 处、覆盖 14 页（`这样脆弱的东西` 6、`ego` 3、`slang_learner` 3、`qzone` 2、其余 1） | 全文计数 | ⬜ 下一批（改为 `EBUI.confirm`，需改异步回调） |
+| P0-5 | 共享层 `EBUI`（`toast/confirm/refresh`）已注入全部插件页，但 27 页此前**采用数 0** | 关键字计数 | ◐ `toast` 本批开始用；`confirm` 仍 0 |
+| P0-6 | v4 主界面 6 张 `<img>` 缺 `alt` | 正则扫描 | ✅ 补 `alt=""`（装饰性预览图） |
+
+### P1 —— 体验 / 交互一致性（下一批）
+
+| # | 问题 | 备注 |
+|---|---|---|
+| P1-1 | 原生 `confirm` 全部替换为 `EBUI.confirm`（含 `scheduler` 表格内联 `onclick="if(confirm(...))act(...)"`，需拆成异步函数） | 14 页清零后可把「禁裸 confirm」写进闸 |
+| P1-2 | 保存/错误反馈不统一：有的页面静默、有的用 `pv-msg` 文案、现在部分用 toast；缺少统一「保存成功 / 失败（原因）/ 重试」模式 | 统一模式 + 文案规范 |
+| P1-3 | 加载态/空态/错误态覆盖没有约束（静态计数被 kit 自带类名污染，无法区分「用了」和「仅定义」；需运行时截图或 DOM 断言） | 配合 Playwright 落基线 |
+| P1-4 | 页面级元信息虽有，但无统一「页头（标题 + 一句话说明 + 运行状态徽章 + 主操作）」规范；`proactivity` 等页自写 `pa-*` 局部样式 | 统一页头组件/类 |
+| P1-5 | 插件页与主界面之间无统一「窗口尺寸 / 主题 / 关闭 / toast 转发」协议（纯 iframe 直载） | 见 1.7 架构 |
+
+### P2 —— 视觉质量 / 可维护性 / 无障碍（持续）
+
+| # | 问题 | 证据 | 处置 |
+|---|---|---|---|
+| P2-1 | 每页内联一份 ~20KB kit，27 页 ≈ 540KB 重复；`/page` 又注入一份，两处来源 | 文件体积 | 1.7 单一来源方案（见 §4） |
+| P2-2 | v4 主界面 296 处内联 `style=""`、31 处 `!important`、194 个 `<button>` 其中 174 个无 `type`（绝大多数在 JS 模板字符串里） | 静态扫描 | 需运行时确认影响（表单提交/语义），列入清理 |
+| P2-3 | v4 有 8 组重复 id（`wzCancel`/`wzKey`/`wzModel`/`wzMsg`/`wzProv`/`wzSave`/`wzTest`/`wzUrl`）—— 出现在两个向导模板字符串中，若同时挂载会撞 `getElementById` | 静态扫描 | 改为模板内自管作用域或生成唯一前缀 |
+| P2-4 | Playwright 三项 v4 用例本机 skip（`test_webui_v4_geometry/nav_sync/overlap/pages`） | 测试输出 | 装 Playwright 后进 CI，产出截图基线 |
+| P2-5 | 视觉创意偏弱：多数插件页 = 面板 + 表格 + 按钮，没有体现各自主题的交互（见 §4 创意清单） | 走查页面结构 | 随批次推进 |
+
+## 3. 本批（批次 1，已完成）改动
+
+- `scripts/inject_ui_kit.py` 同步：27 个插件页内联 `pv-kit` 全部对齐 `plugins/_ui/kit.css`（含 `.eb-select/.eb-toast/.eb-modal` 共用层样式）。
+- 原生 `alert` → `EBUI.toast`：`chat_style`、`ego/chat_style`、`scheduler`（3 页 14 处）。
+- 补 `viewport`：`capabilities`、`scheduler`。
+- v4 主界面 6 张图补 `alt=""`。
+- 新增 `tests/test_plugin_ui_consistency.py`（7 条断言）：每页 charset/viewport/非空 title；`pv-kit` 与 `kit.css` 逐字一致；`kit.css` 含共用层三套样式；全部页面无裸 `alert(`；并**只报告**剩余 `confirm` 面（当前 14 页）。
+- 注册进 CI `smoke` 列表。
+
+## 4. 1.7 大版本方案（UI 主线）
+
+### 4.1 目标
+
+从「能用的后台页集合」升级为**一套有统一语言、每页各有性格、可度量回归**的插件 UI 体系。
+
+### 4.2 新功能方向
+
+1. **统一插件壳（Shell）**：页头（标题/说明/状态徽章/主操作）、内容区、底部保存栏（有未保存改动才出现）、离开未保存提醒。
+2. **EBUI v2 组件层**：`toast / confirm / modal / drawer / skeleton / empty / error(可重试) / segmented / code-editor(textarea 增强)`，全部吃 kit token；页面零自造弹窗。
+3. **插件运行状态可视化**：每个插件页有「最近一次动作 / 最近错误 / 预算用量」摘要条。
+4. **主题一致性**：沿用 kit v2 暗色暖金 token；不再允许页面新增独立色板（新增 token 先进 kit.css）。
+5. **可访问性**：键盘可达（焦点环已有 token）、`aria-*` 补齐、图片 `alt`、对比度达标。
+
+### 4.3 插件互动创意（分插件）
+
+| 插件 | 现在的样子 | 1.7 创意方向 |
+|---|---|---|
+| `proactivity` | 表单 + 几张数字卡 | 「本轮为什么没开口」时间线：最近 N 次 tick 的挡下原因 / 预算扣减可视化；冷却倒计时环 |
+| `group_chat_decider` | 参数面板 | 决策回放卡：最近 N 条群消息的 `observe/skip/reply` 判定与理由（带倒计时可点开），把黑盒决策变可读 |
+| `ego · super_memory` | 列表/统计 | 检索解释视图：一次 recall 的候选、向量相似度、命中/丢弃原因；记忆时间轴 |
+| `ego · mood_engine` | 开关 + 滑块 | 情绪热力条（近 24h），当前情绪卡（颜色 + 文案 + 触发原因） |
+| `vitals` | 病表列表 | 病表卡（发作/恢复时间线），最近一次「她不舒服」的上下文快照 |
+| `scheduler` | 表格 | 时间轴/日历视图（视觉化下次触发 + 最近一次执行结果）；confirm 换 EBUI.modal |
+| `qzone` | 发说说表单 | 草稿箱 + 历史说说卡片流（配图缩略图 + 点赞/评论数） |
+| `bili` | 设置 | 解析卡片预览（视频标题/时长/字幕状态），可粘贴链接即时预览 |
+| `slang_learner` | 列表 | 待审黑话卡（来源上下文 + 例句 + 通过/拒绝大按钮，减少 confirm） |
+| `chat_style` | 多面板 | 样本台账（学到的口癖/句式），带「哪来的例子」溯源 |
+| `separation` | 独立 CRT 风格只读页 | 保留（契约测试锁定），仅补统一页头文案与无障碍 |
+| `这样脆弱的东西` | 6 个 confirm | 确认流合一（批量操作一次确认），危险动作统一样式 |
+
+### 4.4 架构升级
+
+1. **kit 单一来源**：`plugins/_ui/kit.css` 为唯一真相源；插件页内联块仅由 `inject_ui_kit.py` 生成（CI 测试已锁定逐字一致）；下一版把「页面只放 `<!--PV-KIT-->` 占位符，`/page` 注入即用」定为主流（去掉 540KB 重复），保留离线自洽为可选构建产物。
+2. **`plugin-ui.js` → EBUI SDK**：补 `EBUI.confirm` 使用范例、统一 promise 错误捕获（`EBUI.fetchJSON`），暴露 `data-eb-plugin` 主题类；页面不再手写 toast/confirm/modal DOM。
+3. **iframe ↔ 宿主协议**：`postMessage` 统一 `{type: 'eb:resize'|'eb:toast'|'eb:theme'|'eb:close'|'eb:dirty'}`，host 端负责尺寸自适应与未保存提示。
+4. **渲染回归**：Playwright 可用后加截图基线（每个插件页 × 3 状态：默认/空/错误）+ v4 几何/重叠/导航用例全开；静态契约测试继续兜底。
+5. **配置中心表单由 schema 生成**（v4）：`CFG_OPTIONS` → 控件类型/范围/默认值 → 渲染；减少手写控件与配置漂移。
+
+### 4.5 实施优先级（批次）
+
+| 批次 | 内容 | 状态 |
+|---|---|---|
+| B1 | kit 同步、viewport、alert→toast、v4 alt、一致性闸 | ✅ 2026-12-18 |
+| B2 | 原生 `confirm` 清零（14 页）→ `EBUI.confirm`；`scheduler` 内联 handler 拆函数；加闸禁止裸 `confirm(` | 待做 |
+| B3 | 统一保存/错误/加载反馈：EBUI.toast 文案规范 + `pv-skeleton/pv-empty` 用法统一 + 失败重试按钮 | 待做 |
+| B4 | 插件页壳：统一页头/保存栏/未保存提醒（先做 `proactivity`、`decider` 两页样板） | 待做 |
+| B5 | 插件创意页：`proactivity` 时间线、`decider` 回放卡、`super_memory` 检索解释 | 待做 |
+| B6 | 架构：kit 去重 + EBUI SDK + postMessage 协议；Playwright 基线进 CI | 待做 |
+
+### 4.6 验收标准
+
+- 静态：`test_plugin_ui_consistency` 通过且扩展「无裸 confirm」；27 页 `<title>`/viewport/charset 齐全；`pv-kit` 与 `kit.css` 逐字一致（CI 强制）。
+- 交互：27 页无 `alert/confirm` 原生弹窗；每个保存动作有可见反馈（成功/失败 + 原因）；未保存离开有提示。
+- 视觉：每页有统一页头与状态徽章；不新增独立色板（新 token 必须进 `kit.css`）；Playwright 截图基线通过（待环境具备）。
+- 体验：B2–B5 至少各一个样板页完成并经人工截图确认（在 PR/文档留图）。
