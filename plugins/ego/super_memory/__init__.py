@@ -80,12 +80,19 @@ class _Embedder:
     _dll_ok = True
     _dll = None
 
+    #: HTTP 兜底的单次超时（秒）。原来 5s：本机 8083 没起时 Windows 对 loopback
+    #: 拒绝也要 ~2s 才返回，每条私聊消息都白等一次（2026-12-18 实测 2000–2050ms）。
+    HTTP_TIMEOUT = 0.5
+    #: 连接失败后的熔断时长（秒）：期间 embed() 直接返回 None，不再试 HTTP。
+    DOWN_COOLDOWN = 300.0
+
     def __init__(self, url: str = "", model: str = "bge-small-zh", dll_path: str = "", model_path: str = ""):
         self.url = url or "http://127.0.0.1:8083/v1/embeddings"
         self.model = model or "bge-small-zh"
         self.dll_path = dll_path or ""
         self.model_path = model_path or ""
         self._fail_count = 0
+        self._down_until = 0.0
 
     def _init_dll(self) -> bool:
         if not self._dll_ok or self._dll is not None or not self.dll_path:
@@ -142,18 +149,30 @@ class _Embedder:
         # ── 路径 2：HTTP 兜底（llama-server）──
         if not self._available():
             return None
+        # ★ 2026-12-18：embedding 服务不可用时熔断。
+        #   8083 没起时每次 embed 都要等 OS 拒绝（~2s，timeout=5 用不上）→ 私聊每条
+        #   消息的 recall_key_memories 都白等 2s（真机：21s 闸门 → 23s 记忆注入）。
+        #   短超时 0.5s；连接级失败后 DOWN_COOLDOWN 秒内直接跳过，到期再探一次。
+        if time.time() < getattr(self, "_down_until", 0.0):
+            return None
         try:
+            import urllib.error
             import urllib.request
 
             payload = json.dumps({"input": [text[:800]], "model": self.model}).encode("utf-8")
             req = urllib.request.Request(self.url, data=payload, headers={"Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=5) as r:
+            with urllib.request.urlopen(req, timeout=self.HTTP_TIMEOUT) as r:
                 data = json.loads(r.read().decode("utf-8"))
             items = data.get("data") or []
             if items and items[0].get("embedding"):
                 self._fail_count = 0
+                self._down_until = 0.0
                 return items[0]["embedding"]
             self._fail_count += 1
+            return None
+        except (urllib.error.URLError, OSError):
+            self._fail_count += 1
+            self._down_until = time.time() + self.DOWN_COOLDOWN
             return None
         except Exception:
             self._fail_count += 1

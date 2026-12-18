@@ -55,6 +55,7 @@ jobs:
             "test_decider_pacing",
             "test_group_decider_logic",
             "test_memory_feed",
+            "test_embed_circuit_breaker",
             "test_scope_policy_text",
             "test_prompt_segments",
             "test_turn_trace_isolation"
