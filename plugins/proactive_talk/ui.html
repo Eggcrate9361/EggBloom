@@ -327,15 +327,46 @@ select.eb-native-hidden{
   color:#161310;font-weight:600}
 @media (max-width:640px){.eb-select{min-width:120px}.eb-toast-host{top:10px}}
 </style>
+<style id="pv-local">
+/* 页面局部样式（2026-12-18：从 pv-kit 挪出；顺带修正旧 v1 变量 --line/--ink 在 kit v2 下未定义 → 好友行无边框） */
+.pt-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.pt-friends{display:flex;flex-direction:column;gap:6px;max-height:280px;overflow:auto}
+.pt-fr{display:flex;align-items:center;gap:8px;border:1px solid var(--pv-line);
+  border-radius:var(--pv-r-sm);padding:6px 10px;background:rgba(0,0,0,.10)}
+.pt-fr:hover{border-color:var(--pv-line-2)}
+.pt-fr .pt-name{flex:1;min-width:80px;color:var(--pv-ink);font-size:var(--pv-fs)}
+.pt-fr .pt-nick{width:130px;min-width:90px}
+.dim{color:var(--pv-ink-3)}
+.pt-pre{margin:0;background:var(--pv-surface-2);border:1px solid var(--pv-line);border-radius:var(--pv-r-sm);
+  padding:10px 12px;overflow:auto;max-height:240px;font-size:var(--pv-fs-xs);line-height:1.55;color:var(--pv-ink-2)}
+.pt-err{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;margin:0 0 var(--pv-4)}
+.pt-err[hidden]{display:none}
+@media (max-width:720px){
+  .pt-fr{flex-wrap:wrap}
+  .pt-fr .pt-nick{width:100%}
+}
+</style>
 </head>
 <body>
   <div class="pv-head">
-    <h1>主动消息</h1>
-    <div class="pv-sub">心跳评估：沉默够久、时间合适、概率过了，就主动开口一次；不连发、不群发</div>
+    <div class="pv-head-body">
+      <div class="pv-eyebrow">Proactive Talk</div>
+      <h1>主动消息 <span class="pv-tag" id="hb">…</span></h1>
+      <div class="pv-sub">心跳评估：沉默够久、时间合适、概率过了，就主动开口一次；不连发、不群发</div>
+    </div>
+    <div class="pv-toolbar">
+      <span class="pv-count" id="updated">—</span>
+      <button class="btn sm" id="refresh" type="button">刷新</button>
+    </div>
+  </div>
+
+  <div class="pv-empty pt-err" id="load-err" hidden>
+    <span id="load-err-text">读取失败</span>
+    <button class="btn sm" id="retry" type="button">重试</button>
   </div>
 
   <div class="pv-panel">
-    <div class="pv-panel-h"><h2>运行状态</h2><i class="pv-rule"></i><span class="pv-count" id="hb">—</span></div>
+    <div class="pv-panel-h"><h2>运行状态</h2><i class="pv-rule"></i></div>
     <div class="pv-stats">
       <div class="pv-stat"><b id="s-last">—</b><span>上次主动</span></div>
       <div class="pv-stat"><b id="s-next">—</b><span>下次最早</span></div>
@@ -345,16 +376,15 @@ select.eb-native-hidden{
       <div class="pv-stat"><b id="s-daily">—</b><span>今日开口 / 调用</span></div>
     </div>
     <div class="pv-flex" style="margin-top:14px">
-      <button class="primary" id="send-now">立即发一条</button>
-      <button id="probe">试跑一次决策</button>
-      <button id="refresh">刷新</button>
+      <button class="primary" id="send-now" type="button">立即发一条</button>
+      <button id="probe" type="button">试跑一次决策</button>
       <span class="pv-hint" style="margin:0">试跑不发送，只回各闸门结果</span>
     </div>
-    <div class="pv-msg" id="msg"></div>
+    <div class="pv-msg" id="msg" role="status" aria-live="polite"></div>
     <div id="probe-box"></div>
   </div>
 
-  <div class="pv-panel">
+<div class="pv-panel">
     <div class="pv-panel-h"><h2>节奏</h2><i class="pv-rule"></i></div>
     <table class="pv-table">
       <thead><tr><th>项</th><th style="width:170px">值</th><th>说明</th></tr></thead>
@@ -368,7 +398,8 @@ select.eb-native-hidden{
       <label class="pv-label">主动对象（勾好友即可，不用手打 QQ；每人的称呼单独填）</label>
       <div class="pt-bar">
         <button class="btn sm" id="pick-friends">从好友列表选择</button>
-        <button class="btn sm" id="save-basic">保存</button>
+        <button class="btn sm" id="save-basic" type="button">保存</button>
+        <span class="pv-tag warn" id="dirty" hidden>未保存</span>
         <span class="dim" id="pick-hint">未勾选 = 用主配置 target_qqs</span>
       </div>
       <div id="friend-list" class="pt-friends"></div>
@@ -387,7 +418,7 @@ select.eb-native-hidden{
       <span class="pv-count" id="hist-n">—</span></div>
     <table class="pv-table">
       <thead><tr><th style="width:70px">时间</th><th>内容</th></tr></thead>
-      <tbody id="hist"></tbody>
+      <tbody id="hist"><tr><td colspan="2" aria-label="加载中"><div class="pv-skeleton" style="margin:8px 0"></div><div class="pv-skeleton" style="margin:8px 0;width:76%"></div></td></tr></tbody>
     </table>
   </div>
 
@@ -395,7 +426,7 @@ select.eb-native-hidden{
 const API='/api/plugins/action';
 const $=id=>document.getElementById(id);
 const msg=$('msg');
-let CFG={};
+let CFG={}, DIRTY=false;
 
 async function call(action,params){
   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},
@@ -403,6 +434,14 @@ async function call(action,params){
   const t=await r.text(); try{return JSON.parse(t)}catch{return {raw:t}}
 }
 function setMsg(t,ok){ msg.className='pv-msg '+(ok?'ok':'err'); msg.textContent=t||''; }
+function toast(t,kind){ try{ if(window.EBUI && EBUI.toast) EBUI.toast(t, kind||''); }catch(e){} }
+function markDirty(){ if(!DIRTY){ DIRTY=true; if($('dirty')) $('dirty').hidden=false; } }
+function clearDirty(){ DIRTY=false; if($('dirty')) $('dirty').hidden=true; }
+document.addEventListener('input', ev=>{
+  const t=ev.target; if(t && t.closest && t.closest('#friend-list, #f-target, #f-persona')) markDirty();
+});
+function onLoadError(t){ const b=$('load-err'); if(b){ $('load-err-text').textContent=t; b.hidden=false; } }
+function clearLoadError(){ const b=$('load-err'); if(b) b.hidden=true; }
 function ago(ts){
   if(!ts) return '—';
   const s=Math.max(0,Math.floor(Date.now()/1000-ts));
@@ -444,7 +483,9 @@ function drawRhythm(c){
   ].join('');
 }
 function drawStatus(st){
-  $('hb').textContent=st.heartbeat_alive?'心跳线程运行中':'心跳线程未运行';
+  const hb=$('hb');
+  hb.textContent=st.heartbeat_alive?'心跳线程运行中':'心跳线程未运行';
+  hb.className='pv-tag '+(st.heartbeat_alive?'ok':'bad');
   $('s-last').textContent=ago(st.last_proactive_ts);
   $('s-user').textContent=ago(st.last_user_ts);
   const minInt=Number(CFG.min_interval_min||0)*60;
@@ -468,18 +509,26 @@ function drawStatus(st){
     const ts=h.ts||h.time||0, text=h.text||h.content||JSON.stringify(h);
     return '<tr><td class="mono">'+(ts?new Date(ts*1000).toLocaleTimeString():'—')+'</td><td>'
       +String(text).replace(/</g,'&lt;')+'</td></tr>';
-  }).join('')||'<tr><td colspan="2" class="pv-empty">还没有主动发过</td></tr>';
+  }).join('')||'<tr><td colspan="2"><div class="pv-empty">还没有主动发过</div></td></tr>';
 }
 async function load(){
-  const r=await call('get_config');
-  CFG=(r&&(r.config||r))||{};
-  if(CFG.config) CFG=CFG.config;
-  $('f-target').value=((CFG.target_qqs&&CFG.target_qqs.length)?CFG.target_qqs.join(', '):(CFG.target_qq||''));
-  renderTargets(buildSavedTargets());
-  $('f-persona').value=CFG.persona_extra||'';
-  drawRhythm(CFG);
-  const st=await call('get_status');
-  if(st&&st.ok) drawStatus(st);
+  try{
+    const r=await call('get_config');
+    if(!r || r.ok===false){ onLoadError('读取失败：'+((r&&r.error)||'未知')); return; }
+    clearLoadError();
+    CFG=(r&&(r.config||r))||{};
+    if(CFG.config) CFG=CFG.config;
+    $('f-target').value=((CFG.target_qqs&&CFG.target_qqs.length)?CFG.target_qqs.join(', '):(CFG.target_qq||''));
+    renderTargets(buildSavedTargets());
+    $('f-persona').value=CFG.persona_extra||'';
+    clearDirty();
+    drawRhythm(CFG);
+    const st=await call('get_status');
+    if(st&&st.ok) drawStatus(st);
+    $('updated').textContent='更新于 '+new Date().toLocaleTimeString();
+  }catch(e){
+    onLoadError('读取异常：'+((e&&e.message)||e));
+  }
 }
 
 /* ── 好友勾选（2026-11-01）：不用手打 QQ，每人一个称呼 ── */
@@ -503,54 +552,72 @@ function renderTargets(list){
 }
 async function pickFriends(){
   setMsg('读取好友列表…',true);
-  const r=await call('list_friends');
-  if(!r||r.ok===false){ setMsg('拿不到好友：'+((r&&r.error)||'未知错误'),false); return; }
-  const list=(r.friends||[]).map(f=>({qq:f.qq, nick:f.nick||'', name:f.name||f.nick||f.qq, checked:false}));
-  const savedMap={}; buildSavedTargets().forEach(s=>{savedMap[s.qq]=s;});
-  list.forEach(f=>{ if(savedMap[f.qq]){ f.checked=true; f.nick=savedMap[f.qq].nick||''; } });
-  Object.keys(savedMap).forEach(q=>{ if(!list.some(f=>f.qq===q)) list.push(savedMap[q]); });
-  renderTargets(list);
-  setMsg('共 '+list.length+' 个，勾选后点保存',true);
+  try{
+    const r=await call('list_friends');
+    if(!r||r.ok===false){ setMsg('拿不到好友：'+((r&&r.error)||'未知错误'),false); toast('拿不到好友列表','err'); return; }
+    const list=(r.friends||[]).map(f=>({qq:f.qq, nick:f.nick||'', name:f.name||f.nick||f.qq, checked:false}));
+    const savedMap={}; buildSavedTargets().forEach(s=>{savedMap[s.qq]=s;});
+    list.forEach(f=>{ if(savedMap[f.qq]){ f.checked=true; f.nick=savedMap[f.qq].nick||''; } });
+    Object.keys(savedMap).forEach(q=>{ if(!list.some(f=>f.qq===q)) list.push(savedMap[q]); });
+    renderTargets(list);
+    setMsg('共 '+list.length+' 个，勾选后点保存',true);
+  }catch(e){ setMsg('读取好友异常：'+((e&&e.message)||e),false); }
 }
 $('pick-friends').onclick=pickFriends;
 
+$('retry').onclick=()=>{ clearLoadError(); load(); };
 $('refresh').onclick=load;
 $('save-basic').onclick=async()=>{
-  const picked=[];
-  document.querySelectorAll('#friend-list .pt-fr').forEach(row=>{
-    const cb=row.querySelector('input[type=checkbox]');
-    if(cb&&cb.checked) picked.push({qq:row.dataset.qq, nick:(row.querySelector('.pt-nick')||{}).value||''});
-  });
-  if(!picked.length) picked.push(...$('f-target').value.split(/[,，;；\s]+/).map(s=>s.trim()).filter(Boolean).map(q=>({qq:q,nick:''})));
-  const aliases={}; picked.forEach(p=>{ if(p.nick.trim()) aliases[p.qq]=p.nick.trim(); });
-  const r=await call('set_config',{target_qqs:picked.map(p=>p.qq), target_aliases:aliases, target_qq:'',
-    nickname:'', persona_extra:$('f-persona').value});
-  if(r&&(r.ok!==false)){ setMsg('已保存',true); await load(); } else setMsg('保存失败：'+JSON.stringify(r),false);
+  const btn=$('save-basic'); btn.disabled=true; const label=btn.textContent; btn.textContent='保存中…';
+  try{
+    const picked=[];
+    document.querySelectorAll('#friend-list .pt-fr').forEach(row=>{
+      const cb=row.querySelector('input[type=checkbox]');
+      if(cb&&cb.checked) picked.push({qq:row.dataset.qq, nick:(row.querySelector('.pt-nick')||{}).value||''});
+    });
+    if(!picked.length) picked.push(...$('f-target').value.split(/[,，;；\s]+/).map(s=>s.trim()).filter(Boolean).map(q=>({qq:q,nick:''})));
+    const aliases={}; picked.forEach(p=>{ if(p.nick.trim()) aliases[p.qq]=p.nick.trim(); });
+    const r=await call('set_config',{target_qqs:picked.map(p=>p.qq), target_aliases:aliases, target_qq:'',
+      nickname:'', persona_extra:$('f-persona').value});
+    if(r&&(r.ok!==false)){ setMsg('已保存',true); toast('已保存','ok'); clearDirty(); await load(); }
+    else { setMsg('保存失败：'+JSON.stringify(r),false); toast('保存失败','err'); }
+  }catch(e){ setMsg('保存异常：'+((e&&e.message)||e),false); toast('保存失败','err'); }
+  finally{ btn.disabled=false; btn.textContent=label; }
 };
 document.addEventListener('change',async ev=>{
   const el=ev.target;
   if(!el||!el.dataset||!el.dataset.c) return;
   const k=el.dataset.c;
   let v=el.type==='checkbox'?el.checked:el.value;
-  const r=await call('set_config',{[k]:v});
-  if(r&&(r.ok!==false)){ setMsg('已更新 '+k,true); await load(); } else setMsg('更新失败：'+JSON.stringify(r),false);
+  try{
+    const r=await call('set_config',{[k]:v});
+    if(r&&(r.ok!==false)){ setMsg('已更新 '+k,true); await load(); }
+    else { setMsg('更新失败：'+JSON.stringify(r),false); toast('更新失败','err'); }
+  }catch(e){ setMsg('更新异常：'+((e&&e.message)||e),false); toast('更新失败','err'); }
 });
 $('send-now').onclick=async()=>{
   if(!await ebConfirm('立即主动发一条？会跳过所有闸门。')) return;
-  const r=await call('send_now');
-  setMsg((r&&r.msg)||JSON.stringify(r), !!(r&&r.ok));
-  setTimeout(load, 3000);
+  const btn=$('send-now'); btn.disabled=true;
+  try{
+    const r=await call('send_now');
+    const ok=!!(r&&r.ok);
+    setMsg((r&&r.msg)||JSON.stringify(r), ok);
+    toast(ok?'已发送':((r&&r.msg)||'发送失败'), ok?'ok':'err');
+    setTimeout(load, 3000);
+  }catch(e){ setMsg('发送异常：'+((e&&e.message)||e),false); toast('发送失败','err'); }
+  finally{ btn.disabled=false; }
 };
 $('probe').onclick=async()=>{
-  const r=await call('test_decision');
   const box=$('probe-box');
-  if(!r||r.ok===false){ box.innerHTML='<div class="pv-msg err">试跑失败：'+JSON.stringify(r)+'</div>'; return; }
-  const skip=JSON.stringify(r,null,1);
-  box.innerHTML='<pre class="mono" style="background:#211d18;border:1px solid var(--pv-line);'
-    +'border-radius:6px;padding:10px;overflow:auto;max-height:220px">'+skip.replace(/</g,'&lt;')+'</pre>';
+  try{
+    const r=await call('test_decision');
+    if(!r||r.ok===false){ box.innerHTML='<div class="pv-msg err">试跑失败：'+_esc(JSON.stringify(r))+'</div>'; return; }
+    const skip=JSON.stringify(r,null,1);
+    box.innerHTML='<pre class="pt-pre mono" style="margin-top:10px">'+skip.replace(/</g,'&lt;')+'</pre>';
+  }catch(e){ box.innerHTML='<div class="pv-msg err">试跑异常：'+_esc((e&&e.message)||e)+'</div>'; }
 };
 load();
-setInterval(async()=>{ const st=await call('get_status'); if(st&&st.ok) drawStatus(st); }, 15000);
+setInterval(async()=>{ try{ const st=await call('get_status'); if(st&&st.ok) drawStatus(st); }catch(e){} }, 15000);
 </script>
 <!-- 2026-12-18：确认框统一走共享 EBUI.confirm（Promise<boolean>）；无 EBUI 时退化原生 -->
 <script>

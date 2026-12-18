@@ -124,3 +124,25 @@
   `delTask(id)` + `_taskNames` 映射（不再把任务名拼进内联属性，顺带消除名字里的引号注入面）。
 - `tests/test_plugin_ui_consistency.py` 的 [E] 从「只报告」升级为断言：页面无裸 `confirm(`；
   现有 8 条断言全过。
+
+## 6. 批次 3/4 样板：`proactivity` + `proactive_talk`（2026-12-18 晚）
+
+**先记一个回退**：批次 1 跑 `inject_ui_kit.py` 时，把两页原本写在 `<style id="pv-kit">` 块里的
+局部 CSS（`.pa-*` / `.pt-*`）连同 kit 一起覆盖掉了 —— 结果 `.pa-row` 栅格失效、好友勾选行
+边框丢失（`.pt-fr` 用的还是 v1 的 `--line/--ink`，在 v2 kit 里未定义）。现在两页局部样式全部
+挪到独立的 `<style id="pv-local">`，并改用 `--pv-*` token；一致性测试要求 `pv-kit` 逐字等于
+`kit.css`，以后再往 pv-kit 里塞局部样式会被直接拦下。
+
+两页样板的共同改动（B3 反馈规范 + B4 页头壳）：
+
+| 项 | 之前 | 样板 |
+|---|---|---|
+| 页头 | 只有 `<h1>` + 一句 sub | eyebrow + 标题 + 运行状态 `pv-tag`（ok/bad）+ 右侧「更新于 HH:MM:SS / 刷新」 |
+| 加载 | 初始就是「—」「还没有动作」 | 表格初始 `pv-skeleton` 骨架；空态统一 `pv-empty` |
+| 读失败 | 只有一行 msg，无法重试 | 顶部错误条 + 「重试」按钮；自动刷新失败也会显形 |
+| 保存反馈 | 只有行内 `pv-msg` | 按钮「保存中…」禁用 + 行内 msg + `EBUI.toast`（成功/失败） |
+| 未保存 | 无标记；`proactivity` 15s 轮询会**直接覆盖**正在改的表单 | `pv-tag warn`「有未保存改动」；DIRTY 时自动刷新只更状态/最近动作，不碰表单；保存后清 |
+| 可访问性 | — | `#msg` 加 `role=status aria-live=polite`；骨架 `aria-label=加载中` |
+
+`proactive_talk` 额外：`list_friends / get_config / get_status` 加 try/catch 与失败 toast；
+`probe` 结果 pre 改用 `pt-pre` 类（不再内联写死背景色）；勾选对象/称呼/追加人设变更标 DIRTY。

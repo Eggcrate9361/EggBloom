@@ -327,15 +327,48 @@ select.eb-native-hidden{
   color:#161310;font-weight:600}
 @media (max-width:640px){.eb-select{min-width:120px}.eb-toast-host{top:10px}}
 </style>
+<style id="pv-local">
+/* 页面局部样式（2026-12-18：从 pv-kit 块里挪出来；pv-kit 只由 kit.css 管，inject_ui_kit 不会覆盖这里） */
+.pa-row{display:grid;grid-template-columns:150px 1fr;gap:10px 14px;align-items:center}
+.pa-row+.pa-row{margin-top:10px}
+.pa-k{font-size:12px;color:var(--pv-ink-2)}
+.pa-rng{display:flex;align-items:center;gap:12px}
+.pa-rng input[type="range"]{flex:1;accent-color:var(--pv-gold)}
+.pa-rng b{min-width:76px;text-align:right;font-family:var(--pv-mono);font-size:12px;color:var(--pv-gold)}
+.pa-desc{font-size:11px;color:var(--pv-ink-3);padding-left:150px;margin:2px 0 14px;line-height:1.5}
+.pa-recent td{font-size:12px}
+.pa-badge{display:inline-block;padding:1px 6px;border-radius:4px;font-family:var(--pv-mono);
+  font-size:11px;background:var(--pv-surface-3);color:var(--pv-ink-2)}
+.pa-badge.say{color:var(--pv-gold)}
+.pa-badge.poke{color:var(--pv-warn)}
+.pa-err{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;margin:0 0 var(--pv-4)}
+.pa-err[hidden]{display:none}
+@media (max-width:720px){
+  .pa-row{grid-template-columns:1fr;gap:6px}
+  .pa-desc{padding-left:0}
+}
+</style>
 </head>
 <body>
   <div class="pv-head">
-    <h1>主动性行为</h1>
-    <div class="pv-sub">观察会话状态 → 规则闸门 → 模型判断（说 / 戳 / 算了）→ 统一预算内出手</div>
+    <div class="pv-head-body">
+      <div class="pv-eyebrow">Proactivity</div>
+      <h1>主动性行为 <span class="pv-tag" id="run">…</span></h1>
+      <div class="pv-sub">观察会话状态 → 规则闸门 → 模型判断（说 / 戳 / 算了）→ 统一预算内出手</div>
+    </div>
+    <div class="pv-toolbar">
+      <span class="pv-count" id="updated">—</span>
+      <button class="btn sm" id="refresh" type="button">刷新</button>
+    </div>
+  </div>
+
+  <div class="pv-empty pa-err" id="load-err" hidden>
+    <span id="load-err-text">读取失败</span>
+    <button class="btn sm" id="retry" type="button">重试</button>
   </div>
 
   <div class="pv-panel">
-    <div class="pv-panel-h"><h2>运行状态</h2><i class="pv-rule"></i><span class="pv-count" id="run">—</span></div>
+    <div class="pv-panel-h"><h2>运行状态</h2><i class="pv-rule"></i></div>
     <div class="pv-stats">
       <div class="pv-stat"><b id="s-sessions">—</b><span>观测中的会话</span></div>
       <div class="pv-stat"><b id="s-budget">—</b><span>本档预算</span></div>
@@ -343,14 +376,14 @@ select.eb-native-hidden{
       <div class="pv-stat"><b id="s-pending">—</b><span>待仲裁</span></div>
     </div>
     <div class="pv-flex" style="margin-top:14px">
-      <button class="primary" id="save">保存</button>
-      <button id="refresh">刷新</button>
+      <button class="primary" id="save" type="button">保存</button>
+      <span class="pv-tag warn" id="dirty" hidden>有未保存改动</span>
       <span class="pv-hint" style="margin:0">改完点保存；预算与开关下一轮 tick（≤30 秒）生效</span>
     </div>
-    <div class="pv-msg" id="msg"></div>
+    <div class="pv-msg" id="msg" role="status" aria-live="polite"></div>
   </div>
 
-  <div class="pv-panel">
+<div class="pv-panel">
     <div class="pv-panel-h"><h2>总闸与预算</h2><i class="pv-rule"></i></div>
     <div class="pa-row">
       <span class="pa-k">总开关</span>
@@ -520,12 +553,17 @@ select.eb-native-hidden{
     </div>
   </div>
 
-  <div class="pv-panel">
+    <div class="pv-panel">
     <div class="pv-panel-h"><h2>最近动作</h2><i class="pv-rule"></i><span class="pv-count" id="recent-n">—</span></div>
     <table class="pv-table pa-recent">
       <thead><tr><th style="width:92px">时间</th><th style="width:96px">触发</th>
         <th style="width:64px">动作</th><th>对象 / 内容</th></tr></thead>
-      <tbody id="recent"><tr><td colspan="4" class="pv-hint" style="margin:0">还没有主动动作</td></tr></tbody>
+      <tbody id="recent">
+        <tr><td colspan="4" aria-label="加载中">
+          <div class="pv-skeleton" style="margin:8px 0"></div>
+          <div class="pv-skeleton" style="margin:8px 0;width:82%"></div>
+        </td></tr>
+      </tbody>
     </table>
   </div>
 
@@ -540,7 +578,7 @@ const KIND = {no_reply: '① 未回应', at_dropped: '② 被@没回',
               name_dropped: '⑦ 喊名字', resume_topic: '⑧ 久别',
               autonomy_done: '⑨ 顺口说', state_change: '⑫ 有变化',
               schedule_near: '⑬ 记着的事', care: '⑭ 自己的状态'};
-let CFG = {}, ST = {};
+let CFG = {}, ST = {}, DIRTY = false;
 
 async function call(action, params) {
   const r = await fetch(API, {method: 'POST', headers: {'Content-Type': 'application/json'},
@@ -553,6 +591,21 @@ function setMsg(t, ok) {
   msg.className = 'pv-msg ' + (ok ? 'ok' : 'err');
   msg.textContent = t || '';
 }
+function toast(t, kind) { try { if (window.EBUI && EBUI.toast) EBUI.toast(t, kind || ''); } catch (e) {} }
+
+/* 2026-12-18：未保存改动标记 + 自动刷新不再覆盖表单（以前 15s 轮询会把正在改的控件冲掉） */
+function markDirty(){ if (!DIRTY) { DIRTY = true; if ($('dirty')) $('dirty').hidden = false; } }
+function clearDirty(){ DIRTY = false; if ($('dirty')) $('dirty').hidden = true; }
+document.addEventListener('input', ev => { if (ev.target && ev.target.dataset && ev.target.dataset.c) markDirty(); });
+document.addEventListener('change', ev => { if (ev.target && ev.target.dataset && ev.target.dataset.c) markDirty(); });
+
+function onLoadError(t) {
+  const box = $('load-err'); if (!box) return;
+  $('load-err-text').textContent = t;
+  box.hidden = false;
+}
+function clearLoadError(){ const box = $('load-err'); if (box) box.hidden = true; }
+
 function ago(ts) {
   if (!ts) return '—';
   const s = Math.max(0, Math.floor(Date.now() / 1000 - ts));
@@ -561,26 +614,25 @@ function ago(ts) {
   if (s < 86400) return (s / 3600).toFixed(1) + ' 小时前';
   return Math.floor(s / 86400) + ' 天前';
 }
-function setVal(id, v) {
-  const el = $(id);
-  if (!el) return;
-  if (el.type === 'checkbox') el.checked = !!v;
-  else el.value = (v == null ? '' : v);
-}
 
-function draw(cfg, st) {
+function draw(cfg, st, opts) {
+  opts = opts || {};
+  const refill = opts.refill !== false;
   CFG = cfg || {}; ST = st || {};
-  /* 所有 data-c 控件统一回填：以后加开关/数字框不用再改这里（上一版逐项
-     setVal，加了六条行为后漏填过三个控件，面板显示空值）。 */
-  document.querySelectorAll('[data-c]').forEach(el => {
-    const v = CFG[el.dataset.c];
-    if (el.type === 'checkbox') el.checked = !!v;
-    else if (Array.isArray(v)) el.value = v.join('\n');
-    else el.value = (v == null ? '' : v);
-  });
-  $('lv-label').textContent = LEVELS[Number(CFG.proactivity_budget_level || 0)] || '—';
+  /* 所有 data-c 控件统一回填；DIRTY（用户正在改）时跳过，避免自动刷新覆盖输入 */
+  if (refill) {
+    document.querySelectorAll('[data-c]').forEach(el => {
+      const v = CFG[el.dataset.c];
+      if (el.type === 'checkbox') el.checked = !!v;
+      else if (Array.isArray(v)) el.value = v.join('\n');
+      else el.value = (v == null ? '' : v);
+    });
+    $('lv-label').textContent = LEVELS[Number(CFG.proactivity_budget_level || 0)] || '—';
+  }
 
-  $('run').textContent = ST.running ? '观测层运行中' : '观测层未运行';
+  const runEl = $('run');
+  runEl.textContent = ST.running ? '观测层运行中' : '观测层未运行';
+  runEl.className = 'pv-tag ' + (ST.running ? 'ok' : 'bad');
   $('s-sessions').textContent = ST.sessions == null ? '—' : ST.sessions;
   $('s-budget').textContent = ST.budget_label || '—';
   const hourly = ST.hourly || {};
@@ -602,7 +654,7 @@ function draw(cfg, st) {
       : '<span class="pa-badge say">说一句</span>';
     return '<tr><td>' + ago(x.ts) + '</td><td>' + (KIND[x.kind] || x.kind || '—') + '</td>'
       + '<td>' + badge + '</td><td>' + (x.target || '') + '　' + (x.text || '') + '</td></tr>';
-  }).join('') : '<tr><td colspan="4" class="pv-hint" style="margin:0">还没有主动动作</td></tr>';
+  }).join('') : '<tr><td colspan="4"><div class="pv-empty">还没有主动动作</div></td></tr>';
 }
 
 function readForm() {
@@ -616,38 +668,61 @@ function readForm() {
   return out;
 }
 
-async function load() {
+async function load(opts) {
+  opts = opts || {};
   try {
     const r = await call('get_config');
-    if (!r || r.ok === false) { setMsg('读取失败：' + ((r && r.error) || '未知'), false); return; }
-    draw(r.config, r.status);
-  } catch (e) { setMsg('读取异常：' + e.message, false); }
+    if (!r || r.ok === false) {
+      const why = (r && r.error) || '未知';
+      onLoadError('读取失败：' + why);
+      setMsg('读取失败：' + why, false);
+      return;
+    }
+    clearLoadError();
+    draw(r.config, r.status, { refill: (!DIRTY) || !!opts.force });
+    $('updated').textContent = '更新于 ' + new Date().toLocaleTimeString();
+  } catch (e) {
+    const why = (e && e.message) || String(e);
+    onLoadError('读取异常：' + why);
+    setMsg('读取异常：' + why, false);
+  }
 }
 
+$('retry').onclick = () => { clearLoadError(); load({ force: true }); };
+$('refresh').onclick = () => load();
+
 $('save').onclick = async () => {
-  $('save').disabled = true;
+  const btn = $('save'); btn.disabled = true; const label = btn.textContent; btn.textContent = '保存中…';
   try {
     const r = await call('set_config', readForm());
     if (r && r.ok) {
-      draw(r.config, (await call('get_config')).status);
-      setMsg('已保存：' + Object.keys(r.applied || {}).length + ' 项', true);
+      clearDirty();
+      const g = await call('get_config');
+      draw(r.config, g && g.status, { refill: true });
+      const n = Object.keys(r.applied || {}).length;
+      setMsg('已保存：' + n + ' 项', true);
+      toast('已保存 ' + n + ' 项', 'ok');
     } else {
-      setMsg('保存失败：' + ((r && r.error) || '未知'), false);
+      const why = (r && r.error) || '未知';
+      setMsg('保存失败：' + why, false);
+      toast('保存失败：' + why, 'err');
     }
-  } catch (e) { setMsg('保存异常：' + e.message, false); }
-  finally { $('save').disabled = false; }
+  } catch (e) {
+    setMsg('保存异常：' + ((e && e.message) || e), false);
+    toast('保存失败', 'err');
+  } finally { btn.disabled = false; btn.textContent = label; }
 };
-$('refresh').onclick = load;
+
 $('take-recall').onclick = async () => {
   if (!await ebConfirm('交棒后主链不再回撤回，由主动性接管。确定？')) return;
   const r = await call('take_recall');
-  if (r && r.ok) { await load(); setMsg('已交棒：主链让位，撤回改由主动性判断', true); }
-  else setMsg('交棒失败：' + ((r && r.error) || '未知'), false);
+  if (r && r.ok) { await load({ force: true }); setMsg('已交棒：主链让位，撤回改由主动性判断', true); toast('已交棒', 'ok'); }
+  else { setMsg('交棒失败：' + ((r && r.error) || '未知'), false); toast('交棒失败', 'err'); }
 };
 $('lv').oninput = () => { $('lv-label').textContent = LEVELS[Number($('lv').value)] || '—'; };
 
-load();
-setInterval(() => { if (!document.hidden) load(); }, 15000);
+load({ force: true });
+setInterval(() => { if (!document.hidden) load({ silent: true }); }, 15000);
 </script>
 <!-- 2026-12-18：确认框统一走共享 EBUI.confirm（Promise<boolean>）；无 EBUI 时退化原生 -->
 <script>
