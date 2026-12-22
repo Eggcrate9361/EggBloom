@@ -8,11 +8,8 @@
   /* ── 页面局部胶水层 ─────────────────────────────────────────────────
      这页没有 JS 拼出来的标记（脚本只往 #cfg* 里写 textContent），
      旧结构类（.wrap/.panel/.card/.back/.grid…）全部删掉，布局交给 kit。
-     只留两条还活着的规则： */
-  /* 旧版点击涟漪：脚本仍在给 button 挂 .btn-ripple，v2 按钮已有按下反馈，
-     涟漪没做 overflow 裁剪会溢出按钮，直接停用（脚本未改） */
-  .btn-ripple{display:none}
-
+     2026-12-22 P2：旧版点击涟漪脚本已删（.btn-ripple 本就 display:none），
+     只留下减弱动效偏好这一条： */
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
       transition-duration:.01ms!important;scroll-behavior:auto!important}
@@ -372,18 +369,25 @@ select.eb-native-hidden{
       <h1>拟人节奏</h1>
       <div class="pv-sub">在回复前加轻度随机停顿，避免秒回；可配置延迟区间。</div>
     </div>
+    <span class="pv-count" id="updated" style="flex:none;margin-top:var(--pv-1)">—</span>
+  </div>
+
+  <div class="pv-err" id="load-err" role="alert" hidden>
+    <span id="load-err-text">读取失败</span>
+    <button class="sm" id="retry" type="button">重试</button>
   </div>
 
   <div class="pv-split">
     <div class="pv-panel">
       <div class="pv-panel-h"><h2>延迟区间</h2><i class="pv-rule"></i>
+        <span class="pv-tag warn" id="range-warn" hidden>上界 &lt; 下界 · 按下界取</span>
         <span class="pv-count">单次停顿 · 秒</span></div>
       <div class="pv-grid cols-2">
         <div class="pv-field" style="margin:0">
           <div class="pv-label">最小延迟</div>
           <div class="pv-flex" style="flex-wrap:nowrap;gap:var(--pv-2)">
-            <div class="pv-input mono" id="cfgMin"
-              style="flex:0 0 128px;font-size:var(--pv-fs-lg);color:var(--pv-gold)">--</div>
+            <div class="pv-input mono" id="cfgMin" aria-busy="true"
+              style="flex:0 0 128px;font-size:var(--pv-fs-lg);color:var(--pv-gold)"><span class="pv-skeleton" style="display:inline-block;width:44px;height:14px;vertical-align:middle"></span></div>
             <span class="pv-muted">秒</span>
           </div>
           <div class="pv-hint">区间下界。每次回复前在这个区间里均匀取值。</div>
@@ -391,8 +395,8 @@ select.eb-native-hidden{
         <div class="pv-field" style="margin:0">
           <div class="pv-label">最大延迟</div>
           <div class="pv-flex" style="flex-wrap:nowrap;gap:var(--pv-2)">
-            <div class="pv-input mono" id="cfgMax"
-              style="flex:0 0 128px;font-size:var(--pv-fs-lg);color:var(--pv-gold)">--</div>
+            <div class="pv-input mono" id="cfgMax" aria-busy="true"
+              style="flex:0 0 128px;font-size:var(--pv-fs-lg);color:var(--pv-gold)"><span class="pv-skeleton" style="display:inline-block;width:44px;height:14px;vertical-align:middle"></span></div>
             <span class="pv-muted">秒</span>
           </div>
           <div class="pv-hint">区间上界；比下界小时按下界取，不会倒着来。</div>
@@ -405,58 +409,86 @@ select.eb-native-hidden{
       <div class="pv-panel-h"><h2>运行状态</h2><i class="pv-rule"></i>
         <span class="pv-count">只读</span></div>
       <div class="pv-stats">
-        <div class="pv-stat"><b id="cfgEnabled">--</b><span>启用</span></div>
-        <div class="pv-stat"><b id="cfgDelayed">--</b><span>已延迟次数</span></div>
+        <div class="pv-stat"><b id="cfgEnabled" aria-busy="true"><span class="pv-skeleton" style="display:inline-block;width:44px;height:14px;vertical-align:middle"></span></b><span>启用</span></div>
+        <div class="pv-stat"><b id="cfgDelayed" aria-busy="true"><span class="pv-skeleton" style="display:inline-block;width:44px;height:14px;vertical-align:middle"></span></b><span>已延迟次数</span></div>
       </div>
       <div class="pv-hint" style="margin-top:var(--pv-3)">关掉后 before_reply 直接返回：不停顿，也不累加次数。</div>
     </div>
   </div>
 
   <div class="pv-flex" style="margin-top:var(--pv-4)">
-    <button class="ghost" onclick="window.parent.postMessage({type:'eggbloom:navigate',page:'plugins'},'*')">返回插件列表</button>
+    <button class="sm" id="btn-refresh" type="button">刷新</button>
+    <button class="ghost" id="btn-back" type="button">返回插件列表</button>
+    <span class="pv-spacer"></span>
+    <span class="pv-msg" id="status" role="status" aria-live="polite" style="margin:0"></span>
   </div>
   <script>
-    // ★ 2026-10-30：原来读 /api/plugins 里本插件那一条，但插件列表里根本没有它
-    //   （plugin_manager.EGO_SUBMODULE_COPIES 把 ego 子模块的顶层副本排除在发现之外），
-    //   而且它取的还是"已启用/最小延迟"这类中文键，接口给的是英文键 ——
-    //   两条叠加，四个值恒为 --。改走通用插件动作通道，拿真配置。
+    /* 2026-12-22 P2：读配置改走通用插件通道（plugin_id=humanlike_rhythm）。
+       失败不再静默吞掉：错误条 + 重试 + toast 双通道；数值未到前是骨架。 */
     (function(){
-      function $(id){ return document.getElementById(id) }
-      function call(action){
-        return fetch('/api/plugins/action',{method:'POST',
-          headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({plugin_id:'humanlike_rhythm',action:action,params:{}})
-        }).then(function(r){ return r.json() });
+      var API = '/api/plugins/action', PID = 'humanlike_rhythm';
+      function $(id){ return document.getElementById(id); }
+      function uiToast(msg, type){
+        try{ if(window.EBUI && EBUI.toast){ EBUI.toast(msg || '', type || ''); return; } }catch(e){}
+        console.log('[humanlike_rhythm]', msg);
       }
-      call('get_config').then(function(cfg){
-        cfg = cfg || {};
-        if ($('cfgEnabled')) $('cfgEnabled').textContent = cfg.enabled ? '启用' : '禁用';
-        if ($('cfgMin')) $('cfgMin').textContent = (cfg.min_delay != null) ? String(cfg.min_delay) : '--';
-        if ($('cfgMax')) $('cfgMax').textContent = (cfg.max_delay != null) ? String(cfg.max_delay) : '--';
-      }).catch(function(){});
-      call('get_stats').then(function(st){
-        st = st || {};
-        if ($('cfgDelayed')) $('cfgDelayed').textContent = (st.delayed != null) ? String(st.delayed) : '--';
-      }).catch(function(){});
+      function setStatus(text, cls){
+        var el = $('status'); if(!el) return;
+        el.textContent = text || '';
+        el.className = 'pv-msg' + (cls ? ' ' + cls : '');
+      }
+      function showErr(msg){
+        $('load-err-text').textContent = msg;
+        $('load-err').hidden = false;
+        setStatus(msg, 'err');
+        uiToast(msg, 'err');
+      }
+      function put(id, text){
+        var el = $(id); if(!el) return;
+        el.removeAttribute('aria-busy');
+        el.textContent = text;
+      }
+      async function call(action){
+        var res;
+        try{
+          res = await fetch(API, {method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({plugin_id: PID, action: action, params: {}})});
+        }catch(e){ throw new Error('请求失败：' + ((e && e.message) || e)); }
+        var data;
+        try{ data = await res.json(); }catch(e){ throw new Error('返回不是 JSON'); }
+        if(!res.ok) throw new Error((data && data.error) || ('HTTP ' + res.status));
+        if(data && data.ok === false) throw new Error(data.error || '动作失败');
+        if(data && data.handled === false) throw new Error(data.error || '插件未响应该动作');
+        return data || {};
+      }
+      async function load(){
+        $('load-err').hidden = true;
+        $('btn-refresh').disabled = true;
+        setStatus('加载中…', '');
+        try{
+          var out = await Promise.all([call('get_config'), call('get_stats')]);
+          var cfg = out[0] || {}, st = out[1] || {};
+          put('cfgEnabled', cfg.enabled ? '启用' : '禁用');
+          put('cfgMin', cfg.min_delay != null ? String(cfg.min_delay) : '--');
+          put('cfgMax', cfg.max_delay != null ? String(cfg.max_delay) : '--');
+          put('cfgDelayed', st.delayed != null ? String(st.delayed) : '--');
+          var mn = Number(cfg.min_delay), mx = Number(cfg.max_delay);
+          $('range-warn').hidden = !(isFinite(mn) && isFinite(mx) && mx < mn);
+          $('updated').textContent = '更新于 ' + new Date().toLocaleTimeString();
+          setStatus('已加载', 'ok');
+        }catch(e){
+          showErr('读取失败：' + ((e && e.message) || e));
+        }finally{
+          $('btn-refresh').disabled = false;
+        }
+      }
+      $('retry').addEventListener('click', load);
+      $('btn-refresh').addEventListener('click', load);
+      $('btn-back').addEventListener('click', function(){
+        window.parent.postMessage({type:'eggbloom:navigate', page:'plugins'}, '*');
+      });
+      load();
     })();
   </script>
-<script>
-(function(){
-  if (window.__eggbMotion) return; window.__eggbMotion = true;
-  document.addEventListener('click', function(e){
-    var btn = e.target && e.target.closest ? e.target.closest('button, .btn, .tool-item') : null;
-    if(!btn || btn.disabled) return;
-    var rect = btn.getBoundingClientRect();
-    var size = Math.max(rect.width, rect.height) * 1.2;
-    var r = document.createElement('span');
-    r.className = 'btn-ripple';
-    r.style.width = r.style.height = size + 'px';
-    r.style.left = (e.clientX - rect.left - size/2) + 'px';
-    r.style.top = (e.clientY - rect.top - size/2) + 'px';
-    btn.appendChild(r);
-    setTimeout(function(){ r.remove(); }, 600);
-  });
-})();
-</script>
 </body>
 </html>

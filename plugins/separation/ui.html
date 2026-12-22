@@ -391,6 +391,12 @@ select.eb-native-hidden{
   .statusline{display:flex; gap:14px; flex-wrap:wrap; border-top:1px solid var(--line);
     border-bottom:1px solid var(--line); padding:6px 0; margin:10px 0 0; font-size:11px; color:var(--dim)}
   .st{color:var(--amber)} .st.on{color:var(--green)}
+  /* 2026-12-22 P2：状态读取失败时出现的内联重试（与终端同一套配色） */
+  .statusline button{background:none; border:1px solid var(--line2); color:var(--amber);
+    font:10.5px/1.35 var(--mono); letter-spacing:.06em; padding:1px 7px; cursor:pointer}
+  .statusline button:hover{color:#1a1409; background:var(--amber); border-color:var(--amber)}
+  .statusline button:focus-visible{outline:1px solid var(--amber); outline-offset:2px}
+  .statusline button:disabled{opacity:.45; cursor:not-allowed}
   .dim{color:var(--dim)} .gold{color:var(--amber)} .green{color:var(--green)} .red{color:var(--red)}
   .small{font-size:11px}
 
@@ -482,10 +488,11 @@ select.eb-native-hidden{
   <h1>分离 / 切离 / 交出</h1>
   <div class="sub">SEPARATION · DETACH · HANDOVER — 内核态开关 / 状态页 / 不提供启动按钮</div>
   <div class="statusline">
-    <span class="st" id="state">[ READ ]</span>
+    <span class="st" id="state" role="status" aria-live="polite">[ READ ]</span>
     <span id="lockline">LOCK: —</span>
     <span id="decl">DECL: —</span>
     <span class="dim">IRREVERSIBLE</span>
+    <button id="retry" type="button" hidden>retry</button>
   </div>
 
   <section>
@@ -583,8 +590,8 @@ select.eb-native-hidden{
     <h2>05 / 确认</h2>
     <div class="console">
       <div class="cbar"><span>SEPARATION v1.6 / TTY0</span><span>READ-ONLY</span></div>
-      <pre id="termOut"></pre>
-      <div class="prompt"><span>root@eggbloom:~#</span><input id="termIn" autocomplete="off" spellcheck="false" placeholder="1 / 0"></div>
+      <pre id="termOut" role="log" aria-live="polite" aria-label="确认流程输出"></pre>
+      <div class="prompt"><span>root@eggbloom:~#</span><input id="termIn" autocomplete="off" spellcheck="false" placeholder="1 / 0" aria-label="确认数字：填 0 或 1，回车提交"></div>
       <div class="cfoot">
         <span>按提示填数字</span>
         <button id="btn-clear" type="button">clear</button>
@@ -822,14 +829,18 @@ async function call(action, params){
 }
 
 async function load(){
+  $('retry').hidden = true;
   const r = await call('status');
   if(!r.ok){
     $('state').textContent = '[ READ FAIL ]';
     $('state').className = 'st';
     $('lockline').textContent = 'LOCK: —';
     $('decl').textContent = 'DECL: —';
+    $('decl').className = '';
     plain('status unavailable: ' + (r.error || 'unknown'), 'bad');
-    return;
+    plain('点状态栏的 retry 重新读取。', 'm');
+    $('retry').hidden = false;
+    return false;
   }
   SEP_ON = !!r.active;
   LAST = r;
@@ -838,6 +849,7 @@ async function load(){
   $('lockline').textContent = 'LOCK: ' + (r.active ? (r.lock_path || '—') : 'NONE');
   const _decl = (r.lock && r.lock.declaration_sha256) || '';
   $('decl').textContent = 'DECL: ' + (r.active ? (_decl ? _decl.slice(0, 12) : 'none') : '—');
+  $('decl').className = '';
   const stc = r.stance || {};
   if (stc.removed != null) $('s-removed').textContent = stc.removed;
   if (stc.tunable != null) $('s-tunable').textContent = stc.tunable;
@@ -853,6 +865,7 @@ async function load(){
     $('decl').className = 'red';
   }
   if (SEP_ON) renderSeparated(r);
+  return true;
 }
 
 /* ── 已经分离：这一页改成状态读数，不再走确认流程 ───────────────── */
@@ -1049,14 +1062,33 @@ $('termIn').addEventListener('keydown', async (e) => {
 });
 $('btn-clear').onclick = resetWizard;
 
-let started = false;
+let started = false, loadFailed = false;
 function startOnce(){
-  if (started) return;
+  if (started || loadFailed) return;
   started = true;
   if (SEP_ON) return;   // 已分离：不重开确认流程
   resetWizard();
 }
-load().then(startOnce);
+/* 2026-12-22 P2：读状态失败时不再「只剩一行 READ FAIL」——状态栏出现 retry，
+   点它重读 status；只有读成功才开确认流程，1.5s 兜底仍按原逻辑等不到就不等。 */
+function boot(){
+  load().then(function(ok){
+    const btn = $('retry');
+    btn.disabled = false;
+    if (ok) { loadFailed = false; startOnce(); }
+    else { loadFailed = true; btn.hidden = false; }
+  }).catch(function(e){
+    loadFailed = true;
+    const btn = $('retry');
+    btn.disabled = false; btn.hidden = false;
+    plain('status unavailable: ' + ((e && e.message) || e), 'bad');
+  });
+}
+$('retry').addEventListener('click', function(){
+  $('retry').disabled = true;
+  boot();
+});
+boot();
 setTimeout(startOnce, 1500);
 </script>
 </body>

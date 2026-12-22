@@ -173,3 +173,11 @@
 |---|---|---|---|
 | `bili` | 2026-12-22 | call() 网络 try/catch（不再抛未捕获）；toast/err 加 role=status/alert；`#err` 内嵌「重试」（解析失败可一键重试）；摘要/起草/执行/扫码/保存设置全部 busy；保存设置校验结果并 toast 成败；抽屉 7 个设置项 → 「有未保存改动」脏标记（保存成功才清）；写能力开关校验结果 | ① 重复 ID：tab 计数 `c-dm`/`c-cm` 与抽屉 checkbox 同名 → `getElementById` 永远拿到前面的 tab 计数 span，**「抓弹幕/抓热评」开关既读不回显也存不进去**；改名 tab 计数 `c-dm-cnt`/`c-cm-cnt`。② `saveCfg` 从不看返回值 → 失败也 toast「设置已保存」 |
 | `board_voice` | 2026-12-22 | 强度值初始骨架 + aria-busy；`load-err` + 重试；`#status` 加 aria-live 且 `setStatus` 同步 `EBUI.toast` 双通道；保存按钮 busy；切换时锁 switch 防连点；滑块改动亮「有未保存改动」、保存成功清；重置只改滑块仍标脏；返回按钮去内联 onclick | — |
+
+### P2 · 只读 / 特殊页（2026-12-22）
+
+| 页 | 日期 | 补了什么 | 顺带修的 bug |
+|---|---|---|---|
+| `humanlike_rhythm` | 2026-12-22 | 四值初值改 `pv-skeleton` + aria-busy；`#load-err` 错误条 + 重试 + `EBUI.toast` 双通道（不再 `.catch(function(){})` 静默吞）；`#status` role=status aria-live、`#updated`、刷新按钮；`get_config` 与 `get_stats` 并行，任一失败即报；返回按钮去内联 onclick；`max_delay < min_delay` 亮「上界 < 下界」标签；删掉停用的 btn-ripple 脚本与规则 | — |
+| `ego/humanlike_rhythm` | 2026-12-22 | 重建为 pv-* 壳 + 同一套反馈件（骨架 / 错误条+重试 / toast / aria-live / updated / 刷新）；补「关于这一页」说明 | ① 旧脚本读 `/api/plugins` 的中文键（已启用 / 最小延迟 / 显示输入中 / 逐句延迟 / 已延迟次数），接口实际是英文键、ego 子模块又不在列表 → 六项恒 `--`；改为 `plugin_id='ego.humanlike_rhythm'` 的 `get_config` / `get_stats`。② 「显示输入中 / 逐句延迟」两张卡对应的配置 2026-10-24 已从 config_schema 删除、页面仍留着 → 删卡 |
+| `separation` | 2026-12-22 | 保留 CRT 风格（契约 35 条不变）：status 读取失败时状态栏出现 `retry` 按钮，点击重读 status，读成功才启动确认流程（1.5s 兜底保留）；`#state` role=status aria-live、`#termOut` role=log aria-live、`#termIn` aria-label | `audit_ok` 由 false 转 true 后 `DECL` 仍保留 red 类 → 每次 load 先清 `className` |

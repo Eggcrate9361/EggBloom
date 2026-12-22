@@ -5,52 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>拟人节奏</title>
   <style>
-    :root{
-      --bg:#0a0a0f;--surface:#111118;--paper:#16161f;--elevated:#1e1e28;--input:#14141b;
-      --ink:#f0f0f5;--ink2:#b8b8c8;--ink3:#8a8f9a;--ink4:#3a3f48;--gold:#c9a96e;
-      --font-d:'Outfit','Noto Sans SC','PingFang SC',system-ui,sans-serif;
-      --font-m:'JetBrains Mono','Consolas',monospace;--radius:12px;
-    }
-    *{box-sizing:border-box}
-    html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--font-d)}
-    .wrap{max-width:900px;margin:0 auto;padding:22px}
-    .panel{background:linear-gradient(180deg,var(--surface),var(--paper));border:1px solid var(--ink4);border-radius:var(--radius);padding:18px}
-    .panel-title{font-size:17px;font-weight:700;margin-bottom:12px}
-    .meta{font-size:12px;color:var(--ink3);margin-left:8px;font-weight:400}
-    .desc{color:var(--ink2);font-size:14px;line-height:1.7;margin-top:10px}
-    .grid{display:grid;gap:12px;margin-top:14px}
-    .grid-2{grid-template-columns:repeat(2,1fr)}
-    @media (max-width:860px){ .grid-2{grid-template-columns:1fr} }
-    .card{background:var(--elevated);border:1px solid var(--ink4);border-radius:var(--radius);padding:12px}
-    .card-label{font-size:12px;color:var(--ink3);margin-bottom:4px}
-    .card-value{font-family:var(--font-m);font-size:14px;color:var(--ink)}
-    .back{display:inline-block;margin-top:14px;color:var(--gold);cursor:pointer;font-size:14px}
-  
-  /* eggb-motion */
-  @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}}
-  .btn-ripple{position:absolute;border-radius:50%;background:rgba(201,169,110,0.3);transform:scale(0);pointer-events:none;animation:rippleAnim 550ms ease-out forwards}
-  @keyframes rippleAnim{to{transform:scale(3);opacity:0}}
-  .card,.panel,.stat-card,.tool-item,.list-item{transition:transform 160ms cubic-bezier(0.22,1,0.36,1),box-shadow 200ms ease,border-color 200ms ease}
-  .card:hover,.panel:hover,.stat-card:hover{transform:translateY(-2px);box-shadow:0 4px 14px rgba(0,0,0,0.45)}
-  .tool-item:hover,.list-item:hover{transform:translateX(2px)}
-  button{transition:all 160ms cubic-bezier(0.4,0,0.2,1)}
-  button:active:not(:disabled){transform:scale(0.96)}
-  .tab{transition:transform 160ms ease,background 160ms ease,color 160ms ease,border-color 160ms ease}
-  .tab:hover{transform:translateY(-1px)}
-  .tab.active{transform:scale(1.05)}
-  .toast{display:flex;align-items:center;gap:8px;overflow:hidden;position:relative}
-  .toast::before{content:attr(data-icon);width:18px;text-align:center;font-size:13px;line-height:1;flex-shrink:0}
-  .toast::after{content:'';position:absolute;left:0;bottom:0;height:2px;width:100%;transform:scaleX(0);transform-origin:left;animation:toastProgress 2s linear forwards}
-  .toast.success::after{background:#6ecf8e}
-  .toast.error::after{background:#ff8a80}
-  .toast.info::after{background:#c9a96e}
-  @keyframes toastProgress{to{transform:scaleX(1)}}
-  .toast.show{animation:toastIn 260ms cubic-bezier(0.34,1.56,0.64,1)}
-  @keyframes toastIn{from{opacity:0;transform:translateY(-14px) scale(0.92)}to{opacity:1;transform:translateY(0) scale(1)}}
-  .panel-title{position:relative}
-  .panel-title::after{content:'';position:absolute;bottom:-2px;left:0;width:34px;height:2px;background:linear-gradient(90deg,#c9a96e,transparent);border-radius:2px;transition:width 300ms cubic-bezier(0.22,1,0.36,1)}
-  .panel:hover .panel-title::after{width:60px}
-  
+  /* 局部胶水层（2026-12-22 P2）
+     旧 .wrap/.panel/.card 壳与 eggb-motion 遗留（ripple / toast / tab 动画）全部删掉：
+     这页重建后只用 pv-* 组件，按钮/面板/动效都由 kit 统一负责。 */
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+      transition-duration:.01ms!important;scroll-behavior:auto!important}
+  }
   </style>
 <style id="pv-kit">/*PV-KIT*/
 /* ═══════════════════════════════════════════════════════════════════════
@@ -399,70 +360,144 @@ select.eb-native-hidden{
 </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="panel">
-      <div class="panel-title">拟人节奏<span class="meta">humanlike_rhythm v0.1.0</span></div>
-      <div class="desc">在回复前加轻度随机停顿，避免秒回；可配置延迟区间。</div>
-      <div class="grid grid-2">
-        <div class="card">
-          <div class="card-label">启用</div>
-          <div class="card-value" id="cfgEnabled">--</div>
+  <div class="pv-head">
+    <div class="pv-hero-icon">◷</div>
+    <div class="pv-head-body">
+      <div class="pv-eyebrow">EGO · HUMANLIKE_RHYTHM</div>
+      <h1>拟人节奏</h1>
+      <div class="pv-sub">可配置延迟区间，before_reply 加轻度停顿，after_reply 记录节奏统计。</div>
+    </div>
+    <span class="pv-count" id="updated" style="flex:none;margin-top:var(--pv-1)">—</span>
+    <span class="pv-tag gold" style="flex:none;margin-top:var(--pv-1)">v0.1.0</span>
+  </div>
+
+  <div class="pv-err" id="load-err" role="alert" hidden>
+    <span id="load-err-text">读取失败</span>
+    <button class="sm" id="retry" type="button">重试</button>
+  </div>
+
+  <div class="pv-split">
+    <div class="pv-panel">
+      <div class="pv-panel-h"><h2>延迟区间</h2><i class="pv-rule"></i>
+        <span class="pv-tag warn" id="range-warn" hidden>上界 &lt; 下界 · 按下界取</span>
+        <span class="pv-count">before_reply · 秒</span></div>
+      <div class="pv-grid cols-2">
+        <div class="pv-field" style="margin:0">
+          <div class="pv-label">最小延迟</div>
+          <div class="pv-flex" style="flex-wrap:nowrap;gap:var(--pv-2)">
+            <div class="pv-input mono" id="cfgMin" aria-busy="true"
+              style="flex:0 0 128px;font-size:var(--pv-fs-lg);color:var(--pv-gold)"><span class="pv-skeleton" style="display:inline-block;width:44px;height:14px;vertical-align:middle"></span></div>
+            <span class="pv-muted">秒</span>
+          </div>
+          <div class="pv-hint">区间下界。每次回复前在这个区间里均匀取值。</div>
         </div>
-        <div class="card">
-          <div class="card-label">最小延迟</div>
-          <div class="card-value" id="cfgMin">--</div>
-        </div>
-        <div class="card">
-          <div class="card-label">最大延迟</div>
-          <div class="card-value" id="cfgMax">--</div>
-        </div>
-        <div class="card">
-          <div class="card-label">显示输入中</div>
-          <div class="card-value" id="cfgTyping">--</div>
-        </div>
-        <div class="card">
-          <div class="card-label">逐句延迟</div>
-          <div class="card-value" id="cfgPer">--</div>
-        </div>
-        <div class="card">
-          <div class="card-label">已延迟次数</div>
-          <div class="card-value" id="cfgDelayed">--</div>
+        <div class="pv-field" style="margin:0">
+          <div class="pv-label">最大延迟</div>
+          <div class="pv-flex" style="flex-wrap:nowrap;gap:var(--pv-2)">
+            <div class="pv-input mono" id="cfgMax" aria-busy="true"
+              style="flex:0 0 128px;font-size:var(--pv-fs-lg);color:var(--pv-gold)"><span class="pv-skeleton" style="display:inline-block;width:44px;height:14px;vertical-align:middle"></span></div>
+            <span class="pv-muted">秒</span>
+          </div>
+          <div class="pv-hint">区间上界；比下界小时按下界取，不会倒着来。</div>
         </div>
       </div>
-      <div class="back" onclick="window.parent.postMessage({type:'eggbloom:navigate',page:'plugins'},'*')">返回插件列表</div>
+      <div class="pv-hint" style="margin-top:var(--pv-3)">停顿发生在 before_reply：random.uniform(最小, 最大) 之后 sleep；关掉后直接返回，不停顿也不累加次数。</div>
+    </div>
+
+    <div class="pv-panel">
+      <div class="pv-panel-h"><h2>运行状态</h2><i class="pv-rule"></i>
+        <span class="pv-count">只读</span></div>
+      <div class="pv-stats">
+        <div class="pv-stat"><b id="cfgEnabled" aria-busy="true"><span class="pv-skeleton" style="display:inline-block;width:44px;height:14px;vertical-align:middle"></span></b><span>启用</span></div>
+        <div class="pv-stat"><b id="cfgDelayed" aria-busy="true"><span class="pv-skeleton" style="display:inline-block;width:44px;height:14px;vertical-align:middle"></span></b><span>已延迟次数</span></div>
+      </div>
+      <div class="pv-hint" style="margin-top:var(--pv-3)">统计来自本模块的 data/stats.json（delayed）。</div>
     </div>
   </div>
+
+  <div class="pv-panel">
+    <div class="pv-panel-h"><h2>关于这一页</h2><i class="pv-rule"></i>
+      <span class="pv-count">只读 · 与顶层页同源</span></div>
+    <div class="pv-hint" style="margin-top:0">
+      这是 ego 子模块 <code class="pv-inline-code">ego.humanlike_rhythm</code> 的只读面板，与顶层 <code class="pv-inline-code">humanlike_rhythm</code> 读同一份配置和统计。<br>
+      旧版页面上的「显示输入中」「逐句延迟」两张卡已删除：这两个字段全仓库没有读取方，留着只会像能调却拨不动。
+      真正的打字节奏由主程序 <code class="pv-inline-code">reply_typing_speed</code>（字/秒）控制，不在本插件里。
+    </div>
+  </div>
+
+  <div class="pv-flex" style="margin-top:var(--pv-4)">
+    <button class="sm" id="btn-refresh" type="button">刷新</button>
+    <button class="ghost" id="btn-back" type="button">返回插件列表</button>
+    <span class="pv-spacer"></span>
+    <span class="pv-msg" id="status" role="status" aria-live="polite" style="margin:0"></span>
+  </div>
   <script>
-    function $(id){ return document.getElementById(id) }
-    fetch('/api/plugins').then(r=>r.json()).then(data=>{
-      const list = (data && data.plugins) || [];
-      const p = list.find(x => x.name === 'humanlike_rhythm');
-      if (!p) return;
-      if ($('cfgEnabled')) $('cfgEnabled').textContent = p.已启用 ? '启用' : '禁用';
-      if ($('cfgMin')) $('cfgMin').textContent = String(p.最小延迟 ?? '--');
-      if ($('cfgMax')) $('cfgMax').textContent = String(p.最大延迟 ?? '--');
-      if ($('cfgTyping')) $('cfgTyping').textContent = p.显示输入中 ? '是' : '否';
-      if ($('cfgPer')) $('cfgPer').textContent = p.逐句延迟 ? '是' : '否';
-      if ($('cfgDelayed')) $('cfgDelayed').textContent = String(p.已延迟次数 ?? '--');
-    }).catch(()=>{});
+    /* 2026-12-22 P2：
+       旧脚本读 /api/plugins 里的中文键（已启用 / 最小延迟 / 显示输入中 / 逐句延迟…），
+       但接口给的是英文键、ego 子模块又不在列表里 → 六项恒为 --。
+       改为通用插件通道 plugin_id='ego.humanlike_rhythm' 的 get_config / get_stats。 */
+    (function(){
+      var API = '/api/plugins/action', PID = 'ego.humanlike_rhythm';
+      function $(id){ return document.getElementById(id); }
+      function uiToast(msg, type){
+        try{ if(window.EBUI && EBUI.toast){ EBUI.toast(msg || '', type || ''); return; } }catch(e){}
+        console.log('[ego.humanlike_rhythm]', msg);
+      }
+      function setStatus(text, cls){
+        var el = $('status'); if(!el) return;
+        el.textContent = text || '';
+        el.className = 'pv-msg' + (cls ? ' ' + cls : '');
+      }
+      function put(id, text){
+        var el = $(id); if(!el) return;
+        el.removeAttribute('aria-busy');
+        el.textContent = text;
+      }
+      async function call(action){
+        var res;
+        try{
+          res = await fetch(API, {method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({plugin_id: PID, action: action, params: {}})});
+        }catch(e){ throw new Error('请求失败：' + ((e && e.message) || e)); }
+        var data;
+        try{ data = await res.json(); }catch(e){ throw new Error('返回不是 JSON'); }
+        if(!res.ok) throw new Error((data && data.error) || ('HTTP ' + res.status));
+        if(data && data.ok === false) throw new Error(data.error || '动作失败');
+        if(data && data.handled === false) throw new Error(data.error || '插件未响应该动作');
+        return data || {};
+      }
+      async function load(){
+        $('load-err').hidden = true;
+        $('btn-refresh').disabled = true;
+        setStatus('加载中…', '');
+        try{
+          var out = await Promise.all([call('get_config'), call('get_stats')]);
+          var cfg = out[0] || {}, st = out[1] || {};
+          put('cfgEnabled', cfg.enabled ? '启用' : '禁用');
+          put('cfgMin', cfg.min_delay != null ? String(cfg.min_delay) : '--');
+          put('cfgMax', cfg.max_delay != null ? String(cfg.max_delay) : '--');
+          put('cfgDelayed', st.delayed != null ? String(st.delayed) : '--');
+          var mn = Number(cfg.min_delay), mx = Number(cfg.max_delay);
+          $('range-warn').hidden = !(isFinite(mn) && isFinite(mx) && mx < mn);
+          $('updated').textContent = '更新于 ' + new Date().toLocaleTimeString();
+          setStatus('已加载', 'ok');
+        }catch(e){
+          var msg = '读取失败：' + ((e && e.message) || e);
+          $('load-err-text').textContent = msg;
+          $('load-err').hidden = false;
+          setStatus(msg, 'err');
+          uiToast(msg, 'err');
+        }finally{
+          $('btn-refresh').disabled = false;
+        }
+      }
+      $('retry').addEventListener('click', load);
+      $('btn-refresh').addEventListener('click', load);
+      $('btn-back').addEventListener('click', function(){
+        window.parent.postMessage({type:'eggbloom:navigate', page:'plugins'}, '*');
+      });
+      load();
+    })();
   </script>
-<script>
-(function(){
-  if (window.__eggbMotion) return; window.__eggbMotion = true;
-  document.addEventListener('click', function(e){
-    var btn = e.target && e.target.closest ? e.target.closest('button, .btn, .tool-item') : null;
-    if(!btn || btn.disabled) return;
-    var rect = btn.getBoundingClientRect();
-    var size = Math.max(rect.width, rect.height) * 1.2;
-    var r = document.createElement('span');
-    r.className = 'btn-ripple';
-    r.style.width = r.style.height = size + 'px';
-    r.style.left = (e.clientX - rect.left - size/2) + 'px';
-    r.style.top = (e.clientY - rect.top - size/2) + 'px';
-    btn.appendChild(r);
-    setTimeout(function(){ r.remove(); }, 600);
-  });
-})();
-</script>
 </body>
 </html>
