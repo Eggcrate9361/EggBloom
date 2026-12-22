@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-plugin="scheduler">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
@@ -404,148 +404,313 @@ select.eb-native-hidden{
    [hidden]{display:none}，导致「未保存改动」等标记带 hidden 也一直显示。 */
 [hidden]{display:none!important}
 </style>
+<style id="pv-local">
+/* scheduler ·「流水车票 Task Tickets」解构皮肤（2026-12-22 P0-7）
+   签名动作：水平流水线（tk-belt）+ 阶梯缩进车票（tk-ticket 第 n 张左移 (n%4)*12px）：
+   左缘打孔条/孔状态（tk-hole：启用=实心未撕，停用=空孔+斜撕痕）、3/4 断圆环（tk-ring，conic-gradient 只画弧）、
+   右端票根（tk-stub，虚线撕线，立即=圆戳 tk-punch）；新建=空白车票 tk-blank。局部样式只进 pv-local。 */
+.tk-deco{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.4}
+.tk-deco::before{content:"";position:absolute;left:0;right:0;top:22vh;height:1px;
+  background:repeating-linear-gradient(90deg,var(--pv-gold-soft) 0 10px,transparent 10px 26px)}
+.tk-deco::after{content:"";position:absolute;right:6vw;top:12vh;bottom:14vh;width:1px;
+  background:var(--pv-line-2);transform:rotate(4deg)}
+.tk-wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto}
+.tk-err{margin:0 0 var(--pv-3)}
+/* ── 流水线 ── */
+.tk-belt{display:flex;flex-direction:column;gap:10px}
+.tk-ticket{position:relative;display:flex;align-items:stretch;min-width:0;padding:10px 0 10px 24px;
+  background:var(--pv-surface-2);border:1px solid var(--pv-line);
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%);
+  transition:transform .18s var(--pv-ease),border-color .18s var(--pv-ease)}
+.tk-ticket:nth-child(4n+2){margin-left:12px}
+.tk-ticket:nth-child(4n+3){margin-left:24px}
+.tk-ticket:nth-child(4n+4){margin-left:36px}
+.tk-ticket:hover{border-color:var(--pv-line-2)}
+.tk-ticket.is-off{background:var(--pv-surface)}
+.tk-ticket.is-off .tk-name{color:var(--pv-ink-3);text-decoration:line-through;text-decoration-color:var(--pv-line-2)}
+.tk-ticket::before{content:"";position:absolute;left:0;top:0;bottom:0;width:20px;
+  background:radial-gradient(circle at 10px 10px,var(--pv-bg) 3.2px,transparent 3.6px) 0 0/20px 18px repeat-y;
+  border-right:1px dashed var(--pv-line-2)}
+.tk-hole{position:absolute;left:9px;top:15px;width:9px;height:9px;border-radius:50%;
+  background:var(--pv-ok);z-index:1}
+.tk-ticket.is-off .tk-hole{background:transparent;box-shadow:inset 0 0 0 1px var(--pv-line-2)}
+.tk-ticket.is-off .tk-hole::after{content:"";position:absolute;left:-4px;right:-4px;top:3px;
+  border-top:1px solid var(--pv-bad);transform:rotate(-32deg)}
+.tk-main{flex:1;min-width:0;padding:0 12px 0 6px}
+.tk-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+/* 3/4 断圆环（只画弧；不是实心点） */
+.tk-ring{flex:none;width:14px;height:14px;border-radius:50%;
+  background:conic-gradient(var(--pv-ink-3) 0 75%,transparent 75% 100%);
+  -webkit-mask:radial-gradient(circle,transparent 3px,#000 3.5px);
+  mask:radial-gradient(circle,transparent 3px,#000 3.5px)}
+.tk-ticket.is-on .tk-ring{background:conic-gradient(var(--pv-ok) 0 75%,transparent 75% 100%)}
+.tk-ticket.is-run .tk-ring{background:conic-gradient(var(--pv-gold) 0 62%,transparent 62% 100%)}
+.tk-name{font-size:var(--pv-fs);color:var(--pv-ink);margin:0;font-weight:600;overflow-wrap:anywhere}
+.tk-state{font-family:var(--pv-mono);font-size:11px;color:var(--pv-ink-3);letter-spacing:.06em}
+.tk-meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-family:var(--pv-mono);
+  font-size:11px;color:var(--pv-ink-2);font-variant-numeric:tabular-nums}
+.tk-ev{color:var(--pv-gold-2)}
+.tk-lasterr{margin:6px 0 0;padding:4px 8px;border-left:2px solid var(--pv-bad);background:var(--pv-bad-soft);
+  color:var(--pv-ink);font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+/* 票根：虚线撕线 + 操作（立即=圆戳） */
+.tk-stub{flex:none;display:flex;flex-direction:column;justify-content:center;gap:6px;
+  padding:0 16px 0 12px;border-left:1px dashed var(--pv-line-2)}
+.tk-stub button{white-space:nowrap}
+.tk-punch{border-radius:50%;width:44px;height:44px;padding:0;font-size:11px;line-height:1.2;
+  border:1px solid var(--pv-ok);color:var(--pv-ok);background:transparent;cursor:pointer}
+.tk-punch:hover{background:var(--pv-ok-soft)}
+.tk-punch:active{transform:scale(.94)}
+.tk-skel{display:flex;gap:12px;align-items:center;padding:14px 12px;border:1px dashed var(--pv-line-2);
+  background:var(--pv-surface-2)}
+/* 空白车票（新建表单） */
+.tk-blank{position:relative;padding:16px 16px 22px 28px;background:var(--pv-surface-2);
+  border:1px dashed var(--pv-line-2);
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),50% 100%,0 calc(100% - 10px))}
+@media (max-width:760px){
+  .tk-ticket:nth-child(4n+2),.tk-ticket:nth-child(4n+3),.tk-ticket:nth-child(4n+4){margin-left:0}
+  .tk-ticket{flex-wrap:wrap}
+  .tk-stub{flex-direction:row;flex-wrap:wrap;align-items:center;width:100%;
+    border-left:0;border-top:1px dashed var(--pv-line-2);padding:8px 10px 4px;margin-top:6px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
 </head>
 <body>
-  <div class="pv-head">
-    <div class="pv-hero-icon">◷</div>
-    <div class="pv-head-body">
-      <h1>定时任务</h1>
-      <div class="pv-sub">全项目只留一处 sleep。任务到点广播事件，由订阅它的插件决定做什么。</div>
-    </div>
-  </div>
-
-  <div class="pv-panel">
-    <div class="pv-panel-h">
-      <h2>任务列表</h2><i class="pv-rule"></i>
-      <span class="pv-count" id="stat">加载中…</span>
-    </div>
-    <div class="pv-toolbar" style="margin-bottom:12px">
-      <button onclick="load()">刷新</button>
-      <button class="primary" onclick="document.getElementById('addbox').style.display='block'">＋ 新建任务</button>
-    </div>
-    <div id="list"></div>
-    <div class="pv-hint" style="margin-top:12px">订阅方在自己的插件里写 <code>on_event(ctx, event_name, payload)</code> 接收。事件名建议用「插件名.动作」。</div>
-  </div>
-
-  <div class="pv-panel" id="addbox" style="display:none">
-    <div class="pv-panel-h"><h2>新建任务</h2><i class="pv-rule"></i></div>
-    <div class="pv-grid cols-2" style="gap:14px 16px">
-      <div class="f" style="grid-column:1/-1">
-        <label class="pv-label">名称</label>
-        <input id="a_name" class="pv-input" placeholder="例如：凌晨蒸馏">
+  <div class="tk-deco" aria-hidden="true"></div>
+  <div class="tk-wrap">
+    <div class="pv-head">
+      <div class="pv-hero-icon" aria-hidden="true">◷</div>
+      <div class="pv-head-body">
+        <div class="pv-eyebrow pv-pix-en">SCHEDULER · TASK TICKETS</div>
+        <h1 class="pv-pix">定时任务</h1>
+        <div class="pv-sub">全项目只留一处 sleep。任务到点广播事件，由订阅它的插件决定做什么。</div>
       </div>
-      <div class="f">
-        <label class="pv-label">类型</label>
-        <select id="a_kind" class="pv-select" onchange="kindChanged()">
-          <option value="interval">每隔 N 秒</option>
-          <option value="daily">每天 HH:MM</option>
-          <option value="weekly">每周某天 HH:MM</option>
-        </select>
+      <div class="pv-toolbar" style="flex:none;align-items:center">
+        <span class="pv-count" id="updated">—</span>
+        <button class="btn sm" id="refresh" type="button">刷新</button>
       </div>
-      <div class="f">
-        <div class="pv-flex">
-          <div class="f" id="f_every"><label class="pv-label">间隔（秒）</label>
-            <input id="a_every" class="pv-input" value="900"></div>
-          <div class="f" id="f_at" style="display:none"><label class="pv-label">时间 HH:MM</label>
-            <input id="a_at" class="pv-input" value="04:30"></div>
-          <div class="f" id="f_wd" style="display:none"><label class="pv-label">星期</label>
-            <select id="a_weekday" class="pv-select"><option value="0">周一</option><option value="1">周二</option>
-            <option value="2">周三</option><option value="3">周四</option><option value="4">周五</option>
-            <option value="5">周六</option><option value="6">周日</option></select></div>
+    </div>
+
+    <div class="pv-err tk-err" id="load-err" hidden>
+      <span id="load-err-text">读取失败</span>
+      <button class="btn sm" id="retry" type="button">重试</button>
+    </div>
+    <div class="pv-msg" id="msg" role="status" aria-live="polite"></div>
+
+    <div class="pv-panel">
+      <div class="pv-panel-h">
+        <h2>任务列表</h2><i class="pv-rule"></i>
+        <span class="pv-count" id="stat">加载中…</span>
+      </div>
+      <div class="pv-toolbar" style="margin-bottom:12px">
+        <button class="primary" id="btn-new" type="button">＋ 新建任务</button>
+        <span class="pv-hint" style="margin:0">车票左缘打孔：实心=启用 · 空孔斜痕=停用 · 金环=执行中</span>
+      </div>
+      <div class="tk-belt" id="list" aria-busy="true" aria-label="加载中">
+        <div class="tk-skel"><div class="pv-skeleton" style="width:34%"></div><div class="pv-skeleton" style="width:18%"></div></div>
+        <div class="tk-skel"><div class="pv-skeleton" style="width:34%"></div><div class="pv-skeleton" style="width:18%"></div></div>
+        <div class="tk-skel"><div class="pv-skeleton" style="width:34%"></div><div class="pv-skeleton" style="width:18%"></div></div>
+        
+      </div>
+      <div class="pv-hint" style="margin-top:12px">订阅方在自己的插件里写 <code>on_event(ctx, event_name, payload)</code> 接收。事件名建议用「插件名.动作」。</div>
+    </div>
+
+    <div class="pv-panel" id="addbox" hidden>
+      <div class="pv-panel-h"><h2>新建任务</h2><i class="pv-rule"></i><span class="pv-count">空白车票</span></div>
+      <div class="tk-blank">
+        <div class="pv-grid cols-2" style="gap:14px 16px">
+          <div class="f" style="grid-column:1/-1">
+            <label class="pv-label" for="a_name">名称</label>
+            <input id="a_name" class="pv-input" placeholder="例如：凌晨蒸馏">
+          </div>
+          <div class="f">
+            <label class="pv-label" for="a_kind">类型</label>
+            <select id="a_kind" class="pv-select">
+              <option value="interval">每隔 N 秒</option>
+              <option value="daily">每天 HH:MM</option>
+              <option value="weekly">每周某天 HH:MM</option>
+            </select>
+          </div>
+          <div class="f">
+            <div class="pv-flex">
+              <div class="f" id="f_every"><label class="pv-label" for="a_every">间隔（秒）</label>
+                <input id="a_every" class="pv-input" value="900"></div>
+              <div class="f" id="f_at" style="display:none"><label class="pv-label" for="a_at">时间 HH:MM</label>
+                <input id="a_at" class="pv-input" value="04:30"></div>
+              <div class="f" id="f_wd" style="display:none"><label class="pv-label" for="a_weekday">星期</label>
+                <select id="a_weekday" class="pv-select"><option value="0">周一</option><option value="1">周二</option>
+                <option value="2">周三</option><option value="3">周四</option><option value="4">周五</option>
+                <option value="5">周六</option><option value="6">周日</option></select></div>
+            </div>
+          </div>
+          <div class="f">
+            <label class="pv-label" for="a_event">广播事件名</label>
+            <input id="a_event" class="pv-input" value="scheduler.tick">
+          </div>
+          <div class="f">
+            <label class="pv-label" for="a_payload">附带参数（JSON）</label>
+            <textarea id="a_payload" class="pv-textarea" style="min-height:96px">{}</textarea>
+          </div>
+        </div>
+        <div class="pv-flex" style="margin-top:16px">
+          <button class="primary" id="btn-create" type="button">创建</button>
+          <button id="btn-cancel" type="button">取消</button>
         </div>
       </div>
-      <div class="f">
-        <label class="pv-label">广播事件名</label>
-        <input id="a_event" class="pv-input" value="scheduler.tick">
-      </div>
-      <div class="f">
-        <label class="pv-label">附带参数（JSON）</label>
-        <textarea id="a_payload" class="pv-textarea" style="min-height:96px">{}</textarea>
-      </div>
-    </div>
-    <div class="pv-flex" style="margin-top:16px">
-      <button class="primary" onclick="add()">创建</button>
-      <button onclick="document.getElementById('addbox').style.display='none'">取消</button>
     </div>
   </div>
 
 <script>
-const API = '/api/plugins/action';
-// 2026-12-18：共享 toast（EBUI）；没有时退化 console，不用原生 alert。
-function uiToast(msg, type){ if (window.EBUI && EBUI.toast) EBUI.toast(msg, type || ''); else console.log('[scheduler]', msg); }
-async function call(action, params){
-  const r = await fetch(API, {method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({plugin_id:'scheduler', action, params: params||{}})});
-  return r.json();
-}
-function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-function schedText(t){
-  if(t.kind==='interval') return '每 '+t.every+' 秒';
-  const wd=['一','二','三','四','五','六','日'][t.weekday||0];
-  return (t.kind==='daily'?'每天 ':'每周'+wd+' ')+esc(t.at);
-}
-function kindChanged(){
-  const k=document.getElementById('a_kind').value;
-  document.getElementById('f_every').style.display = k==='interval'?'flex':'none';
-  document.getElementById('f_at').style.display    = k==='interval'?'none':'flex';
-  document.getElementById('f_wd').style.display    = k==='weekly'?'flex':'none';
-}
-async function load(){
-  const d = await call('list');
-  const s = d.stats||{};
-  document.getElementById('stat').innerHTML =
-    `引擎 <b>${d.engine?'运行中':'已停止'}</b> · 任务 <b>${(d.tasks||[]).length}</b> · ` +
-    `已派发 <b>${s.fired||0}</b> · 跳过 <b>${s.skipped||0}</b> · 错误 <b>${s.errors||0}</b>`;
-  _taskNames = {};
-  const rows = d.tasks||[];
-  if(!rows.length){ document.getElementById('list').innerHTML='<div class="empty">还没有任务</div>'; return; }
-  let h = '<table><thead><tr><th>状态</th><th>名称</th><th>排程</th><th>下次</th>'+
-          '<th>已运行</th><th>事件</th><th></th></tr></thead><tbody>';
-  for(const t of rows){
-    _taskNames[t.id] = t.name || '';
-    const running=(d.running||[]).includes(t.id);
-    h += `<tr class="${t.enabled?'':'off'}">
-      <td><span class="dot ${running?'run':(t.enabled?'on':'')}"></span>${running?'执行中':(t.enabled?'启用':'停用')}</td>
-      <td class="name">${esc(t.name)}${t.last_error?`<div class="err">${esc(t.last_error)}</div>`:''}</td>
-      <td class="s">${schedText(t)}</td>
-      <td class="s">${esc(t.next_at)}${t.next_in!=null?` <span style="opacity:.6">(${t.next_in}s)</span>`:''}</td>
-      <td class="n">${t.runs||0}${t.skipped?` <span style="opacity:.5">/跳${t.skipped}</span>`:''}</td>
-      <td class="s">${esc(t.event)}</td>
-      <td style="white-space:nowrap">
-        <button onclick="act('toggle',{id:'${t.id}'})">${t.enabled?'停用':'启用'}</button>
-        <button onclick="act('run_now',{id:'${t.id}'})">立即</button>
-        <button class="danger" onclick="delTask('${t.id}')">删除</button>
-      </td></tr>`;
+(function(){
+  'use strict';
+  const API = '/api/plugins/action';
+  const $ = id => document.getElementById(id);
+  const msgEl = $('msg');
+  let _taskNames = {};
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+  function uiToast(t, type){ try{ if(window.EBUI && EBUI.toast){ EBUI.toast(t||'', type||''); return; } }catch(e){} console.log('[scheduler]', t); }
+  function setMsg(t, ok){ msgEl.className = 'pv-msg ' + (ok?'ok':'err'); msgEl.textContent = t || ''; if(t) uiToast(t, ok?'ok':'err'); }
+  function onLoadError(t){ $('load-err-text').textContent = t; $('load-err').hidden = false; }
+  function clearLoadError(){ $('load-err').hidden = true; }
+
+  async function call(action, params){
+    try{
+      const r = await fetch(API, {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({plugin_id:'scheduler', action, params: params || {}})});
+      const t = await r.text();
+      try{ return JSON.parse(t); }catch(e){ return {raw:t}; }
+    }catch(e){
+      throw new Error('请求失败：' + ((e && e.message) || e));
+    }
   }
-  document.getElementById('list').innerHTML = h + '</tbody></table>';
-}
-let _taskNames = {};
-async function delTask(id){
-  const name = _taskNames[id] || id;
-  if (!(await ebConfirm('删除任务：' + name + '？'))) return;
-  await act('remove', {id});
-}
-async function act(action, params){ await call(action, params); load(); }
-async function add(){
-  let payload={};
-  try{ payload = JSON.parse(document.getElementById('a_payload').value||'{}'); }
-  catch(e){ uiToast('附带参数不是合法 JSON', 'err'); return; }
-  const r = await call('add', {
-    name: document.getElementById('a_name').value,
-    kind: document.getElementById('a_kind').value,
-    every: parseInt(document.getElementById('a_every').value||'60',10),
-    at: document.getElementById('a_at').value,
-    weekday: parseInt(document.getElementById('a_weekday').value||'0',10),
-    event: document.getElementById('a_event').value,
-    payload
+  async function withBusy(btn, label, fn){
+    if(!btn) return fn();
+    const old = btn.textContent;
+    btn.disabled = true; btn.textContent = label;
+    try{ return await fn(); }
+    finally{ btn.disabled = false; btn.textContent = old; }
+  }
+
+  function schedText(t){
+    if(t.kind === 'interval') return '每 ' + esc(t.every) + ' 秒';
+    const wd = ['一','二','三','四','五','六','日'][t.weekday || 0];
+    return ((t.kind === 'daily' ? '每天 ' : '每周' + wd + ' ') + esc(t.at));
+  }
+  function kindChanged(){
+    const k = $('a_kind').value;
+    $('f_every').style.display = k === 'interval' ? 'flex' : 'none';
+    $('f_at').style.display = k === 'interval' ? 'none' : 'flex';
+    $('f_wd').style.display = k === 'weekly' ? 'flex' : 'none';
+  }
+
+  function renderList(d){
+    const listEl = $('list');
+    listEl.setAttribute('aria-busy', 'false');
+    _taskNames = {};
+    const rows = d.tasks || [];
+    if(!rows.length){
+      listEl.innerHTML = '<div class="pv-empty">还没有任务——点「＋ 新建任务」开一张空白车票</div>';
+      return;
+    }
+    listEl.innerHTML = rows.map(function(t){
+      _taskNames[t.id] = t.name || '';
+      const running = (d.running || []).indexOf(t.id) >= 0;
+      const cls = 'tk-ticket ' + (t.enabled ? 'is-on' : 'is-off') + (running ? ' is-run' : '');
+      const stateTxt = running ? '执行中' : (t.enabled ? '启用' : '停用');
+      const next = esc(t.next_at || '—') + (t.next_in != null ? ' (' + esc(t.next_in) + 's)' : '');
+      return '<article class="' + cls + '">'
+        + '<span class="tk-hole" aria-hidden="true"></span>'
+        + '<div class="tk-main">'
+        + '<div class="tk-top"><span class="tk-ring" aria-hidden="true"></span>'
+        + '<h3 class="tk-name">' + esc(t.name) + '</h3>'
+        + '<span class="tk-state">' + stateTxt + '</span></div>'
+        + '<div class="tk-meta"><span>' + schedText(t) + '</span>'
+        + '<span>下次 ' + next + '</span>'
+        + '<span>运行 ' + esc(t.runs || 0) + (t.skipped ? (' / 跳 ' + esc(t.skipped)) : '') + '</span>'
+        + '<span class="tk-ev">' + esc(t.event) + '</span></div>'
+        + (t.last_error ? '<div class="tk-lasterr">最近错误：' + esc(t.last_error) + '</div>' : '')
+        + '</div>'
+        + '<div class="tk-stub">'
+        + '<button type="button" data-act="toggle" data-id="' + esc(t.id) + '">' + (t.enabled ? '停用' : '启用') + '</button>'
+        + '<button class="tk-punch" type="button" data-act="run_now" data-id="' + esc(t.id) + '">立即</button>'
+        + '<button class="danger" type="button" data-act="remove" data-id="' + esc(t.id) + '">删除</button>'
+        + '</div></article>';
+    }).join('');
+  }
+
+  async function load(opts){
+    opts = opts || {};
+    try{
+      const d = await call('list');
+      if(!d || d.error){ onLoadError('读取失败：' + JSON.stringify(d && (d.error || d.raw || d))); return; }
+      clearLoadError();
+      const s = d.stats || {};
+      $('stat').innerHTML = '引擎 <b>' + (d.engine ? '运行中' : '已停止') + '</b> · 任务 <b>' + ((d.tasks || []).length)
+        + '</b> · 已派发 <b>' + esc(s.fired || 0) + '</b> · 跳过 <b>' + esc(s.skipped || 0)
+        + '</b> · 错误 <b>' + esc(s.errors || 0) + '</b>';
+      renderList(d);
+      $('updated').textContent = '更新于 ' + new Date().toLocaleTimeString();
+    }catch(e){
+      onLoadError('读取失败：' + ((e && e.message) || e));
+    }
+  }
+
+  $('list').addEventListener('click', async function(ev){
+    const b = ev.target && ev.target.closest ? ev.target.closest('button[data-act]') : null;
+    if(!b) return;
+    const id = b.dataset.id;
+    const actName = b.dataset.act;
+    if(actName === 'remove'){
+      if(!await ebConfirm('删除任务：' + (_taskNames[id] || id) + '？')) return;
+    }
+    await withBusy(b, '处理中…', async function(){
+      try{
+        const r = await call(actName, {id: id});
+        if(r && (r.error || r.ok === false)){ setMsg('操作失败：' + JSON.stringify(r), false); return; }
+        setMsg(actName === 'remove' ? '已删除' : (actName === 'run_now' ? '已执行' : '已切换'), true);
+        await load({silent:true});
+      }catch(e){ setMsg('操作失败：' + ((e&&e.message)||e), false); }
+    });
   });
-  if(r && r.error){ uiToast(String(r.error), 'err'); return; }
-  document.getElementById('addbox').style.display='none';
+
+  async function add(){
+    let payload = {};
+    try{ payload = JSON.parse($('a_payload').value || '{}'); }
+    catch(e){ setMsg('附带参数不是合法 JSON', false); return; }
+    const payloadOut = {
+      name: $('a_name').value,
+      kind: $('a_kind').value,
+      every: parseInt($('a_every').value || '60', 10),
+      at: $('a_at').value,
+      weekday: parseInt($('a_weekday').value || '0', 10),
+      event: $('a_event').value,
+      payload: payload
+    };
+    await withBusy($('btn-create'), '创建中…', async function(){
+      try{
+        const r = await call('add', payloadOut);
+        if(r && r.error){ setMsg(String(r.error), false); return; }
+        $('addbox').hidden = true;
+        setMsg('已创建任务', true);
+        await load({silent:true});
+      }catch(e){ setMsg('创建失败：' + ((e&&e.message)||e), false); }
+    });
+  }
+
+  $('refresh').onclick = function(){ load(); };
+  $('retry').onclick = function(){ clearLoadError(); load(); };
+  $('btn-new').onclick = function(){ $('addbox').hidden = false; $('a_name').focus(); };
+  $('btn-cancel').onclick = function(){ $('addbox').hidden = true; };
+  $('btn-create').onclick = add;
+  $('a_kind').addEventListener('change', kindChanged);
+
+  kindChanged();
   load();
-}
-kindChanged();
-load();
-setInterval(load, 5000);
+  setInterval(function(){ if(!document.hidden) load({silent:true}); }, 5000);
+})();
 </script>
 <!-- 2026-12-18：确认框统一走共享 EBUI.confirm（Promise<boolean>）；无 EBUI 时退化原生 -->
 <script>

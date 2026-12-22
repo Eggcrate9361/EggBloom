@@ -224,4 +224,5 @@
 | P0-4 `schedule`「穿孔时刻带」 | ✅ 2026-12-22 | 现在缝线 sch-stitch（按当前时刻落位 + 每分钟走）+ 7 列竖挂纸条 sch-strip（顶缘穿孔/底缘锯齿/参差垂下/今天反白）；添加=窄收据 sch-receipt + 虚线撕口；补更新/刷新、错误条重试、骨架、忙、双通道 msg |
 | P0-5 `vitals`「病历斜片」 | ✅ 2026-12-22 | 斜缝病历卡 vt-cards/vt-card（顶打孔、偶列下移 24px、发作切角+斜盖戳 vt-stamp）、心电笔迹 vt-lead（幅度编码数值、按病名定形）、竖排诊断联 vt-slip、描图纸断墨趋势 vt-chartpaper、骨架/err/重试/busy/toast |
 | P0-6 `web_search`「检索爆炸图」 | ✅ 2026-12-22 | 三层斜向爆炸分层 wse-stack/wse-l1..l3 + 01–03 像素编号；拨杆开关 wse-lever/wse-sw/wse-knob；斜纹遮盖条黑名单 wse-redact + 计数；骨架/err/重试/busy/双通道 msg/词表与结果层脏标记（load 不覆盖编辑中字段） |
-| P0-7 ~ P0-9 | ⏳ | 下一位 scheduler |
+| P0-7 `scheduler`「流水车票」 | ✅ 2026-12-22 | 阶梯缩进车票 tk-belt/tk-ticket（第 n 张左移 (n%4)*12px、左缘打孔条+tk-hole 实心/空孔斜痕、右端票根 tk-stub+tk-punch 圆戳「立即」、3/4 断圆环 tk-ring）；新建=空白车票 tk-blank；骨架/err/重试/busy/双通道 msg |
+| P0-8 ~ P0-9 | ⏳ | 下一位 group_chat_decider |
