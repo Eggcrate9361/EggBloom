@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-plugin="capabilities">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
@@ -422,74 +422,179 @@ select.eb-native-hidden{
    [hidden]{display:none}，导致「未保存改动」等标记带 hidden 也一直显示。 */
 [hidden]{display:none!important}
 </style>
+<style id="pv-local">
+/* capabilities ·「配线架 Patch Bay」解构皮肤（2026-12-22 P0-9）
+   签名动作：配线架——分组开关=插孔按钮（pb-jack / pb-hole：未启用空心环、启用实心金 + 2px 十字），
+   启用孔拉 1px 折线 pb-cables（SVG）到右缘总线 pb-bus；页面左缘 12px 配线槽 pb-lane；
+   动作表 / 结果区=针式连打纸 pb-paper（点阵+左侧孔边、mono）。局部样式只进 pv-local。 */
+.pb-deco{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.4}
+.pb-deco::before{content:"";position:absolute;left:0;right:0;top:26vh;height:1px;
+  background:repeating-linear-gradient(90deg,var(--pv-line-2) 0 8px,transparent 8px 22px)}
+.pb-deco::after{content:"";position:absolute;right:8vw;top:14vh;width:18vw;height:1px;
+  background:var(--pv-gold-soft);transform:rotate(-30deg)}
+.pb-wrap{position:relative;z-index:1;max-width:1140px;margin:0 auto;padding-left:22px}
+.pb-lane{position:absolute;left:0;top:0;bottom:0;width:12px;background-color:var(--pv-surface-3);
+  border:1px solid var(--pv-line);
+  background-image:repeating-linear-gradient(180deg,transparent 0 16px,var(--pv-line) 16px 17px)}
+.pb-err{margin:0 0 var(--pv-3)}
+/* ── 配线架 ── */
+.pb-rack{position:relative;padding-right:26px}
+.pb-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--pv-3);min-height:34px}
+.pb-bus{position:absolute;right:8px;top:18px;bottom:18px;width:2px;background:var(--pv-line-2);pointer-events:none}
+.pb-bus::before,.pb-bus::after{content:"";position:absolute;left:-2px;width:6px;height:6px;border-radius:50%;
+  background:var(--pv-surface-3);border:1px solid var(--pv-line-2)}
+.pb-bus::before{top:-6px}.pb-bus::after{bottom:-6px}
+.pb-cables{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.pb-cables path{fill:none;stroke:var(--pv-gold-2);stroke-width:1;stroke-linejoin:round;opacity:.8}
+/* 插孔按钮：未启用空心环；启用实心金 + 2px 十字 */
+.pb-jack{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;background:var(--pv-surface-2);
+  border:1px solid var(--pv-line);border-radius:2px;color:var(--pv-ink-2);font-size:12px;
+  letter-spacing:.04em;cursor:pointer}
+.pb-jack:hover{border-color:var(--pv-line-2);color:var(--pv-ink)}
+.pb-jack:focus-visible{outline:none;box-shadow:var(--pv-ring)}
+.pb-jack[disabled]{opacity:.55;cursor:wait}
+.pb-jack[aria-checked="true"]{border-color:var(--pv-gold-2);color:var(--pv-ink)}
+.pb-hole{position:relative;flex:none;width:14px;height:14px;border-radius:50%;
+  border:1px solid var(--pv-ink-3);background:transparent}
+.pb-jack[aria-checked="true"] .pb-hole{background:var(--pv-gold);border-color:var(--pv-gold)}
+.pb-jack[aria-checked="true"] .pb-hole::before,
+.pb-jack[aria-checked="true"] .pb-hole::after{content:"";position:absolute;background:var(--pv-bg)}
+.pb-jack[aria-checked="true"] .pb-hole::before{left:6px;top:3px;width:2px;height:8px}
+.pb-jack[aria-checked="true"] .pb-hole::after{left:3px;top:6px;width:8px;height:2px}
+.pb-master{font-weight:600}
+/* ── 针式连打纸 ── */
+.pb-paperwrap{overflow-x:auto;padding-left:2px}
+.pb-paper{position:relative;padding-left:16px;background-color:var(--pv-surface);
+  background-image:radial-gradient(circle at 5px 5px,var(--pv-line) 1.1px,transparent 1.3px);
+  background-size:10px 10px}
+.pb-paper::before{content:"";position:absolute;left:2px;top:8px;bottom:8px;width:10px;
+  background:var(--pv-bg);border-right:1px dashed var(--pv-line-2)}
+.pb-paper table{background:transparent}
+.pb-paper tbody tr{transition:transform .12s var(--pv-ease)}
+.pb-paper tbody tr:hover{transform:translateX(2px)}
+.pb-paper tr.off td{opacity:.55}
+.pb-paper code{font-family:var(--pv-mono)}
+.pb-out{margin:0;padding:12px 12px 12px 22px;border:1px solid var(--pv-line);border-radius:var(--pv-r-sm);
+  font-family:var(--pv-mono);font-size:var(--pv-fs-xs);line-height:1.6;color:var(--pv-ink-2);
+  max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background-color:var(--pv-surface-2)}
+/* 动作参数表单 */
+.pb-form{display:flex;flex-wrap:wrap;gap:6px}
+.pb-f{display:flex;flex-direction:column;gap:2px;font-size:11px;color:var(--pv-ink-3);min-width:96px}
+.pb-f-chk{flex-direction:row;align-items:center;gap:6px;color:var(--pv-ink-2)}
+.pb-inp{padding:4px 6px;font-size:12px}
+.pb-w-wide{width:170px}.pb-w-md{width:130px}.pb-w-sm{width:96px}
+.pb-act{white-space:nowrap}
+@media (max-width:760px){
+  .pb-wrap{padding-left:0}
+  .pb-lane{display:none}
+  .pb-rack{padding-right:14px}
+  .pb-bus{right:2px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .pb-paper tbody tr:hover{transform:none}
+}
+</style>
 </head>
 <body>
-  <div class="pv-head">
-    <h1>能力面板</h1>
-    <div class="pv-sub">项目里闲置的 OneBot 扩展动作，集中在这里手动触发。每个动作都显示<b>原始返回</b>。默认全关。</div>
-  </div>
-
-  <div id="warn"></div>
-
-  <div class="pv-panel">
-    <div class="pv-panel-h"><h2>总开关与分组</h2><i class="pv-rule"></i>
-      <span class="pv-count" id="stat">加载中…</span></div>
-    <div class="pv-flex">
-      <span class="sw" id="sw_enabled" onclick="toggleEnabled()"><span class="dot"></span>面板启用</span>
+  <div class="pb-deco" aria-hidden="true"></div>
+  <div class="pb-wrap">
+    <div class="pb-lane" aria-hidden="true"></div>
+    <div class="pv-head">
+      <div class="pv-head-body">
+        <div class="pv-eyebrow pv-pix-en">CAPABILITIES · PATCH BAY</div>
+        <h1 class="pv-pix">能力面板</h1>
+        <div class="pv-sub">项目里闲置的 OneBot 扩展动作，集中在这里手动触发。每个动作都显示<b>原始返回</b>。默认全关。</div>
+      </div>
+      <div class="pv-toolbar" style="flex:none;align-items:center">
+        <span class="pv-count" id="updated">—</span>
+        <button class="btn sm" id="refresh" type="button">刷新</button>
+      </div>
     </div>
-    <div class="pv-flex" id="groups" style="margin-top:var(--pv-3)"></div>
-    <div class="pv-msg" id="msg" role="status" aria-live="polite"></div>
-    <div class="pv-hint">头像组单独二次确认（风控风险）。发语音（send_group_ai_record）按决定不收录。</div>
-  </div>
 
-  <div class="pv-panel">
-    <div class="pv-panel-h"><h2>动作列表</h2><i class="pv-rule"></i>
-      <span class="pv-count">灰色 = 分组未开启</span></div>
-    <div class="pv-hint">灰色的动作说明其所属分组未开启 —— 先开分组再执行。群待办三个动作必须先点 <b>get_group_todo_list</b> 取 id。</div>
-    <table class="pv-table" id="tbl">
-      <thead><tr>
-        <th style="width:252px">动作</th>
-        <th style="width:80px">分组</th>
-        <th>说明</th>
-        <th style="width:340px">参数</th>
-        <th style="width:88px">执行</th>
-      </tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
-  </div>
+    <div class="pv-err pb-err" id="load-err" hidden>
+      <span id="load-err-text">读取失败</span>
+      <button class="btn sm" id="retry" type="button">重试</button>
+    </div>
+    <div id="warn"></div>
 
-  <div class="pv-panel">
-    <div class="pv-panel-h"><h2>返回结果（原始 JSON）</h2><i class="pv-rule"></i>
-      <span class="pv-count">原始返回</span></div>
-    <pre id="out" class="pv-scroll">（尚未执行任何动作）</pre>
+    <div class="pv-panel pb-rack" id="rack">
+      <div class="pv-panel-h"><h2>总开关与分组</h2><i class="pv-rule"></i>
+        <span class="pv-count" id="stat">加载中…</span></div>
+      <div class="pb-grid" id="groups" aria-busy="true" aria-label="加载中">
+        <div class="pv-skeleton" style="width:78px;height:30px"></div>
+        <div class="pv-skeleton" style="width:78px;height:30px"></div>
+        <div class="pv-skeleton" style="width:78px;height:30px"></div>
+        <div class="pv-skeleton" style="width:78px;height:30px"></div>
+      </div>
+      <svg class="pb-cables" id="cables" aria-hidden="true"></svg>
+      <div class="pb-bus" aria-hidden="true"></div>
+      <div class="pv-flex" style="margin-top:12px">
+        <button id="sw_enabled" class="pb-jack pb-master" type="button" role="switch" aria-checked="false">
+          <span class="pb-hole" aria-hidden="true"></span><span>面板启用</span></button>
+      </div>
+      <div class="pv-msg" id="msg" role="status" aria-live="polite"></div>
+      <div class="pv-hint">头像组单独二次确认（风控风险）。发语音（send_group_ai_record）按决定不收录。</div>
+    </div>
+
+    <div class="pv-panel">
+      <div class="pv-panel-h"><h2>动作列表</h2><i class="pv-rule"></i>
+        <span class="pv-count">灰色 = 分组未开启 · 针式连打纸</span></div>
+      <div class="pv-hint">灰色的动作说明其所属分组未开启 —— 先开分组再执行。群待办三个动作必须先点 <b>get_group_todo_list</b> 取 id。</div>
+      <div class="pb-paperwrap"><div class="pb-paper">
+        <table class="pv-table" id="tbl">
+          <thead><tr>
+            <th style="width:252px">动作</th>
+            <th style="width:80px">分组</th>
+            <th>说明</th>
+            <th style="width:340px">参数</th>
+            <th style="width:88px">执行</th>
+          </tr></thead>
+          <tbody id="rows" aria-busy="true" aria-label="加载中">
+            <tr><td colspan="5"><div class="pv-skeleton" style="margin:6px 0"></div><div class="pv-skeleton" style="margin:6px 0;width:70%"></div></td></tr>
+            <tr><td colspan="5"><div class="pv-skeleton" style="margin:6px 0;width:82%"></div></td></tr>
+          </tbody>
+        </table>
+      </div></div>
+    </div>
+
+    <div class="pv-panel">
+      <div class="pv-panel-h"><h2>返回结果（原始 JSON）</h2><i class="pv-rule"></i>
+        <span class="pv-count">原始返回 · 打印纸</span></div>
+      <pre id="out" class="pv-scroll pb-out">（尚未执行任何动作）</pre>
+    </div>
   </div>
 
 <script>
-const API='/api/plugins/action';
-let S=null;
-function notify(t, ok){
-  var m = document.getElementById('msg');
-  if (m) { m.className = 'pv-msg ' + (ok ? 'ok' : 'err'); m.textContent = t || ''; }
-  try { if (window.EBUI && EBUI.toast) EBUI.toast(t || '', ok ? 'ok' : 'err'); } catch (e) {}
-}
-async function call(action,params){
-  try{
-    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({plugin_id:'capabilities',action,params:params||{}})});
-    return await r.json();
-  }catch(e){
-    const why='请求失败：'+((e&&e.message)||e);
-    notify(why, false);
-    return {error: why};
-  }
-}
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-function show(o){document.getElementById('out').textContent=JSON.stringify(o,null,2);}
-function showErr(m){document.getElementById('warn').innerHTML=`<div class="warnbox">${esc(m)}</div>`;}
-function clearErr(){document.getElementById('warn').innerHTML='';}
-const GZH={safe:'只读',profile:'资料',group:'群内容',avatar:'头像'};
+(function(){
+  'use strict';
+  const API = '/api/plugins/action';
+  const $ = id => document.getElementById(id);
+  let S = null;
 
-// 每个动作的参数字段定义（按驱动契约）
+  function notify(t, ok){
+    const m = $('msg');
+    if(m){ m.className = 'pv-msg ' + (ok ? 'ok' : 'err'); m.textContent = t || ''; }
+    try{ if(window.EBUI && EBUI.toast) EBUI.toast(t || '', ok ? 'ok' : 'err'); }catch(e){}
+  }
+  function onLoadError(t){ $('load-err-text').textContent = t; $('load-err').hidden = false; }
+  function clearLoadError(){ $('load-err').hidden = true; }
+  async function call(action, params){
+    try{
+      const r = await fetch(API, {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({plugin_id:'capabilities', action, params: params || {}})});
+      return await r.json();
+    }catch(e){
+      const why = '请求失败：' + ((e && e.message) || e);
+      return {error: why};
+    }
+  }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+  function show(o){ $('out').textContent = JSON.stringify(o, null, 2); }
+  function showErr(m){ $('warn').innerHTML = '<div class="pv-err" style="margin:0 0 var(--pv-3)">' + esc(m) + '</div>'; }
+  function clearErr(){ $('warn').innerHTML = ''; }
+  const GZH = {safe:'只读', profile:'资料', group:'群内容', avatar:'头像'};
+
 const FIELDS={
   set_self_longnick:[{k:'longNick',l:'签名内容',t:'text',w:'wide'}],
   set_online_status:[{k:'status',l:'status(必填,非0)',t:'number'},{k:'ext_status',l:'ext_status',t:'number',v:0},{k:'battery_status',l:'battery',t:'number',v:100}],
@@ -507,81 +612,193 @@ const FIELDS={
   del_group_album_media:[{k:'group_id',l:'群号',t:'number'},{k:'album_id',l:'album_id',t:'text',w:'md'},{k:'lloc',l:'lloc',t:'text',w:'md'},{k:'confirm',l:'确认删',t:'check'}],
 };
 
-function field(id,f){
-  if(f.t==='check') return `<div class="f"><label><input type="checkbox" id="${id}" style="width:auto"> ${esc(f.l)}</label></div>`;
-  const v=f.v!=null?` value="${f.v}"`:'';
-  return `<div class="f"><label>${esc(f.l)}</label><input type="${f.t}" id="${id}" class="${f.w||'sm'}"${v}></div>`;
-}
-function buildRows(){
-  let h='';
-  for(const a of S.actions){
-    const on=S.enabled && S.groups[a.group];
-    h+=`<tr class="${on?'':'off'}">
-      <td class="mono">${esc(a.action)}${a.readonly?' <span class="tag">只读</span>':''}</td>
-      <td class="mono">${GZH[a.group]||a.group}</td>
-      <td>${esc(a.desc)}</td>
-      <td><div class="rowform">${(FIELDS[a.action]||[]).map(f=>field('p_'+a.action+'_'+f.k,f)).join('')}</div></td>
-      <td><button class="primary" onclick="run('${a.action}')">执行</button></td></tr>`;
+  function field(id, f){
+    const cls = 'pb-inp pb-w-' + (f.w || 'sm');
+    if(f.t === 'check'){
+      return '<label class="pb-f pb-f-chk"><input type="checkbox" id="' + esc(id) + '"> ' + esc(f.l) + '</label>';
+    }
+    const v = f.v != null ? (' value="' + esc(f.v) + '"') : '';
+    return '<label class="pb-f"><span>' + esc(f.l) + '</span>'
+      + '<input class="' + cls + '" type="' + esc(f.t) + '" id="' + esc(id) + '"' + v + '></label>';
   }
-  document.getElementById('rows').innerHTML=h;
-}
-function collect(a){
-  const p={};
-  for(const f of (FIELDS[a]||[])){
-    const el=document.getElementById('p_'+a+'_'+f.k); if(!el) continue;
-    let v = f.t==='check' ? el.checked : el.value;
-    if(f.t!=='check' && f.t!=='number' && v==='') continue;
-    if(f.t==='check'){ if(!v) continue; p[f.k]=true; continue; }
-    if(f.t==='number'){ if(v==='') continue; p[f.k]=parseInt(v,10); continue; }
-    p[f.k]=v;
+
+  /* 参数快照：8 秒轮询重画行时不把已填参数刷掉（原实现每次 buildRows 都清空输入） */
+  function snapshotInputs(){
+    const snap = {};
+    document.querySelectorAll('#rows [id^="p_"]').forEach(function(el){
+      snap[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+    });
+    return snap;
   }
-  return p;
-}
-async function run(a){
-  clearErr();
-  const r=await call('run',{action:a,params:collect(a)});
-  show(r);
-  const bad=!!(r&&(r.error||r.ok===false));
-  notify(bad?('执行失败：'+((r&&r.error)||'未知')):'已执行，返回见下方', !bad);
-}
-function toggleEnabled(){
-  call('set_config',{enabled:!S.enabled}).then(r=>{
-    const bad=!!(r&&(r.error||r.ok===false));
-    notify(bad?('保存失败：'+((r&&r.error)||'未知')):'已保存', !bad);
-    load();
+  function restoreInputs(snap){
+    Object.keys(snap).forEach(function(id){
+      const el = $(id); if(!el) return;
+      if(el.type === 'checkbox') el.checked = !!snap[id];
+      else if(snap[id] !== '') el.value = snap[id];
+    });
+  }
+
+  function buildRows(){
+    const snap = snapshotInputs();
+    let h = '';
+    for(const a of (S.actions || [])){
+      const on = S.enabled && S.groups && S.groups[a.group];
+      h += '<tr class="' + (on ? '' : 'off') + '">'
+        + '<td class="mono">' + esc(a.action) + (a.readonly ? ' <span class="pv-tag">只读</span>' : '') + '</td>'
+        + '<td class="mono">' + esc(GZH[a.group] || a.group) + '</td>'
+        + '<td>' + esc(a.desc) + '</td>'
+        + '<td><div class="pb-form">' + (FIELDS[a.action] || []).map(f => field('p_' + a.action + '_' + f.k, f)).join('') + '</div></td>'
+        + '<td class="pb-act"><button class="primary" type="button" data-run="' + esc(a.action) + '">执行</button></td></tr>';
+    }
+    const rows = $('rows');
+    rows.setAttribute('aria-busy', 'false');
+    rows.innerHTML = h || '<tr><td colspan="5"><div class="pv-empty">没有可用动作</div></td></tr>';
+    restoreInputs(snap);
+  }
+
+  function collect(a){
+    const p = {};
+    for(const f of (FIELDS[a] || [])){
+      const el = $('p_' + a + '_' + f.k); if(!el) continue;
+      let v = f.t === 'check' ? el.checked : el.value;
+      if(f.t !== 'check' && f.t !== 'number' && v === '') continue;
+      if(f.t === 'check'){ if(!v) continue; p[f.k] = true; continue; }
+      if(f.t === 'number'){ if(v === '') continue; p[f.k] = parseInt(v, 10); continue; }
+      p[f.k] = v;
+    }
+    return p;
+  }
+
+  function drawGroups(d){
+    const host = $('groups');
+    host.setAttribute('aria-busy', 'false');
+    host.innerHTML = (d.groups_meta || []).map(function(g){
+      const on = !!(d.groups && d.groups[g.key]);
+      return '<button class="pb-jack" type="button" role="switch" data-group="' + esc(g.key)
+        + '" aria-checked="' + (on ? 'true' : 'false') + '" title="' + esc(g.label) + '">'
+        + '<span class="pb-hole" aria-hidden="true"></span><span>' + esc(GZH[g.key] || g.key) + '</span></button>';
+    }).join('');
+  }
+
+  /* 从启用孔拉 1px 折线到右缘总线（仅视觉：纯 SVG path，不拦点击） */
+  function drawCables(){
+    const rack = $('rack'), svg = $('cables');
+    if(!rack || !svg) return;
+    const w = rack.clientWidth, h = rack.clientHeight;
+    if(!w || !h) return;
+    svg.setAttribute('width', w); svg.setAttribute('height', h);
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    const rr = rack.getBoundingClientRect();
+    const busX = w - 12;
+    let paths = '';
+    rack.querySelectorAll('.pb-jack[aria-checked="true"]').forEach(function(b){
+      const r = b.getBoundingClientRect();
+      const x1 = r.right - rr.left + 2, y = r.top - rr.top + r.height / 2;
+      const mid = Math.min(busX - 2, x1 + 10), y2 = y + 6;
+      paths += '<path d="M' + x1.toFixed(1) + ' ' + y.toFixed(1) + ' H' + mid.toFixed(1)
+        + ' V' + y2.toFixed(1) + ' H' + busX.toFixed(1) + '"/>';
+    });
+    svg.innerHTML = paths;
+    const master = $('sw_enabled');
+    if(master) master.setAttribute('aria-checked', (S && S.enabled) ? 'true' : 'false');
+  }
+  let _raf = 0;
+  function scheduleCables(){
+    if(_raf) return;
+    _raf = requestAnimationFrame(function(){ _raf = 0; drawCables(); });
+  }
+
+  async function run(btn, a){
+    clearErr();
+    const old = btn.textContent;
+    btn.disabled = true; btn.textContent = '执行中…';
+    try{
+      const r = await call('run', {action: a, params: collect(a)});
+      show(r);
+      const bad = !!(r && (r.error || r.ok === false));
+      notify(bad ? ('执行失败：' + ((r && r.error) || '未知')) : '已执行，返回见下方', !bad);
+    } finally { btn.disabled = false; btn.textContent = old; }
+  }
+
+  async function toggleEnabled(btn){
+    btn.disabled = true;
+    try{
+      const r = await call('set_config', {enabled: !S.enabled});
+      const bad = !!(r && (r.error || r.ok === false));
+      notify(bad ? ('保存失败：' + ((r && r.error) || '未知')) : '已保存', !bad);
+      await load({silent:bad});
+    } finally { btn.disabled = false; }
+  }
+
+  async function toggleGroup(k, btn){
+    const groups = Object.assign({}, S.groups);
+    groups[k] = !groups[k];
+    const body = {groups: groups};
+    if(k === 'avatar' && groups[k]){
+      if(!await ebConfirm('改头像有风控风险，确定要开启「头像」组吗？')) return;
+      body.confirm_avatar = true;
+    }
+    btn.disabled = true;
+    try{
+      const r = await call('set_config', body);
+      const bad = !!(r && (r.error || r.ok === false));
+      notify(bad ? ('保存失败：' + ((r && r.error) || '未知')) : '已保存', !bad);
+      show(r);
+      await load({silent:bad});
+    } finally { btn.disabled = false; }
+  }
+
+  async function load(opts){
+    opts = opts || {};
+    try{
+      const d = await call('status');
+      if(!d || d.error){
+        const why = (d && d.error) || '未知错误';
+        onLoadError('读取失败：' + why);
+        if(!opts.silent) notify('读取失败：' + why, false);
+        return;
+      }
+      clearLoadError();
+      S = d;
+      const on = Object.entries(d.groups || {}).filter(function(kv){ return kv[1]; }).map(function(kv){ return GZH[kv[0]] || kv[0]; });
+      $('stat').innerHTML = '总开关 <b>' + (d.enabled ? '开' : '关') + '</b> · 已开分组 <b>'
+        + (on.length ? esc(on.join('/')) : '全关') + '</b>';
+      const master = $('sw_enabled');
+      master.setAttribute('aria-checked', d.enabled ? 'true' : 'false');
+      drawGroups(d);
+      buildRows();
+      const tc = d.todo_cached || {};
+      const keys = Object.keys(tc);
+      if(keys.length){
+        $('warn').innerHTML = '<div class="pv-err" style="margin:0 0 var(--pv-3)">已缓存群待办 id：'
+          + esc(keys.map(function(k){ return '群' + k + '→[' + tc[k].join(',') + ']'; }).join('；')) + '</div>';
+      } else if($('warn').innerHTML && $('warn').innerHTML.indexOf('已缓存群待办') >= 0){
+        $('warn').innerHTML = '';
+      }
+      $('updated').textContent = '更新于 ' + new Date().toLocaleTimeString();
+      scheduleCables();
+    }catch(e){
+      onLoadError('读取失败：' + ((e && e.message) || e));
+      if(!opts.silent) notify('读取失败', false);
+    }
+  }
+
+  $('groups').addEventListener('click', function(ev){
+    const b = ev.target.closest ? ev.target.closest('button[data-group]') : null;
+    if(b && !b.disabled) toggleGroup(b.dataset.group, b);
   });
-}
-async function toggleGroup(k){
-  const groups=Object.assign({},S.groups); groups[k]=!groups[k];
-  const body={groups};
-  if(k==='avatar' && groups[k]){
-    if(!await ebConfirm('改头像有风控风险，确定要开启「头像」组吗？')) return;
-    body.confirm_avatar=true;
-  }
-  call('set_config',body).then(r=>{
-    const bad=!!(r&&(r.error||r.ok===false));
-    notify(bad?('保存失败：'+((r&&r.error)||'未知')):'已保存', !bad);
-    show(r); load();
+  $('sw_enabled').addEventListener('click', function(){ toggleEnabled($('sw_enabled')); });
+  $('rows').addEventListener('click', function(ev){
+    const b = ev.target.closest ? ev.target.closest('button[data-run]') : null;
+    if(b && !b.disabled) run(b, b.dataset.run);
   });
-}
-async function load(){
-  const d=await call('status');
-  if(d.error){ showErr(d.error); return; }
-  S=d;
-  document.getElementById('sw_enabled').className='sw'+(d.enabled?' on':'');
-  const on=Object.entries(d.groups).filter(([,v])=>v).map(([k])=>GZH[k]||k);
-  document.getElementById('stat').innerHTML=
-    `总开关 <b>${d.enabled?'开':'关'}</b> · 已开分组 <b>${on.length?on.join('/'):'全关'}</b>`;
-  document.getElementById('groups').innerHTML=d.groups_meta.map(g=>
-    `<span class="sw ${d.groups[g.key]?'on':''}" onclick="toggleGroup('${g.key}')" title="${esc(g.label)}"><span class="dot"></span>${GZH[g.key]||g.key}</span>`).join('');
-  buildRows();
-  const tc=d.todo_cached||{};
-  const keys=Object.keys(tc);
-  if(keys.length){ document.getElementById('warn').innerHTML =
-    `<div class="warnbox">已缓存群待办 id：${keys.map(k=>`群${k}→[${tc[k].join(',')}]`).join('；')}</div>`; }
-}
-load();
-setInterval(load, 8000);
+  $('refresh').addEventListener('click', function(){ load(); });
+  $('retry').addEventListener('click', function(){ clearLoadError(); load(); });
+  window.addEventListener('resize', scheduleCables);
+
+  load();
+  setInterval(function(){ if(!document.hidden) load({silent:true}); }, 8000);
+})();
 </script>
 <!-- 2026-12-18：确认框统一走共享 EBUI.confirm（Promise<boolean>）；无 EBUI 时退化原生 -->
 <script>
