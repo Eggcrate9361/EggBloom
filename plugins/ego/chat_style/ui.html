@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-plugin="ego/chat_style">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -421,155 +421,322 @@ select.eb-native-hidden{
   background:var(--pv-bad-soft);color:var(--pv-ink);font-size:var(--pv-fs-sm);line-height:1.5}
 .pv-err[hidden]{display:none}
 </style>
+<style id="pv-local">
+/* ego/chat_style ·「错版重印 Misprint Archive」解构皮肤（2026-12-22 P0-2）
+   签名动作：双色套印虚影 + 四角对位十字 + 竖排档案脊；整页「印歪的旧档案」。
+   与 P0-1 chat_style（采样胶带）互为对照：此页不使用胶带/错位卡，只做印刷错版。 */
+.mrp-deco{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.35;
+  background-image:repeating-linear-gradient(0deg,transparent 0 23px,var(--pv-line) 23px 24px)}
+.mrp-sheet{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:26px 18px 30px 46px}
+.mrp-spine{position:absolute;left:10px;top:0;bottom:0;width:22px;padding-top:12px;
+  border-right:1px solid var(--pv-line-2);
+  writing-mode:vertical-rl;text-orientation:mixed;
+  font-family:var(--pv-mono);font-size:11px;letter-spacing:.24em;color:var(--pv-ink-3);
+  white-space:nowrap;overflow:hidden;user-select:none;pointer-events:none}
+.mrp-guide{position:absolute;left:38px;top:0;bottom:0;width:1px;background:var(--pv-line);pointer-events:none}
+/* 四角对位十字（印刷 crop marks） */
+.mrp-crop{position:absolute;width:14px;height:14px;pointer-events:none;opacity:.85}
+.mrp-crop::before,.mrp-crop::after{content:"";position:absolute;background:var(--pv-line-2)}
+.mrp-crop::before{left:0;right:0;top:6px;height:1px}
+.mrp-crop::after{top:0;bottom:0;left:6px;width:1px}
+.mrp-crop-tl{left:-2px;top:-2px}
+.mrp-crop-tr{right:-2px;top:-2px}
+.mrp-crop-bl{left:-2px;bottom:-2px}
+.mrp-crop-br{right:-2px;bottom:-2px}
+.mrp-kicker{font-size:11px;color:var(--pv-gold-2);letter-spacing:.16em;margin-bottom:6px}
+/* 标题：套印虚影（金 + 红两路错位） */
+.mrp-ghost{text-shadow:1.5px 0 0 color-mix(in srgb,var(--pv-gold) 36%,transparent),
+  -1.5px 1px 0 color-mix(in srgb,var(--pv-bad) 24%,transparent)}
+.mrp-h1{font-size:26px;line-height:1.3;margin:0;letter-spacing:.02em}
+.mrp-stamp{display:inline-block;margin-left:10px;padding:2px 9px;border:1px solid var(--pv-warn);
+  color:var(--pv-warn);font-size:12px;line-height:1.4;letter-spacing:.1em;
+  transform:rotate(-3deg);vertical-align:middle;border-radius:2px;
+  background:var(--pv-warn-soft)}
+.mrp-ver{transform:rotate(1.5deg)}
+/* 「印歪的纸」：直角面板 + 交错缺角 + 相对脊线错位 */
+.pv-panel.mrp-block{border-radius:0;box-shadow:none}
+.mrp-block{padding:14px 16px;margin-bottom:16px;position:relative}
+.mrp-block::before{content:"";position:absolute;inset:-1px;pointer-events:none;
+  background:linear-gradient(90deg,var(--pv-gold-soft),transparent 18%) no-repeat 0 0/2px 100%}
+.mrp-b1{margin-left:0}
+.mrp-b2{margin-left:8px;margin-right:-6px;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+.mrp-b3{margin-left:4px;clip-path:polygon(12px 0,100% 0,100% 100%,0 100%,0 12px)}
+.mrp-b4{margin-left:10px;margin-right:-2px;clip-path:polygon(0 0,100% 0,100% 100%,12px 100%,0 calc(100% - 12px))}
+.mrp-b5{margin-left:2px;margin-right:4px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.mrp-block > .pv-panel-h{margin-bottom:10px}
+.mrp-no{display:inline-block;min-width:26px;color:var(--pv-gold-2);font-size:12px;line-height:1}
+/* 目标用户：档案索引条 */
+.mrp-chip{display:inline-block;padding:0 7px;border:1px solid var(--pv-line-2);
+  font-family:var(--pv-mono);font-size:12px;color:var(--pv-ink);margin:2px 4px 2px 0}
+.mrp-chip::before{content:"§ ";color:var(--pv-gold)}
+/* 特征：目录行（点线 + 奇偶错位印刷） */
+#features{display:flex;flex-direction:column;gap:0}
+.mrp-feat{display:flex;align-items:baseline;gap:10px;padding:7px 2px;
+  border-bottom:1px dotted var(--pv-line-2);min-width:0}
+.mrp-feat:nth-child(odd){transform:translateX(-1px)}
+.mrp-feat:nth-child(even){padding-left:10px;transform:translateX(1px)}
+.mrp-feat .t{flex:none;min-width:104px;font-family:var(--pv-mono);font-size:var(--pv-fs-xs);color:var(--pv-gold);overflow-wrap:anywhere}
+.mrp-feat .v{flex:1;font-size:var(--pv-fs-sm);color:var(--pv-ink);overflow-wrap:anywhere}
+.mrp-feat .w{flex:none;font-family:var(--pv-mono);font-size:var(--pv-fs-xs);color:var(--pv-ink-2);font-variant-numeric:tabular-nums}
+.mrp-err{margin:0 0 14px}
+.mrp-back{margin-top:18px}
+@media (max-width:720px){
+  .mrp-sheet{padding:18px 12px 22px 26px}
+  .mrp-spine{display:none}
+  .mrp-guide{left:12px}
+  .mrp-b2,.mrp-b3,.mrp-b4,.mrp-b5{margin-left:0;margin-right:0}
+  .mrp-deco{display:none}
+  .mrp-crop{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="panel">
-      <div class="panel-title">聊天风格<span class="meta">chat_style v0.2.0</span></div>
-      <div class="desc">学习群友说话方式并注入风格提示。</div>
-    </div>
-    <div class="panel">
-      <div class="row">
-        <div>
-          <div class="section-title" style="margin:0">启用插件</div>
-          <div class="muted">学习群友说话方式并注入风格提示。</div>
+  <div class="mrp-deco" aria-hidden="true"></div>
+  <div class="mrp-sheet">
+    <span class="mrp-guide" aria-hidden="true"></span>
+    <div class="mrp-spine" aria-hidden="true">ARCHIVE REPRINT · 错版重印 · EGO.CHAT_STYLE v0.2.0 · 02</div>
+    <span class="mrp-crop mrp-crop-tl" aria-hidden="true"></span>
+    <span class="mrp-crop mrp-crop-tr" aria-hidden="true"></span>
+    <span class="mrp-crop mrp-crop-bl" aria-hidden="true"></span>
+    <span class="mrp-crop mrp-crop-br" aria-hidden="true"></span>
+
+    <div class="pv-head">
+      <div class="pv-head-body">
+        <div class="mrp-kicker pv-pix-en">MISPRINT ARCHIVE · NO.02</div>
+        <h1 class="mrp-h1 pv-pix mrp-ghost">聊天风格</h1>
+        <div class="pv-sub">学习群友说话方式并注入风格提示。
+          <span class="mrp-stamp pv-pix-en">REPRINT · 错版重印</span>
         </div>
-        <button id="toggleBtn" onclick="toggle()">加载中...</button>
+      </div>
+      <div class="pv-toolbar" style="flex:none;align-items:center">
+        <span class="pv-count" id="updated">—</span>
+        <button class="btn sm" id="refresh" type="button">刷新</button>
+        <span class="pv-tag warn pv-pix-en mrp-ver">v0.2.0</span>
       </div>
     </div>
-    <div class="panel">
-      <div class="section-title">学习目标用户ID</div>
-      <div class="muted">输入要学习的用户ID，多个用逗号分隔。</div>
-      <input id="targets" type="text" placeholder="例如：u123, u456" />
-      <button style="margin-top:8px" onclick="saveTargets()">保存</button>
-      <div id="targetTags" style="margin-top:8px;"></div>
+
+    <div class="pv-err mrp-err" id="load-err" hidden>
+      <span id="load-err-text">读取失败</span>
+      <button class="btn sm" id="retry" type="button">重试</button>
     </div>
-    <div class="panel">
-      <div class="section-title">手动添加学习样本</div>
-      <div class="muted">粘贴该用户的历史发言，每行一条。</div>
-      <textarea id="samples" placeholder="今天开播了&#10;真的假的&#10;我先看一眼"></textarea>
-      <button style="margin-top:8px" onclick="addSamples()">添加样本</button>
+    <div class="pv-msg" id="msg" role="status" aria-live="polite"></div>
+
+    <div class="pv-panel mrp-block mrp-b1">
+      <div class="pv-panel-h"><span class="mrp-no pv-pix-num">01</span><h2 class="mrp-ghost">启用插件</h2>
+        <i class="pv-rule"></i><span class="pv-count">即时生效</span></div>
+      <div class="pv-flex">
+        <button id="toggleBtn" class="primary" type="button">加载中…</button>
+      </div>
     </div>
-    <div class="panel">
-      <div class="section-title">从记忆自动学习</div>
-      <div class="muted">从 super_memory 的历史消息中自动提取该用户的说话风格。</div>
-      <input id="memoryUserId" type="text" placeholder="用户ID" />
-      <button style="margin-top:8px" onclick="learnFromMemory()">开始学习</button>
-      <div id="memoryStatus" class="muted" style="margin-top:6px;"></div>
+
+    <div class="pv-panel mrp-block mrp-b2">
+      <div class="pv-panel-h"><span class="mrp-no pv-pix-num">02</span><h2 class="mrp-ghost">学习目标用户ID</h2>
+        <i class="pv-rule"></i><span class="pv-count">learn_targets</span></div>
+      <div class="pv-flex" style="flex-wrap:nowrap;align-items:stretch">
+        <input id="targets" type="text" class="pv-input" placeholder="例如：u123, u456">
+        <button id="saveTargetsBtn" type="button">保存</button>
+        <span class="pv-tag warn" id="dirty" hidden>有未保存改动</span>
+      </div>
+      <div class="pv-hint">输入要学习的用户ID，多个用逗号分隔。</div>
+      <div id="targetTags" class="pv-flex" style="margin-top:var(--pv-3)"></div>
     </div>
-    <div class="panel">
-      <div class="section-title">已提取风格特征</div>
-      <div class="muted">基于历史样本自动提取，权重高的特征会优先使用。</div>
-      <div id="features" class="empty">加载中...</div>
+
+    <div class="pv-panel mrp-block mrp-b3">
+      <div class="pv-panel-h"><span class="mrp-no pv-pix-num">03</span><h2 class="mrp-ghost">手动添加学习样本</h2>
+        <i class="pv-rule"></i><span class="pv-count">style_samples</span></div>
+      <div class="pv-hint" style="margin:0 0 var(--pv-2)">粘贴该用户的历史发言，每行一条。</div>
+      <textarea id="samples" class="pv-textarea" placeholder="今天开播了&#10;真的假的&#10;我先看一眼"></textarea>
+      <div class="pv-flex" style="margin-top:var(--pv-3)"><button id="addSamplesBtn" type="button">添加样本</button></div>
     </div>
-    <div class="back" onclick="window.parent.postMessage({type:'eggbloom:navigate',page:'plugins'},'*')">返回插件列表</div>
+
+    <div class="pv-panel mrp-block mrp-b4">
+      <div class="pv-panel-h"><span class="mrp-no pv-pix-num">04</span><h2 class="mrp-ghost">从记忆自动学习</h2>
+        <i class="pv-rule"></i><span class="pv-count">super_memory</span></div>
+      <div class="pv-hint" style="margin:0 0 var(--pv-2)">从 super_memory 的历史消息中自动提取该用户的说话风格。</div>
+      <div class="pv-flex" style="flex-wrap:nowrap">
+        <input id="memoryUserId" type="text" class="pv-input" placeholder="用户ID">
+        <button id="learnBtn" type="button">开始学习</button>
+        <span id="memoryStatus" class="pv-msg" style="margin:0;text-align:right"></span>
+      </div>
+    </div>
+
+    <div class="pv-panel mrp-block mrp-b5">
+      <div class="pv-panel-h"><span class="mrp-no pv-pix-num">05</span><h2 class="mrp-ghost">已提取风格特征</h2>
+        <i class="pv-rule"></i><span class="pv-count">style_features</span></div>
+      <div class="pv-hint" style="margin:0 0 var(--pv-2)">基于历史样本自动提取，权重高的特征会优先使用。</div>
+      <div id="features" aria-busy="true" aria-label="加载中">
+        <div class="pv-skeleton" style="margin:6px 0"></div>
+        <div class="pv-skeleton" style="margin:6px 0;width:84%"></div>
+        <div class="pv-skeleton" style="margin:6px 0;width:66%"></div>
+      </div>
+    </div>
+
+    <div class="pv-flex mrp-back">
+      <button class="ghost" type="button" onclick="window.parent.postMessage({type:'eggbloom:navigate',page:'plugins'},'*')">返回插件列表</button>
+    </div>
   </div>
-  <script>
-  // 2026-12-18：与 plugins/chat_style 同步，统一走共享 toast。
-  function uiToast(msg, type){
-    if (window.EBUI && EBUI.toast) { EBUI.toast(msg, type || ''); return; }
-    console.log('[chat_style]', msg);
-  }
-  async function api(path, opts={}) {
-    const res = await fetch(path, Object.assign({headers: {'Content-Type':'application/json'}}, opts));
-    return res.json();
-  }
-  async function toggle() {
-    const data = await api('/api/plugins/action', {
-      method:'POST',
-      body: JSON.stringify({plugin_id:'ego.chat_style', action:'toggle'})
-    });
-    if (data && data.enabled !== undefined) {
-      document.getElementById('toggleBtn').textContent = data.enabled ? '已启用' : '已禁用';
-    } else {
-      uiToast('切换失败', 'err');
-    }
-  }
-  async function saveTargets() {
-    const raw = document.getElementById('targets').value;
-    const list = raw.split(/,|，/).map(s=>s.trim()).filter(Boolean);
-    const data = await api('/api/plugins/action', {
-      method:'POST',
-      body: JSON.stringify({plugin_id:'ego.chat_style', action:'config', params:{key:'learn_targets', value: list}})
-    });
-    if (data && data.ok === false) { uiToast('保存失败', 'err'); return; }
-    uiToast('已保存', 'ok');
-    renderTargetTags();
-  }
-  async function addSamples() {
-    const raw = document.getElementById('samples').value;
-    const lines = raw.split(/\n+/).map(s=>s.trim()).filter(Boolean);
-    if (!lines.length) return;
-    const data = await api('/api/plugins/action', {
-      method:'POST',
-      body: JSON.stringify({plugin_id:'ego.chat_style', action:'custom', params:{method:'learn_from_user', scope_id:'', user_id:'demo', messages: lines}})
-    });
-    if (data && data.ok === false) { uiToast('添加失败', 'err'); return; }
-    uiToast(`已添加 ${lines.length} 条样本`, 'ok');
-    document.getElementById('samples').value = '';
-    loadFeatures();
-  }
-  async function learnFromMemory() {
-    const userId = document.getElementById('memoryUserId').value.trim();
-    if (!userId) { uiToast('请输入用户ID', 'err'); return; }
-    const status = document.getElementById('memoryStatus');
-    status.textContent = '学习中...';
-    const data = await api('/api/plugins/action', {
-      method:'POST',
-      body: JSON.stringify({plugin_id:'ego.chat_style', action:'custom', params:{method:'learn_from_memory', scope_id:'', user_id: userId}})
-    });
-    status.textContent = data.count !== undefined ? `已完成，学习了 ${data.count} 条消息` : '学习完成';
-    loadFeatures();
-  }
-  async function loadFeatures() {
-    const data = await api('/api/plugins/action', {
-      method:'POST',
-      body: JSON.stringify({plugin_id:'ego.chat_style', action:'get_features', params:{scope_id:'', user_id:''}})
-    });
-    const el = document.getElementById('features');
-    const feats = (data && data.features) || [];
-    if (!feats.length) {
-      el.innerHTML = '<div class="empty">暂无特征，请先添加样本或从记忆学习。</div>';
-      return;
-    }
-    el.innerHTML = feats.map(f => `<span class="tag"><strong>${f.feature_type}:</strong> ${f.value} (w:${Number(f.weight).toFixed(2)})</span>`).join('');
-  }
-  function renderTargetTags() {
-    const val = document.getElementById('targets').value;
-    const list = val.split(/,|，/).map(s=>s.trim()).filter(Boolean);
-    document.getElementById('targetTags').innerHTML = list.map(t => `<span class="tag">${t}</span>`).join('');
-  }
-  async function loadConfig() {
-    const data = await api('/api/plugins/action', {
-      method:'POST',
-      body: JSON.stringify({plugin_id:'ego.chat_style', action:'get_config'})
-    });
-    const cfg = data && (data.config || data) ? (data.config || data) : {};
-    document.getElementById('toggleBtn').textContent = cfg.enabled ? '已启用' : '已禁用';
-    document.getElementById('targets').value = (cfg.learn_targets || []).join(', ');
-    renderTargetTags();
-  }
-  (async function init(){
-    await loadConfig();
-    loadFeatures();
-  })();
-  </script>
+
 <script>
 (function(){
-  if (window.__eggbMotion) return; window.__eggbMotion = true;
-  document.addEventListener('click', function(e){
-    var btn = e.target && e.target.closest ? e.target.closest('button, .btn, .tool-item') : null;
-    if(!btn || btn.disabled) return;
-    var rect = btn.getBoundingClientRect();
-    var size = Math.max(rect.width, rect.height) * 1.2;
-    var r = document.createElement('span');
-    r.className = 'btn-ripple';
-    r.style.width = r.style.height = size + 'px';
-    r.style.left = (e.clientX - rect.left - size/2) + 'px';
-    r.style.top = (e.clientY - rect.top - size/2) + 'px';
-    btn.appendChild(r);
-    setTimeout(function(){ r.remove(); }, 600);
-  });
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const API = '/api/plugins/action';
+  const PLUGIN = 'ego.chat_style';
+  const msgEl = $('msg');
+  const DIRTY = new Set();
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+  function uiToast(t, type){ try{ if(window.EBUI && EBUI.toast){ EBUI.toast(t||'', type||''); return; } }catch(e){} console.log('[ego.chat_style]', t); }
+  function notify(t, ok){ msgEl.className = 'pv-msg ' + (ok?'ok':'err'); msgEl.textContent = t || ''; uiToast(t, ok?'ok':'err'); }
+  function markDirty(k){ DIRTY.add(k); $('dirty').hidden = false; }
+  function clearDirty(k){ if(k) DIRTY.delete(k); else DIRTY.clear(); $('dirty').hidden = DIRTY.size === 0; }
+  function onLoadError(t){ $('load-err-text').textContent = t; $('load-err').hidden = false; }
+  function clearLoadError(){ $('load-err').hidden = true; }
+
+  async function api(path, opts){
+    try{
+      const res = await fetch(path, Object.assign({headers: {'Content-Type':'application/json'}}, opts || {}));
+      return await res.json();
+    }catch(e){
+      throw new Error('请求失败：' + ((e && e.message) || e));
+    }
+  }
+  async function withBusy(btn, label, fn){
+    if(!btn) return fn();
+    const old = btn.textContent;
+    btn.disabled = true; btn.textContent = label;
+    try{ return await fn(); }
+    finally{ btn.disabled = false; btn.textContent = old; }
+  }
+
+  async function toggle(){
+    const btn = $('toggleBtn');
+    await withBusy(btn, '处理中…', async () => {
+      try{
+        const data = await api(API, {method:'POST',
+          body: JSON.stringify({plugin_id:PLUGIN, action:'toggle'})});
+        if(data && data.enabled !== undefined){
+          btn.textContent = data.enabled ? '已启用' : '已禁用';
+          notify(data.enabled ? '已启用' : '已禁用', true);
+        } else {
+          notify('切换失败', false);
+        }
+      }catch(e){ notify('切换失败：' + ((e&&e.message)||e), false); }
+    });
+  }
+
+  function renderTargetTags(){
+    const val = $('targets').value || '';
+    const list = val.split(/,|，/).map(s=>s.trim()).filter(Boolean);
+    $('targetTags').innerHTML = list.length
+      ? list.map(t => '<span class="mrp-chip">' + esc(t) + '</span>').join('')
+      : '<span class="pv-hint" style="margin:0">还没有目标用户</span>';
+  }
+
+  async function saveTargets(){
+    const list = $('targets').value.split(/,|，/).map(s=>s.trim()).filter(Boolean);
+    await withBusy($('saveTargetsBtn'), '保存中…', async () => {
+      try{
+        const data = await api(API, {method:'POST',
+          body: JSON.stringify({plugin_id:PLUGIN, action:'config', params:{key:'learn_targets', value: list}})});
+        if(data && data.ok === false){ notify('保存失败：' + (data.error || '未知'), false); return; }
+        clearDirty('targets'); renderTargetTags(); notify('目标已保存', true);
+      }catch(e){ notify('保存失败：' + ((e&&e.message)||e), false); }
+    });
+  }
+
+  async function addSamples(){
+    const lines = $('samples').value.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+    if(!lines.length){ notify('先贴几条样本（每行一条）', false); return; }
+    await withBusy($('addSamplesBtn'), '添加中…', async () => {
+      try{
+        const data = await api(API, {method:'POST',
+          body: JSON.stringify({plugin_id:PLUGIN, action:'custom', params:{method:'learn_from_user', scope_id:'', user_id:'demo', messages: lines}})});
+        if(data && data.ok === false){ notify('添加失败：' + (data.error || '未知'), false); return; }
+        $('samples').value = ''; clearDirty('samples');
+        notify('已添加 ' + lines.length + ' 条样本', true);
+        loadFeatures();
+      }catch(e){ notify('添加失败：' + ((e&&e.message)||e), false); }
+    });
+  }
+
+  async function learnFromMemory(){
+    const userId = $('memoryUserId').value.trim();
+    if(!userId){ notify('请输入用户ID', false); return; }
+    const status = $('memoryStatus');
+    await withBusy($('learnBtn'), '学习中…', async () => {
+      try{
+        status.textContent = '学习中...';
+        const data = await api(API, {method:'POST',
+          body: JSON.stringify({plugin_id:PLUGIN, action:'custom', params:{method:'learn_from_memory', scope_id:'', user_id: userId}})});
+        if(data && data.ok === false){ status.textContent = ''; notify('学习失败：' + (data.error || '未知'), false); return; }
+        status.textContent = data.count !== undefined ? ('已完成，学习了 ' + data.count + ' 条消息') : '学习完成';
+        notify('学习完成', true);
+        loadFeatures();
+      }catch(e){ status.textContent = ''; notify('学习失败：' + ((e&&e.message)||e), false); }
+    });
+  }
+
+  function renderFeaturesErr(){
+    const el = $('features');
+    el.setAttribute('aria-busy', 'false');
+    el.innerHTML = '<div class="pv-err" style="margin:0"><span>读取特征失败</span><button class="btn sm" id="retry-features" type="button">重试</button></div>';
+    const b = $('retry-features'); if(b) b.onclick = loadFeatures;
+  }
+
+  async function loadFeatures(){
+    const el = $('features');
+    try{
+      const data = await api(API, {method:'POST',
+        body: JSON.stringify({plugin_id:PLUGIN, action:'get_features', params:{scope_id:'', user_id:''}})});
+      const feats = (data && data.features) || [];
+      el.setAttribute('aria-busy', 'false');
+      if(!feats.length){
+        el.innerHTML = '<div class="pv-empty">暂无特征，请先添加样本或从记忆学习。</div>';
+        return;
+      }
+      el.innerHTML = feats.map(function(f){
+        const w = Number(f.weight) || 0;
+        return '<div class="mrp-feat"><span class="t">' + esc(f.feature_type || 'feature') + '</span>'
+          + '<span class="v">' + esc(f.value || '') + '</span>'
+          + '<span class="w">w ' + w.toFixed(2) + '</span></div>';
+      }).join('');
+    }catch(e){
+      renderFeaturesErr();
+    }
+  }
+
+  async function loadConfig(){
+    try{
+      const data = await api(API, {method:'POST',
+        body: JSON.stringify({plugin_id:PLUGIN, action:'get_config'})});
+      if(data && data.ok === false) throw new Error(data.error || '未知错误');
+      const cfg = (data && (data.config || data)) || {};
+      clearLoadError();
+      $('toggleBtn').textContent = cfg.enabled ? '已启用' : '已禁用';
+      $('targets').value = (cfg.learn_targets || []).join(', ');
+      renderTargetTags();
+      $('updated').textContent = '更新于 ' + new Date().toLocaleTimeString();
+    }catch(e){
+      onLoadError('读取失败：' + ((e && e.message) || e));
+    }
+  }
+
+  $('toggleBtn').addEventListener('click', toggle);
+  $('saveTargetsBtn').addEventListener('click', saveTargets);
+  $('addSamplesBtn').addEventListener('click', addSamples);
+  $('learnBtn').addEventListener('click', learnFromMemory);
+  $('refresh').addEventListener('click', function(){ loadConfig(); loadFeatures(); });
+  $('retry').addEventListener('click', function(){ clearLoadError(); loadConfig(); loadFeatures(); });
+  $('targets').addEventListener('input', function(){ markDirty('targets'); });
+  $('samples').addEventListener('input', function(){ markDirty('samples'); });
+  $('memoryUserId').addEventListener('input', function(){ markDirty('mem'); });
+  renderTargetTags();
+
+  loadConfig().then(loadFeatures);
 })();
 </script>
 </body>

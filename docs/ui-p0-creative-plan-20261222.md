@@ -219,5 +219,5 @@
 | 共享前置：`kit.css` 字体 `@font-face` + `.pv-pix*` 类 + `.pv-err` 错误条 | ✅ 2026-12-22 | `inject_ui_kit.py` 同步 27 页；`pv-kit` 仍逐字等于 kit.css |
 | 新测试 `test_ui_creative_signature` | ✅ | 已登记页：data-plugin / pv-local / 签名 class 全在 / 不串场 / 未登记禁止 |
 | P0-1 `chat_style`「采样胶带」 | ✅ | data-plugin=chat_style；cs-tape/cs-feat/cs-chip/cs-deco/cs-band；骨架+错误条重试+toast+busy+脏标记 |
-| P0-2 `ego/chat_style` | ⏳ | 下一步 |
+| P0-2 `ego/chat_style` | ✅ 2026-12-22 | 「错版重印」：data-plugin=ego/chat_style；mrp-sheet/mrp-spine/mrp-crop/mrp-ghost/mrp-stamp/mrp-block/mrp-feat/mrp-chip；补 #msg、错误条重试、骨架、busy、脏标记；旧旧类名 wrap/panel 全换 pv-* |
 | P0-3 ~ P0-9 | ⏳ | 按 §3 切片顺序 |

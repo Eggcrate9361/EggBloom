@@ -17,7 +17,8 @@ PLUGINS = ROOT / "plugins"
 #: 已开工页 → 签名 token 列表（每页独占，不得在别页出现）
 SIGNATURES = {
     "chat_style": ["cs-tape", "cs-feat", "cs-chip", "cs-deco", "cs-band"],
-    # 其余 P0 页随实现逐个登记：ego/chat_style / qzone / schedule / vitals /
+    "ego/chat_style": ["mrp-sheet", "mrp-ghost", "mrp-crop", "mrp-spine", "mrp-stamp", "mrp-block"],
+    # 其余 P0 页随实现逐个登记：qzone / schedule / vitals /
     # web_search / scheduler / group_chat_decider / capabilities
 }
 
