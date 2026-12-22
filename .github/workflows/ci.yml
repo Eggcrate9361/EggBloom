@@ -57,6 +57,7 @@ jobs:
             "test_memory_feed",
             "test_embed_circuit_breaker",
             "test_plugin_ui_consistency",
+            "test_ui_creative_signature",
             "test_scope_policy_text",
             "test_prompt_segments",
             "test_turn_trace_isolation"

@@ -326,6 +326,25 @@ select.eb-native-hidden{
 .eb-modal button.eb-primary{background:linear-gradient(180deg,#e3c68a,#c9a463);border-color:transparent;
   color:#161310;font-weight:600}
 @media (max-width:640px){.eb-select{min-width:120px}.eb-toast-host{top:10px}}
+
+/* ═══ 本地像素字体（2026-12-22，P0 解构方案公用）════════════
+   路径相对文档；插件页走 /page?plugin_id=… 时解析为 /fonts/…（静态路由放行 woff2）。
+   仅用于展示位（标题 / 印章 / 编号 / 标尺），正文继续 --pv-font。 */
+@font-face{font-family:'Press Start 2P';font-style:normal;font-weight:400;
+  font-display:swap;src:url('fonts/press-start-2p-latin-400.woff2') format('woff2')}
+@font-face{font-family:'Silkscreen';font-style:normal;font-weight:400;
+  font-display:swap;src:url('fonts/silkscreen-latin-400.woff2') format('woff2')}
+@font-face{font-family:'FusionPixelSC';font-style:normal;font-weight:400;
+  font-display:swap;src:url('fonts/fusion-pixel-12px-sc.woff2') format('woff2')}
+.pv-pix{font-family:'FusionPixelSC','Microsoft YaHei UI','Microsoft YaHei',sans-serif;letter-spacing:.02em}
+.pv-pix-en{font-family:'Silkscreen','Cascadia Mono',Consolas,monospace;letter-spacing:.06em}
+.pv-pix-num{font-family:'Press Start 2P','Cascadia Mono',Consolas,monospace;letter-spacing:.04em}
+
+/* ═══ 共享错误条 + 重试（2026-12-22 起各页统一用 .pv-err，替代各页自造）═══ */
+.pv-err{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 14px;
+  margin:0 0 var(--pv-4);border:1px solid rgba(217,123,108,.42);border-radius:var(--pv-r);
+  background:var(--pv-bad-soft);color:var(--pv-ink);font-size:var(--pv-fs-sm);line-height:1.5}
+.pv-err[hidden]{display:none}
 </style>
 </head>
 <body>

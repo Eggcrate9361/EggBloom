@@ -211,3 +211,13 @@
 - [ ] 只使用 `--pv-*` 色板；无 glow/渐变按钮；像素字体只出现在展示位且 12px 网格
 - [ ] `test_plugin_ui_consistency`（含新签名测试 9 页不雷同）通过
 - [ ] 无功能回归：各页原有动作、`data-c` 键、接口参数、既有测试全绿
+
+## 5. 实施进度（滚动）
+
+| 项 | 状态 | 备注 |
+|---|---|---|
+| 共享前置：`kit.css` 字体 `@font-face` + `.pv-pix*` 类 + `.pv-err` 错误条 | ✅ 2026-12-22 | `inject_ui_kit.py` 同步 27 页；`pv-kit` 仍逐字等于 kit.css |
+| 新测试 `test_ui_creative_signature` | ✅ | 已登记页：data-plugin / pv-local / 签名 class 全在 / 不串场 / 未登记禁止 |
+| P0-1 `chat_style`「采样胶带」 | ✅ | data-plugin=chat_style；cs-tape/cs-feat/cs-chip/cs-deco/cs-band；骨架+错误条重试+toast+busy+脏标记 |
+| P0-2 `ego/chat_style` | ⏳ | 下一步 |
+| P0-3 ~ P0-9 | ⏳ | 按 §3 切片顺序 |

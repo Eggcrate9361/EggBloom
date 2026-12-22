@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-plugin="chat_style">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -374,50 +374,139 @@ select.eb-native-hidden{
 .eb-modal button.eb-primary{background:linear-gradient(180deg,#e3c68a,#c9a463);border-color:transparent;
   color:#161310;font-weight:600}
 @media (max-width:640px){.eb-select{min-width:120px}.eb-toast-host{top:10px}}
+
+/* ═══ 本地像素字体（2026-12-22，P0 解构方案公用）════════════
+   路径相对文档；插件页走 /page?plugin_id=… 时解析为 /fonts/…（静态路由放行 woff2）。
+   仅用于展示位（标题 / 印章 / 编号 / 标尺），正文继续 --pv-font。 */
+@font-face{font-family:'Press Start 2P';font-style:normal;font-weight:400;
+  font-display:swap;src:url('fonts/press-start-2p-latin-400.woff2') format('woff2')}
+@font-face{font-family:'Silkscreen';font-style:normal;font-weight:400;
+  font-display:swap;src:url('fonts/silkscreen-latin-400.woff2') format('woff2')}
+@font-face{font-family:'FusionPixelSC';font-style:normal;font-weight:400;
+  font-display:swap;src:url('fonts/fusion-pixel-12px-sc.woff2') format('woff2')}
+.pv-pix{font-family:'FusionPixelSC','Microsoft YaHei UI','Microsoft YaHei',sans-serif;letter-spacing:.02em}
+.pv-pix-en{font-family:'Silkscreen','Cascadia Mono',Consolas,monospace;letter-spacing:.06em}
+.pv-pix-num{font-family:'Press Start 2P','Cascadia Mono',Consolas,monospace;letter-spacing:.04em}
+
+/* ═══ 共享错误条 + 重试（2026-12-22 起各页统一用 .pv-err，替代各页自造）═══ */
+.pv-err{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 14px;
+  margin:0 0 var(--pv-4);border:1px solid rgba(217,123,108,.42);border-radius:var(--pv-r);
+  background:var(--pv-bad-soft);color:var(--pv-ink);font-size:var(--pv-fs-sm);line-height:1.5}
+.pv-err[hidden]{display:none}
+</style>
+<style id="pv-local">
+/* chat_style ·「采样胶带 Tape Deck」解构皮肤（2026-12-22 P0-1）
+   签名动作：横向切片错位（胶带条：奇偶行左右出血压边、斜切端）；
+   局部样式只进 pv-local（pv-kit 只由 kit.css 管，inject_ui_kit 不会覆盖这里）。 */
+.cs-deco{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.5}
+.cs-deco::before{content:"";position:absolute;left:-5vw;top:16vh;width:38vw;height:12px;
+  background:var(--pv-gold-soft);transform:rotate(-14deg);
+  clip-path:polygon(0 0,100% 0,97% 55%,100% 100%,0 100%,2% 45%)}
+.cs-deco::after{content:"";position:absolute;right:-4vw;bottom:12vh;width:32vw;height:10px;
+  background:var(--pv-line-2);transform:rotate(9deg);
+  clip-path:polygon(2% 0,100% 0,98% 50%,100% 100%,0 100%,2% 55%)}
+.cs-wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto}
+.cs-eyebrow{font-size:11px;color:var(--pv-gold-2);letter-spacing:.16em;margin-bottom:6px}
+.cs-h1{font-size:26px;line-height:1.3;letter-spacing:.02em;margin:0}
+.cs-h1 .cs-cut{display:inline-block;padding:0 6px 2px 2px;border-bottom:2px solid var(--pv-gold)}
+p.cs-sub{font-size:var(--pv-fs);color:var(--pv-ink-3);margin-top:6px;max-width:72ch}
+.cs-band{transition:transform .18s var(--pv-ease)}
+.cs-band-a{transform:rotate(-0.4deg) translateX(-4px)}
+.cs-band-b{transform:rotate(0.35deg) translateX(10px)}
+.cs-band-c{transform:rotate(-0.22deg)}
+/* 胶带条：左缘穿孔（打孔点阵 + 虚线）+ 本体稍偏 */
+.cs-tape{position:relative;padding-left:30px}
+.cs-tape::before{content:"";position:absolute;left:8px;top:10px;bottom:10px;width:9px;
+  background:radial-gradient(circle at 4.5px 4.5px,var(--pv-bg) 3px,transparent 3.2px) 0 0/9px 13px repeat-y;
+  border-right:1px dashed var(--pv-line-2)}
+.cs-btn{clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%)}
+.cs-chip{display:inline-block;padding:2px 12px 2px 10px;background:var(--pv-gold-soft);
+  border:1px dashed var(--pv-gold-2);border-radius:2px;font-family:var(--pv-mono);
+  font-size:var(--pv-fs-sm);transform:rotate(-1deg)}
+.cs-chip:nth-child(even){transform:rotate(1deg);background:var(--pv-surface-3);border-color:var(--pv-line-2)}
+.cs-tapewrap{position:relative}
+.cs-tapewrap textarea{padding-left:28px;
+  background-image:radial-gradient(circle at 8px 10px,var(--pv-bg) 2.4px,transparent 2.6px);
+  background-size:16px 18px;background-repeat:repeat-y}
+/* 特征 = 打字机纸条：奇偶错位、左右出血压边、右端斜切 */
+#features{display:flex;flex-direction:column;gap:6px}
+.cs-feat{display:grid;grid-template-columns:118px minmax(0,1fr) 56px;gap:10px;align-items:center;
+  padding:8px 14px 8px 12px;background:var(--pv-surface-2);border:1px solid var(--pv-line);
+  clip-path:polygon(0 0,100% 0,calc(100% - 9px) 50%,100% 100%,0 100%,5px 50%)}
+.cs-feat:nth-child(odd){margin-left:-8px;transform:rotate(-0.6deg)}
+.cs-feat:nth-child(even){margin-left:14px;margin-right:-8px;transform:rotate(0.6deg)}
+.cs-feat .t{font-family:var(--pv-mono);font-size:var(--pv-fs-xs);color:var(--pv-gold);letter-spacing:.04em;overflow-wrap:anywhere}
+.cs-feat .v{font-size:var(--pv-fs-sm);color:var(--pv-ink);overflow-wrap:anywhere}
+.cs-feat .w{font-family:var(--pv-mono);font-size:var(--pv-fs-xs);color:var(--pv-ink-2);text-align:right;font-variant-numeric:tabular-nums}
+.cs-feat .wb{grid-column:2 / 4;height:3px;background:var(--pv-surface-3)}
+.cs-feat .wb i{display:block;height:3px;background:var(--pv-gold)}
+.cs-err{margin:0 0 var(--pv-3)}
+.cs-back{margin-top:var(--pv-4)}
+@media (max-width:720px){
+  .cs-band-a,.cs-band-b,.cs-band-c{transform:none}
+  .cs-feat:nth-child(odd),.cs-feat:nth-child(even){margin-left:0;margin-right:0;transform:none}
+  .cs-deco{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .cs-band-a,.cs-band-b,.cs-band-c,.cs-feat{transform:none!important}
+}
 </style>
 </head>
 <body>
-  <div class="pv-wrap">
+  <div class="cs-deco" aria-hidden="true"></div>
+  <div class="cs-wrap">
     <div class="pv-head">
-      <div class="pv-hero-icon">❝</div>
+      <div class="pv-hero-icon" aria-hidden="true">❝</div>
       <div class="pv-head-body">
-        <h1>聊天风格</h1>
-        <div class="pv-sub">学习群友说话方式并注入风格提示。</div>
+        <div class="cs-eyebrow pv-pix-en">CHAT_STYLE · TAPE DECK</div>
+        <h1 class="cs-h1 pv-pix"><span class="cs-cut">聊天风格</span></h1>
+        <div class="pv-sub">学习群友说话方式并注入风格提示；样本像胶带一样剪下来贴进去。</div>
       </div>
-      <span class="pv-tag gold" style="flex:none;margin-top:var(--pv-1)">chat_style v0.2.0</span>
+      <div class="pv-toolbar" style="flex:none;align-items:center">
+        <span class="pv-count" id="updated">—</span>
+        <button class="btn sm cs-btn" id="refresh" type="button">刷新</button>
+        <span class="pv-tag gold pv-pix-en">v0.2.0</span>
+      </div>
     </div>
 
-    <div class="pv-panel">
-      <div class="pv-panel-h"><h2>启用插件</h2><i class="pv-rule"></i>
-        <span class="pv-count">即时生效</span></div>
+    <div class="pv-err cs-err" id="load-err" hidden>
+      <span id="load-err-text">读取失败</span>
+      <button class="btn sm" id="retry" type="button">重试</button>
+    </div>
+    <div class="pv-msg" id="msg" role="status" aria-live="polite"></div>
+
+    <div class="pv-panel cs-band cs-band-a cs-tape">
+      <div class="pv-panel-h"><h2>启用插件</h2><i class="pv-rule"></i><span class="pv-count">即时生效</span></div>
       <div class="pv-flex">
-        <button id="toggleBtn" class="primary" onclick="toggle()">加载中...</button>
+        <button id="toggleBtn" class="primary cs-btn" type="button">加载中…</button>
       </div>
     </div>
 
-    <div class="pv-panel">
+    <div class="pv-panel cs-band cs-band-b">
       <div class="pv-panel-h"><h2>学习目标用户ID</h2><i class="pv-rule"></i>
         <span class="pv-count">learn_targets</span></div>
       <div class="pv-flex" style="flex-wrap:nowrap;align-items:stretch">
         <input id="targets" type="text" class="pv-input" placeholder="例如：u123, u456">
-        <button onclick="saveTargets()">保存</button>
+        <button id="saveTargetsBtn" class="cs-btn" type="button">保存</button>
+        <span class="pv-tag warn" id="dirty" hidden>有未保存改动</span>
       </div>
       <div class="pv-hint">输入要学习的用户ID，多个用逗号分隔。</div>
       <div id="targetTags" class="pv-flex" style="margin-top:var(--pv-3)"></div>
     </div>
 
     <div class="pv-grid cols-2">
-      <div class="pv-panel pv-stack">
+      <div class="pv-panel pv-stack cs-band cs-band-b">
         <div class="pv-panel-h"><h2>手动添加学习样本</h2><i class="pv-rule"></i>
           <span class="pv-count">style_samples</span></div>
         <div class="pv-grow">
-          <div class="pv-hint" style="margin:0 0 var(--pv-2)">粘贴该用户的历史发言，每行一条。</div>
-          <textarea id="samples" class="pv-textarea" placeholder="今天开播了&#10;真的假的&#10;我先看一眼"></textarea>
+          <div class="pv-hint" style="margin:0 0 var(--pv-2)">粘贴该用户的历史发言，每行一条（一行一段胶带）。</div>
+          <div class="cs-tapewrap"><textarea id="samples" class="pv-textarea" placeholder="今天开播了&#10;真的假的&#10;我先看一眼"></textarea></div>
         </div>
-        <div class="pv-flex" style="margin-top:var(--pv-3)"><button onclick="addSamples()">添加样本</button></div>
+        <div class="pv-flex" style="margin-top:var(--pv-3)"><button id="addSamplesBtn" class="cs-btn" type="button">添加样本</button></div>
       </div>
 
-      <div class="pv-panel pv-stack">
+      <div class="pv-panel pv-stack cs-band cs-band-a">
         <div class="pv-panel-h"><h2>从记忆自动学习</h2><i class="pv-rule"></i>
           <span class="pv-count">super_memory</span></div>
         <div class="pv-grow">
@@ -425,131 +514,187 @@ select.eb-native-hidden{
           <input id="memoryUserId" type="text" class="pv-input" placeholder="用户ID">
         </div>
         <div class="pv-flex" style="flex-wrap:nowrap;margin-top:var(--pv-3)">
-          <button onclick="learnFromMemory()">开始学习</button>
+          <button id="learnBtn" class="cs-btn" type="button">开始学习</button>
           <span class="pv-spacer"></span>
           <span id="memoryStatus" class="pv-msg" style="margin:0;text-align:right"></span>
         </div>
       </div>
     </div>
 
-    <div class="pv-panel">
-      <div class="pv-panel-h"><h2>已提取风格特征</h2><i class="pv-rule"></i>
+    <div class="pv-panel cs-band cs-band-c">
+      <div class="pv-panel-h"><h2 class="pv-pix">已提取风格特征</h2><i class="pv-rule"></i>
         <span class="pv-count">style_features</span></div>
       <div class="pv-hint" style="margin:0 0 var(--pv-3)">基于历史样本自动提取，权重高的特征会优先使用。</div>
-      <div id="features"><div class="empty">加载中...</div></div>
+      <div id="features" aria-busy="true" aria-label="加载中">
+        <div class="pv-skeleton" style="margin:6px 0"></div>
+        <div class="pv-skeleton" style="margin:6px 0;width:84%"></div>
+        <div class="pv-skeleton" style="margin:6px 0;width:66%"></div>
+      </div>
     </div>
 
-    <div class="pv-flex" style="margin-top:var(--pv-4)">
-      <button class="ghost" onclick="window.parent.postMessage({type:'eggbloom:navigate',page:'plugins'},'*')">返回插件列表</button>
+    <div class="pv-flex cs-back">
+      <button class="ghost" type="button" onclick="window.parent.postMessage({type:'eggbloom:navigate',page:'plugins'},'*')">返回插件列表</button>
     </div>
   </div>
-<script>
-  // 2026-12-18：统一走共享 toast（EBUI，由 /page 注入的 plugin-ui.js 提供）；
-  // 没有 EBUI 时退化 console，不再用原生 alert 打断操作。
-  function uiToast(msg, type){
-    if (window.EBUI && EBUI.toast) { EBUI.toast(msg, type || ''); return; }
-    console.log('[chat_style]', msg);
-  }
-  async function api(path, opts={}) {
-    const res = await fetch(path, Object.assign({headers: {'Content-Type':'application/json'}}, opts));
-    return res.json();
-  }
-  async function toggle() {
-    const data = await api('/api/plugins/action', {
-      method:'POST',
-      body: JSON.stringify({plugin_id:'chat_style', action:'toggle'})
-    });
-    if (data && data.enabled !== undefined) {
-      document.getElementById('toggleBtn').textContent = data.enabled ? '已启用' : '已禁用';
-    } else {
-      uiToast('切换失败', 'err');
-    }
-  }
-  async function saveTargets() {
-    const raw = document.getElementById('targets').value;
-    const list = raw.split(/,|，/).map(s=>s.trim()).filter(Boolean);
-    const data = await api('/api/plugins/action', {
-      method:'POST',
-      body: JSON.stringify({plugin_id:'chat_style', action:'config', params:{key:'learn_targets', value: list}})
-    });
-    if (data && data.ok === false) { uiToast('保存失败', 'err'); return; }
-    uiToast('已保存', 'ok');
-    renderTargetTags();
-  }
-  async function addSamples() {
-    const raw = document.getElementById('samples').value;
-    const lines = raw.split(/\n+/).map(s=>s.trim()).filter(Boolean);
-    if (!lines.length) return;
-    const data = await api('/api/plugins/action', {
-      method:'POST',
-      body: JSON.stringify({plugin_id:'chat_style', action:'custom', params:{method:'learn_from_user', scope_id:'', user_id:'demo', messages: lines}})
-    });
-    if (data && data.ok === false) { uiToast('添加失败', 'err'); return; }
-    uiToast(`已添加 ${lines.length} 条样本`, 'ok');
-    document.getElementById('samples').value = '';
-    loadFeatures();
-  }
-  async function learnFromMemory() {
-    const userId = document.getElementById('memoryUserId').value.trim();
-    if (!userId) { uiToast('请输入用户ID', 'err'); return; }
-    const status = document.getElementById('memoryStatus');
-    status.textContent = '学习中...';
-    const data = await api('/api/plugins/action', {
-      method:'POST',
-      body: JSON.stringify({plugin_id:'chat_style', action:'custom', params:{method:'learn_from_memory', scope_id:'', user_id: userId}})
-    });
-    status.textContent = data.count !== undefined ? `已完成，学习了 ${data.count} 条消息` : '学习完成';
-    loadFeatures();
-  }
-  async function loadFeatures() {
-    const data = await api('/api/plugins/action', {
-      method:'POST',
-      body: JSON.stringify({plugin_id:'chat_style', action:'get_features', params:{scope_id:'', user_id:''}})
-    });
-    const el = document.getElementById('features');
-    const feats = (data && data.features) || [];
-    if (!feats.length) {
-      el.innerHTML = '<div class="empty">暂无特征，请先添加样本或从记忆学习。</div>';
-      return;
-    }
-    el.innerHTML = feats.map(f => `<span class="tag"><strong>${f.feature_type}:</strong> ${f.value} (w:${Number(f.weight).toFixed(2)})</span>`).join('');
-  }
-  function renderTargetTags() {
-    const val = document.getElementById('targets').value;
-    const list = val.split(/,|，/).map(s=>s.trim()).filter(Boolean);
-    document.getElementById('targetTags').innerHTML = list.map(t => `<span class="tag">${t}</span>`).join('');
-  }
-  async function loadConfig() {
-    const data = await api('/api/plugins/action', {
-      method:'POST',
-      body: JSON.stringify({plugin_id:'chat_style', action:'get_config'})
-    });
-    const cfg = data && (data.config || data) ? (data.config || data) : {};
-    document.getElementById('toggleBtn').textContent = cfg.enabled ? '已启用' : '已禁用';
-    document.getElementById('targets').value = (cfg.learn_targets || []).join(', ');
-    renderTargetTags();
-  }
-  (async function init(){
-    await loadConfig();
-    loadFeatures();
-  })();
-  </script>
+
 <script>
 (function(){
-  if (window.__eggbMotion) return; window.__eggbMotion = true;
-  document.addEventListener('click', function(e){
-    var btn = e.target && e.target.closest ? e.target.closest('button, .btn, .tool-item') : null;
-    if(!btn || btn.disabled) return;
-    var rect = btn.getBoundingClientRect();
-    var size = Math.max(rect.width, rect.height) * 1.2;
-    var r = document.createElement('span');
-    r.className = 'btn-ripple';
-    r.style.width = r.style.height = size + 'px';
-    r.style.left = (e.clientX - rect.left - size/2) + 'px';
-    r.style.top = (e.clientY - rect.top - size/2) + 'px';
-    btn.appendChild(r);
-    setTimeout(function(){ r.remove(); }, 600);
-  });
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const API = '/api/plugins/action';
+  const msgEl = $('msg');
+  const DIRTY = new Set();
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+  function uiToast(t, type){ try{ if(window.EBUI && EBUI.toast){ EBUI.toast(t||'', type||''); return; } }catch(e){} console.log('[chat_style]', t); }
+  function notify(t, ok){ msgEl.className = 'pv-msg ' + (ok?'ok':'err'); msgEl.textContent = t || ''; uiToast(t, ok?'ok':'err'); }
+  function markDirty(k){ DIRTY.add(k); $('dirty').hidden = false; }
+  function clearDirty(k){ if(k) DIRTY.delete(k); else DIRTY.clear(); $('dirty').hidden = DIRTY.size === 0; }
+  function onLoadError(t){ $('load-err-text').textContent = t; $('load-err').hidden = false; }
+  function clearLoadError(){ $('load-err').hidden = true; }
+
+  async function api(path, opts){
+    try{
+      const res = await fetch(path, Object.assign({headers: {'Content-Type':'application/json'}}, opts || {}));
+      return await res.json();
+    }catch(e){
+      throw new Error('请求失败：' + ((e && e.message) || e));
+    }
+  }
+  async function withBusy(btn, label, fn){
+    if(!btn) return fn();
+    const old = btn.textContent;
+    btn.disabled = true; btn.textContent = label;
+    try{ return await fn(); }
+    finally{ btn.disabled = false; btn.textContent = old; }
+  }
+
+  async function toggle(){
+    const btn = $('toggleBtn');
+    await withBusy(btn, '处理中…', async () => {
+      try{
+        const data = await api(API, {method:'POST',
+          body: JSON.stringify({plugin_id:'chat_style', action:'toggle'})});
+        if(data && data.enabled !== undefined){
+          btn.textContent = data.enabled ? '已启用' : '已禁用';
+          notify(data.enabled ? '已启用' : '已禁用', true);
+        } else {
+          notify('切换失败', false);
+        }
+      }catch(e){ notify('切换失败：' + ((e&&e.message)||e), false); }
+    });
+  }
+
+  function renderTargetTags(){
+    const val = $('targets').value || '';
+    const list = val.split(/,|，/).map(s=>s.trim()).filter(Boolean);
+    $('targetTags').innerHTML = list.length
+      ? list.map(t => '<span class="cs-chip">' + esc(t) + '</span>').join('')
+      : '<span class="pv-hint" style="margin:0">还没有目标用户</span>';
+  }
+
+  async function saveTargets(){
+    const list = $('targets').value.split(/,|，/).map(s=>s.trim()).filter(Boolean);
+    await withBusy($('saveTargetsBtn'), '保存中…', async () => {
+      try{
+        const data = await api(API, {method:'POST',
+          body: JSON.stringify({plugin_id:'chat_style', action:'config', params:{key:'learn_targets', value: list}})});
+        if(data && data.ok === false){ notify('保存失败：' + (data.error || '未知'), false); return; }
+        clearDirty('targets'); renderTargetTags(); notify('目标已保存', true);
+      }catch(e){ notify('保存失败：' + ((e&&e.message)||e), false); }
+    });
+  }
+
+  async function addSamples(){
+    const lines = $('samples').value.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+    if(!lines.length){ notify('先贴几条样本（每行一条）', false); return; }
+    await withBusy($('addSamplesBtn'), '添加中…', async () => {
+      try{
+        const data = await api(API, {method:'POST',
+          body: JSON.stringify({plugin_id:'chat_style', action:'custom', params:{method:'learn_from_user', scope_id:'', user_id:'demo', messages: lines}})});
+        if(data && data.ok === false){ notify('添加失败：' + (data.error || '未知'), false); return; }
+        $('samples').value = ''; clearDirty('samples');
+        notify('已添加 ' + lines.length + ' 条样本', true);
+        loadFeatures();
+      }catch(e){ notify('添加失败：' + ((e&&e.message)||e), false); }
+    });
+  }
+
+  async function learnFromMemory(){
+    const userId = $('memoryUserId').value.trim();
+    if(!userId){ notify('请输入用户ID', false); return; }
+    const status = $('memoryStatus');
+    await withBusy($('learnBtn'), '学习中…', async () => {
+      try{
+        status.textContent = '学习中...';
+        const data = await api(API, {method:'POST',
+          body: JSON.stringify({plugin_id:'chat_style', action:'custom', params:{method:'learn_from_memory', scope_id:'', user_id: userId}})});
+        if(data && data.ok === false){ status.textContent = ''; notify('学习失败：' + (data.error || '未知'), false); return; }
+        status.textContent = data.count !== undefined ? ('已完成，学习了 ' + data.count + ' 条消息') : '学习完成';
+        notify('学习完成', true);
+        loadFeatures();
+      }catch(e){ status.textContent = ''; notify('学习失败：' + ((e&&e.message)||e), false); }
+    });
+  }
+
+  function renderFeaturesErr(){
+    const el = $('features');
+    el.setAttribute('aria-busy', 'false');
+    el.innerHTML = '<div class="pv-err" style="margin:0"><span>读取特征失败</span><button class="btn sm" id="retry-features" type="button">重试</button></div>';
+    const b = $('retry-features'); if(b) b.onclick = loadFeatures;
+  }
+
+  async function loadFeatures(){
+    const el = $('features');
+    try{
+      const data = await api(API, {method:'POST',
+        body: JSON.stringify({plugin_id:'chat_style', action:'get_features', params:{scope_id:'', user_id:''}})});
+      const feats = (data && data.features) || [];
+      el.setAttribute('aria-busy', 'false');
+      if(!feats.length){
+        el.innerHTML = '<div class="pv-empty">暂无特征，请先添加样本或从记忆学习。</div>';
+        return;
+      }
+      el.innerHTML = feats.map(function(f){
+        const w = Math.max(0, Math.min(1, Number(f.weight) || 0));
+        return '<div class="cs-feat"><span class="t">' + esc(f.feature_type || 'feature') + '</span>'
+          + '<span class="v">' + esc(f.value || '') + '</span>'
+          + '<span class="w">w ' + w.toFixed(2) + '</span>'
+          + '<span class="wb"><i style="width:' + Math.round(w * 100) + '%"></i></span></div>';
+      }).join('');
+    }catch(e){
+      renderFeaturesErr();
+    }
+  }
+
+  async function loadConfig(){
+    try{
+      const data = await api(API, {method:'POST',
+        body: JSON.stringify({plugin_id:'chat_style', action:'get_config'})});
+      if(data && data.ok === false) throw new Error(data.error || '未知错误');
+      const cfg = (data && (data.config || data)) || {};
+      clearLoadError();
+      $('toggleBtn').textContent = cfg.enabled ? '已启用' : '已禁用';
+      $('targets').value = (cfg.learn_targets || []).join(', ');
+      renderTargetTags();
+      $('updated').textContent = '更新于 ' + new Date().toLocaleTimeString();
+    }catch(e){
+      onLoadError('读取失败：' + ((e && e.message) || e));
+    }
+  }
+
+  $('toggleBtn').addEventListener('click', toggle);
+  $('saveTargetsBtn').addEventListener('click', saveTargets);
+  $('addSamplesBtn').addEventListener('click', addSamples);
+  $('learnBtn').addEventListener('click', learnFromMemory);
+  $('refresh').addEventListener('click', function(){ loadConfig(); loadFeatures(); });
+  $('retry').addEventListener('click', function(){ clearLoadError(); loadConfig(); loadFeatures(); });
+  $('targets').addEventListener('input', function(){ markDirty('targets'); });
+  $('samples').addEventListener('input', function(){ markDirty('samples'); });
+  $('memoryUserId').addEventListener('input', function(){ markDirty('mem'); });
+  renderTargetTags();
+
+  loadConfig().then(loadFeatures);
 })();
 </script>
 </body>
