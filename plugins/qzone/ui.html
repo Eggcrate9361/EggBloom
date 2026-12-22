@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-plugin="qzone">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
@@ -346,162 +346,360 @@ select.eb-native-hidden{
   background:var(--pv-bad-soft);color:var(--pv-ink);font-size:var(--pv-fs-sm);line-height:1.5}
 .pv-err[hidden]{display:none}
 </style>
+<style id="pv-local">
+/* qzone ·「说说票根墙 Tear-off Wall」解构皮肤（2026-12-22 P0-3）
+   签名动作：拍立得拼贴卡（qz-polaroid / 正反歪贴 / 短胶带 qz-tape）+ 右缘竖票根导航栏
+   （qz-rail / qz-ticket：竖向打孔 + 底缘撕口）；局部样式只进 pv-local。 */
+.qz-deco{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.45}
+.qz-deco::before{content:"";position:absolute;left:6vw;top:12vh;width:18vw;height:18vw;
+  border:1px solid var(--pv-line-2);transform:rotate(-8deg)}
+.qz-deco::after{content:"";position:absolute;right:14vw;bottom:8vh;width:26vw;height:10px;
+  background:var(--pv-gold-soft);transform:rotate(-6deg)}
+.qz-wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) 96px;
+  gap:24px;max-width:1180px;margin:0 auto}
+.qz-main{min-width:0}
+.qz-eye{font-size:11px;color:var(--pv-gold-2);letter-spacing:.16em;margin-bottom:6px}
+.qz-h1{font-size:26px;line-height:1.3;margin:0;letter-spacing:.02em}
+/* 纸块：保持 pv-panel 底，但圆角破掉一角，面板顶贴短胶带（奇偶换位） */
+.qz-slab{border-radius:0 0 var(--pv-r-lg) 0;scroll-margin-top:16px}
+.qz-slab::after{content:"";position:absolute;left:14px;top:-1px;width:56px;height:10px;
+  background:var(--pv-gold-soft);border:1px solid var(--pv-line-2);
+  transform:rotate(-1.6deg);pointer-events:none}
+.qz-slab:nth-of-type(even)::after{left:auto;right:14px;transform:rotate(1.4deg);
+  background:var(--pv-surface-3)}
+/* 拍立得卡：白边→用细线宽底代替（不加白色），底部留题字位 */
+.qz-polaroid{position:relative;background:var(--pv-surface-2);border:1px solid var(--pv-line-2);
+  padding:10px 12px 32px;box-shadow:var(--pv-shadow);min-width:0}
+.qz-tape{position:absolute;left:50%;top:-7px;width:52px;height:14px;margin-left:-26px;
+  background:var(--pv-gold-soft);border:1px solid var(--pv-line-2);transform:rotate(-2deg);pointer-events:none}
+.qz-card{flex:0 1 236px;transform:rotate(-1.4deg)}
+.qz-card:nth-child(2n){transform:rotate(1.1deg);flex-basis:282px}
+.qz-card:nth-child(3n){transform:rotate(-0.7deg);flex-basis:206px}
+.qz-card .qz-body,.qz-proof .qz-body{font-size:var(--pv-fs-sm);color:var(--pv-ink);
+  white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.qz-card .qz-cap{position:absolute;left:12px;bottom:8px;font-family:var(--pv-mono);
+  font-size:11px;color:var(--pv-ink-3);letter-spacing:.04em}
+/* 票根墙容器 */
+.qz-wall{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.qz-skel-card{flex:0 1 240px;border:1px dashed var(--pv-line-2);padding:12px;min-height:74px;background:var(--pv-surface-2)}
+/* 预览：单张放大的拍立得打样 + 盖章按钮 */
+.qz-preview{margin-top:14px}
+.qz-proof{padding:14px 16px 18px;transform:rotate(-0.8deg);max-width:560px}
+.qz-proof .qz-body{font-size:var(--pv-fs);line-height:1.8;min-height:60px}
+.qz-proof .pv-panel-h{margin-bottom:8px}
+.qz-stamp-btn{font-family:var(--pv-mono);letter-spacing:.14em;border:2px solid var(--pv-warn);
+  background:transparent;color:var(--pv-warn);padding:6px 16px;cursor:pointer;border-radius:2px}
+.qz-stamp-btn:hover{background:var(--pv-warn-soft)}
+.qz-stamp-btn:active{transform:scale(.96)}
+/* 右缘竖票根导航栏（每张 ticket：竖排字 + 打孔 + 底缘撕口） */
+.qz-rail{display:flex;flex-direction:column;gap:10px;align-self:start;position:sticky;top:16px}
+.qz-ticket{display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 0 18px;
+  writing-mode:vertical-rl;text-orientation:mixed;text-decoration:none;color:var(--pv-ink-2);
+  background:var(--pv-surface-2);border:1px solid var(--pv-line-2);
+  font-family:var(--pv-mono);font-size:12px;letter-spacing:.14em;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),50% 100%,0 calc(100% - 8px))}
+.qz-ticket:hover,.qz-ticket:focus-visible{color:var(--pv-gold);border-color:var(--pv-gold-2);background:var(--pv-surface-3)}
+.qz-hole{display:inline-block;width:8px;height:8px;border-radius:50%;
+  border:1px solid var(--pv-line-2);background:var(--pv-bg)}
+.qz-err{flex:1 1 100%}
+@media (max-width:860px){
+  .qz-wrap{grid-template-columns:1fr;gap:14px}
+  .qz-rail{position:static;flex-direction:row;flex-wrap:wrap;gap:8px;order:-1}
+  .qz-ticket{writing-mode:horizontal-tb;clip-path:none;padding:6px 10px;border-radius:2px}
+  .qz-deco{display:none}
+  .qz-card,.qz-card:nth-child(2n),.qz-card:nth-child(3n){transform:none;flex:1 1 calc(50% - 16px)}
+}
+@media (max-width:720px){
+  .qz-card,.qz-card:nth-child(2n),.qz-card:nth-child(3n){flex:1 1 100%}
+  .qz-proof{transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
 </head>
 <body>
-  <div class="pv-head">
-    <h1>QQ 空间</h1>
-    <div class="pv-sub">九件事分四层：读、互动、写、管；默认全关，发说说有每日上限与最小间隔两道硬闸</div>
-  </div>
-
-  <div class="pv-panel">
-    <div class="pv-panel-h"><h2>状态</h2><i class="pv-rule"></i><span class="pv-count" id="en">—</span></div>
-    <div class="pv-stats">
-      <div class="pv-stat"><b id="s-used">0</b><span>今日已发 / 上限</span></div>
-      <div class="pv-stat"><b id="s-gap">—</b><span>最小间隔</span></div>
-      <div class="pv-stat"><b id="s-can">—</b><span>现在能发吗</span></div>
-      <div class="pv-stat"><b id="s-last">—</b><span>最近一次</span></div>
-    </div>
-    <div class="pv-flex" style="margin-top:14px">
-      <button class="primary" id="toggle">切换启用</button>
-      <button id="reset-limit" class="danger">重置今日限额</button>
-      <button id="refresh">刷新</button>
-    </div>
-    <div class="pv-msg" id="msg"></div>
-  </div>
-
-  <div class="pv-panel">
-    <div class="pv-panel-h"><h2>能力分层</h2><i class="pv-rule"></i>
-      <span class="pv-count">勾选 = 允许；写/管建议保持关闭</span></div>
-    <table class="pv-table">
-      <thead><tr><th style="width:90px">层</th><th style="width:80px">允许</th><th>包含动作</th></tr></thead>
-      <tbody id="layers"></tbody>
-    </table>
-  </div>
-
-  <div class="pv-panel">
-    <div class="pv-panel-h"><h2>发一条说说</h2><i class="pv-rule"></i>
-      <span class="pv-count">预览 → 确认发布，两步</span></div>
-    <div class="pv-flex" style="align-items:flex-start">
-      <div class="pv-field" style="flex:1;min-width:200px;margin:0">
-        <label class="pv-label">主题提示（可空 = 按人设自由写）</label>
-        <input class="pv-input" id="f-hint" placeholder="比如：今天下雨">
+  <div class="qz-deco" aria-hidden="true"></div>
+  <div class="qz-wrap">
+    <main class="qz-main">
+      <div class="pv-head">
+        <div class="pv-head-body">
+          <div class="qz-eye pv-pix-en">QZONE · TEAR-OFF WALL</div>
+          <h1 class="qz-h1 pv-pix">QQ 空间</h1>
+          <div class="pv-sub">九件事分四层：读、互动、写、管；默认全关，发说说有每日上限与最小间隔两道硬闸</div>
+        </div>
+        <div class="pv-toolbar" style="flex:none;align-items:center">
+          <span class="pv-count" id="updated">—</span>
+          <button class="btn sm" id="refresh" type="button">刷新</button>
+        </div>
       </div>
-      <div class="pv-field" style="width:190px;margin:0">
-        <label class="pv-label">可见范围</label>
-        <select class="pv-select" id="f-ugc"></select>
-      </div>
-      <div style="display:flex;align-items:flex-end;padding-bottom:2px">
-        <button id="gen">生成预览</button>
-      </div>
-    </div>
-    <div id="preview" style="margin-top:12px"></div>
-  </div>
 
-  <div class="pv-panel">
-    <div class="pv-panel-h"><h2>人设</h2><i class="pv-rule"></i>
-      <span class="pv-count">写说说时的口吻依据</span></div>
-    <textarea class="pv-textarea" id="f-persona" style="min-height:90px"></textarea>
-    <div class="pv-flex" style="margin-top:10px"><button class="primary" id="save-persona">保存人设</button></div>
-  </div>
+      <div class="pv-err" id="load-err" hidden>
+        <span id="load-err-text">读取失败</span>
+        <button class="btn sm" id="retry" type="button">重试</button>
+      </div>
+      <div class="pv-msg" id="msg" role="status" aria-live="polite"></div>
 
-  <div class="pv-panel">
-    <div class="pv-panel-h"><h2>最近发布</h2><i class="pv-rule"></i>
-      <span class="pv-count" id="log-n">—</span></div>
-    <table class="pv-table">
-      <thead><tr><th style="width:70px">时间</th><th>内容</th></tr></thead>
-      <tbody id="log"></tbody>
-    </table>
-    <div class="pv-hint" id="last-error" style="display:none"></div>
+      <section class="pv-panel qz-slab" id="qz-status">
+        <div class="pv-panel-h"><h2>状态</h2><i class="pv-rule"></i><span class="pv-count" id="en">—</span></div>
+        <div class="pv-stats">
+          <div class="pv-stat"><b id="s-used">0</b><span>今日已发 / 上限</span></div>
+          <div class="pv-stat"><b id="s-gap">—</b><span>最小间隔</span></div>
+          <div class="pv-stat"><b id="s-can">—</b><span>现在能发吗</span></div>
+          <div class="pv-stat"><b id="s-last">—</b><span>最近一次</span></div>
+        </div>
+        <div class="pv-flex" style="margin-top:14px">
+          <button class="primary" id="toggle" type="button">切换启用</button>
+          <button id="reset-limit" class="danger" type="button">重置今日限额</button>
+        </div>
+      </section>
+
+      <section class="pv-panel qz-slab" id="qz-layers">
+        <div class="pv-panel-h"><h2>能力分层</h2><i class="pv-rule"></i>
+          <span class="pv-count">勾选 = 允许；写/管建议保持关闭</span></div>
+        <table class="pv-table">
+          <thead><tr><th style="width:90px">层</th><th style="width:80px">允许</th><th>包含动作</th></tr></thead>
+          <tbody id="layers"></tbody>
+        </table>
+      </section>
+
+      <section class="pv-panel qz-slab" id="qz-compose">
+        <div class="pv-panel-h"><h2>发一条说说</h2><i class="pv-rule"></i>
+          <span class="pv-count">预览 → 确认发布，两步</span></div>
+        <div class="pv-flex" style="align-items:flex-start">
+          <div class="pv-field" style="flex:1;min-width:200px;margin:0">
+            <label class="pv-label" for="f-hint">主题提示（可空 = 按人设自由写）</label>
+            <input class="pv-input" id="f-hint" placeholder="比如：今天下雨">
+          </div>
+          <div class="pv-field" style="width:190px;margin:0">
+            <label class="pv-label" for="f-ugc">可见范围</label>
+            <select class="pv-select" id="f-ugc"></select>
+          </div>
+          <div style="display:flex;align-items:flex-end;padding-bottom:2px">
+            <button id="gen" type="button">生成预览</button>
+          </div>
+        </div>
+        <div id="preview" class="qz-preview" aria-live="polite"></div>
+      </section>
+
+      <section class="pv-panel qz-slab" id="qz-persona">
+        <div class="pv-panel-h"><h2>人设</h2><i class="pv-rule"></i>
+          <span class="pv-count">写说说时的口吻依据</span>
+          <span class="pv-tag warn" id="dirty" hidden>有未保存改动</span></div>
+        <label class="pv-label" for="f-persona" style="display:block;margin-bottom:6px">人设文本</label>
+        <textarea class="pv-textarea" id="f-persona" style="min-height:90px"></textarea>
+        <div class="pv-flex" style="margin-top:10px"><button class="primary" id="save-persona" type="button">保存人设</button></div>
+      </section>
+
+      <section class="pv-panel qz-slab" id="qz-log">
+        <div class="pv-panel-h"><h2>最近发布</h2><i class="pv-rule"></i><span class="pv-count" id="log-n">—</span></div>
+        <div class="qz-wall" id="log" aria-busy="true" aria-label="加载中">
+          <div class="qz-skel-card"><div class="pv-skeleton" style="width:64%"></div><div class="pv-skeleton" style="margin-top:8px"></div></div>
+          <div class="qz-skel-card"><div class="pv-skeleton" style="width:78%"></div><div class="pv-skeleton" style="margin-top:8px"></div></div>
+          <div class="qz-skel-card"><div class="pv-skeleton" style="width:52%"></div><div class="pv-skeleton" style="margin-top:8px"></div></div>
+        </div>
+        <div class="pv-err qz-err" id="last-error" hidden><span id="last-error-text"></span></div>
+      </section>
+
+      <div class="pv-flex" style="margin-top:var(--pv-4)">
+        <button class="ghost" type="button" onclick="window.parent.postMessage({type:'eggbloom:navigate',page:'plugins'},'*')">返回插件列表</button>
+      </div>
+    </main>
+
+    <nav class="qz-rail" aria-label="页内导航">
+      <a class="qz-ticket" href="#qz-status"><i class="qz-hole" aria-hidden="true"></i>状态</a>
+      <a class="qz-ticket" href="#qz-layers"><i class="qz-hole" aria-hidden="true"></i>分层</a>
+      <a class="qz-ticket" href="#qz-compose"><i class="qz-hole" aria-hidden="true"></i>写说说</a>
+      <a class="qz-ticket" href="#qz-persona"><i class="qz-hole" aria-hidden="true"></i>人设</a>
+      <a class="qz-ticket" href="#qz-log"><i class="qz-hole" aria-hidden="true"></i>记录</a>
+    </nav>
   </div>
 
 <script>
-const API='/api/plugins/action';
-const $=id=>document.getElementById(id);
-const msg=$('msg');
-let ST={};
+(function(){
+  'use strict';
+  const API = '/api/plugins/action';
+  const $ = id => document.getElementById(id);
+  const msgEl = $('msg');
+  const LAYER_NAMES = {read:'读', interact:'互动', write:'写', manage:'管'};
+  let ST = {}, DIRTY = false;
 
-async function call(action,params){
-  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({plugin_id:'qzone',action,params:params||{}})});
-  const t=await r.text(); try{return JSON.parse(t)}catch{return {raw:t}}
-}
-function setMsg(t,ok){ msg.className='pv-msg '+(ok?'ok':'err'); msg.textContent=t||''; }
-const LAYER_NAMES={read:'读',interact:'互动',write:'写',manage:'管'};
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+  function uiToast(t, type){ try{ if(window.EBUI && EBUI.toast){ EBUI.toast(t||'', type||''); return; } }catch(e){} console.log('[qzone]', t); }
+  function setMsg(t, ok){ msgEl.className='pv-msg '+(ok?'ok':'err'); msgEl.textContent = t || ''; if(t) uiToast(t, ok?'ok':'err'); }
+  function onLoadError(t){ $('load-err-text').textContent = t; $('load-err').hidden = false; }
+  function clearLoadError(){ $('load-err').hidden = true; }
+  function setDirty(v){ DIRTY = !!v; $('dirty').hidden = !DIRTY; }
 
-function draw(status){
-  ST=status||{};
-  const lim=ST.limit||{};
-  $('en').textContent=ST.enabled?'插件已启用':'插件已停用';
-  $('s-used').textContent=(lim.used_today||0)+' / '+(lim.max_per_day||0);
-  $('s-gap').textContent=(lim.min_interval_hours||0)+' 小时';
-  $('s-can').textContent=lim.can_publish_now?'可以':'不行';
-  $('s-can').style.color=lim.can_publish_now?'var(--pv-ok)':'var(--pv-bad)';
-  $('s-last').textContent=(ST.publish_log&&ST.publish_log.length)?'有记录':'还没有';
-  // 分层
-  const layers=ST.layers||{}, meta=ST.layers_meta||{};
-  $('layers').innerHTML=Object.keys(meta).map(k=>
-    '<tr><td class="k">'+LAYER_NAMES[k]+'</td>'
-    +'<td><label class="pv-flex" style="margin:0"><input type="checkbox" data-layer="'+k+'" '
-    +(layers[k]?'checked':'')+'> <span class="pv-hint" style="margin:0">'+(layers[k]?'允许':'禁止')+'</span></label></td>'
-    +'<td class="mono">'+meta[k].join(' · ')+'</td></tr>').join('');
-  document.querySelectorAll('[data-layer]').forEach(cb=>cb.onchange=async()=>{
-    const r=await call('set_config',{layers:{[cb.dataset.layer]:cb.checked}});
-    if(r&&r.ok!==false){ setMsg('已更新分层',true); await load(); } else setMsg('保存失败：'+JSON.stringify(r),false);
-  });
-  // 可见范围
-  const opts=ST.ugc_options||[];
-  if($('f-ugc').options.length===0){
-    $('f-ugc').innerHTML=opts.map(o=>'<option value="'+o.value+'">'+o.label+'</option>').join('');
+  async function call(action, params){
+    try{
+      const r = await fetch(API, {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({plugin_id:'qzone', action, params: params || {}})});
+      const t = await r.text();
+      try{ return JSON.parse(t); }catch(e){ return {raw:t}; }
+    }catch(e){
+      throw new Error('请求失败：' + ((e && e.message) || e));
+    }
   }
-  $('f-persona').value=ST.persona||'';
-  // 发布记录
-  const log=(ST.publish_log||[]).slice().reverse();
-  $('log-n').textContent=log.length?('最近 '+log.length+' 条'):'暂无';
-  $('log').innerHTML=log.map(x=>{
-    const ts=x.ts||x.time||0;
-    const text=x.content||x.text||x.hint||JSON.stringify(x);
-    return '<tr><td class="mono">'+(ts?new Date(ts*1000).toLocaleTimeString():'—')+'</td>'
-      +'<td>'+String(text).replace(/</g,'&lt;')+'</td></tr>';
-  }).join('')||'<tr><td colspan="2" class="pv-empty">还没发过</td></tr>';
-  if(ST.last_error){ $('last-error').style.display='block'; $('last-error').textContent='最近错误：'+ST.last_error; }
-}
-async function load(){
-  const r=await call('status');
-  if(!r||r.error){ setMsg('读取失败：'+JSON.stringify(r),false); return; }
-  draw(r);
-}
-$('refresh').onclick=load;
-$('toggle').onclick=async()=>{
-  const r=await call('set_config',{enabled:!(ST.enabled)});
-  if(r&&r.ok!==false){ setMsg('已切换',true); await load(); } else setMsg('失败：'+JSON.stringify(r),false);
-};
-$('save-persona').onclick=async()=>{
-  const r=await call('set_config',{persona:$('f-persona').value});
-  if(r&&r.ok!==false){ setMsg('人设已保存',true); } else setMsg('保存失败：'+JSON.stringify(r),false);
-};
-$('gen').onclick=async()=>{
-  $('preview').innerHTML='<span class="pv-hint">生成中…</span>';
-  const r=await call('generate',{hint:$('f-hint').value.trim()});
-  if(!r||!r.ok){ $('preview').innerHTML='<div class="pv-msg err">生成失败：'+JSON.stringify(r&&(r.error||r))+'</div>'; return; }
-  $('preview').innerHTML='<div class="pv-panel" style="margin:0;background:#211d18">'
-    +'<div class="pv-panel-h"><h2>预览</h2><i class="pv-rule"></i></div>'
-    +'<div style="white-space:pre-wrap;line-height:1.8">'+String(r.content||'').replace(/</g,'&lt;')+'</div>'
-    +'<div class="pv-flex" style="margin-top:12px"><button class="primary" id="publish">确认发布</button></div></div>';
-  $('publish').onclick=async()=>{
-    if(!await ebConfirm('确定发布这条说说？')) return;
-    const rr=await call('run',{action:'send_qzone_msg',params:{
-      content:r.content, ugc_right:Number($('f-ugc').value)}});
-    setMsg(rr&&rr.ok?('已发布：'+(rr.tid||rr.fid||'成功')):null, !!(rr&&rr.ok));
-    if(!rr||!rr.ok) setMsg('发布失败：'+JSON.stringify(rr),false);
-    $('preview').innerHTML=''; await load();
+  async function withBusy(btn, label, fn){
+    if(!btn) return fn();
+    const old = btn.textContent;
+    btn.disabled = true; btn.textContent = label;
+    try{ return await fn(); }
+    finally{ btn.disabled = false; btn.textContent = old; }
+  }
+
+  function renderLog(log){
+    const el = $('log');
+    el.setAttribute('aria-busy', 'false');
+    if(!log.length){
+      el.innerHTML = '<div class="qz-polaroid qz-empty pv-empty">还没发过——生成预览、盖章后，第一张拍立得会贴在这里</div>';
+      return;
+    }
+    el.innerHTML = log.map(function(x){
+      const ts = x.ts || x.time || 0;
+      const text = x.content || x.text || x.hint || JSON.stringify(x);
+      const when = ts ? new Date(ts*1000).toLocaleString() : '—';
+      return '<article class="qz-polaroid qz-card"><span class="qz-tape" aria-hidden="true"></span>'
+        + '<div class="qz-body">' + esc(text) + '</div>'
+        + '<span class="qz-cap">' + esc(when) + '</span></article>';
+    }).join('');
+  }
+
+  function draw(status){
+    ST = status || {};
+    const lim = ST.limit || {};
+    $('en').textContent = ST.enabled ? '插件已启用' : '插件已停用';
+    $('s-used').textContent = (lim.used_today||0) + ' / ' + (lim.max_per_day||0);
+    $('s-gap').textContent = (lim.min_interval_hours||0) + ' 小时';
+    $('s-can').textContent = lim.can_publish_now ? '可以' : '不行';
+    $('s-can').style.color = lim.can_publish_now ? 'var(--pv-ok)' : 'var(--pv-bad)';
+    $('s-last').textContent = (ST.publish_log && ST.publish_log.length) ? '有记录' : '还没有';
+
+    const layers = ST.layers || {}, meta = ST.layers_meta || {};
+    $('layers').innerHTML = Object.keys(meta).map(function(k){
+      return '<tr><td class="k">' + (LAYER_NAMES[k]||esc(k)) + '</td>'
+        + '<td><label class="pv-flex" style="margin:0"><input type="checkbox" data-layer="' + esc(k) + '" '
+        + (layers[k] ? 'checked' : '') + '> <span class="pv-hint" style="margin:0">'
+        + (layers[k] ? '允许' : '禁止') + '</span></label></td>'
+        + '<td class="mono">' + esc((meta[k]||[]).join(' · ')) + '</td></tr>';
+    }).join('');
+    document.querySelectorAll('[data-layer]').forEach(function(cb){
+      cb.onchange = async function(){
+        try{
+          const r = await call('set_config', {layers:{[cb.dataset.layer]: cb.checked}});
+          if(r && r.ok !== false){ setMsg('已更新分层', true); await load(); }
+          else setMsg('保存失败：' + JSON.stringify(r), false);
+        }catch(e){
+          cb.checked = !cb.checked;
+          setMsg('保存失败：' + ((e&&e.message)||e), false);
+        }
+      };
+    });
+
+    const opts = ST.ugc_options || [];
+    if($('f-ugc').options.length === 0 && opts.length){
+      $('f-ugc').innerHTML = opts.map(function(o){ return '<option value="' + esc(o.value) + '">' + esc(o.label) + '</option>'; }).join('');
+    }
+    if(!DIRTY) $('f-persona').value = ST.persona || '';
+
+    const log = (ST.publish_log || []).slice().reverse();
+    $('log-n').textContent = log.length ? ('最近 ' + log.length + ' 条') : '暂无';
+    renderLog(log);
+
+    if(ST.last_error){
+      $('last-error').hidden = false;
+      $('last-error-text').textContent = '最近错误：' + ST.last_error;
+    } else {
+      $('last-error').hidden = true;
+      $('last-error-text').textContent = '';
+    }
+    $('updated').textContent = '更新于 ' + new Date().toLocaleTimeString();
+  }
+
+  async function load(){
+    try{
+      const r = await call('status');
+      if(!r || r.error){ onLoadError('读取失败：' + JSON.stringify(r && (r.error || r))); return; }
+      clearLoadError();
+      draw(r);
+    }catch(e){
+      onLoadError('读取失败：' + ((e && e.message) || e));
+    }
+  }
+
+  $('refresh').onclick = load;
+  $('retry').onclick = function(){ clearLoadError(); load(); };
+  $('f-persona').addEventListener('input', function(){ setDirty(true); });
+
+  $('toggle').onclick = async function(){
+    await withBusy($('toggle'), '处理中…', async function(){
+      try{
+        const r = await call('set_config', {enabled: !ST.enabled});
+        if(r && r.ok !== false){ setMsg(ST.enabled ? '已停用' : '已启用', true); await load(); }
+        else setMsg('切换失败：' + JSON.stringify(r), false);
+      }catch(e){ setMsg('切换失败：' + ((e&&e.message)||e), false); }
+    });
   };
-};
-$('reset-limit').onclick=async()=>{
-  if(!await ebConfirm('清空今日发布记录？（仅用于误操作恢复）')) return;
-  const r=await call('reset_limit',{confirm:true});
-  if(r&&r.ok){ setMsg('已清空今日记录',true); await load(); } else setMsg('失败：'+JSON.stringify(r),false);
-};
-load();
+
+  $('save-persona').onclick = async function(){
+    await withBusy($('save-persona'), '保存中…', async function(){
+      try{
+        const r = await call('set_config', {persona: $('f-persona').value});
+        if(r && r.ok !== false){ setDirty(false); setMsg('人设已保存', true); }
+        else setMsg('保存失败：' + JSON.stringify(r), false);
+      }catch(e){ setMsg('保存失败：' + ((e&&e.message)||e), false); }
+    });
+  };
+
+  $('reset-limit').onclick = async function(){
+    if(!await ebConfirm('清空今日发布记录？（仅用于误操作恢复）')) return;
+    await withBusy($('reset-limit'), '清空中…', async function(){
+      try{
+        const r = await call('reset_limit', {confirm:true});
+        if(r && r.ok){ setMsg('已清空今日记录', true); await load(); }
+        else setMsg('重置失败：' + JSON.stringify(r), false);
+      }catch(e){ setMsg('重置失败：' + ((e&&e.message)||e), false); }
+    });
+  };
+
+  function previewErr(msg){
+    $('preview').innerHTML = '<div class="pv-err" style="margin:0"><span>生成失败：' + esc(msg) + '</span></div>';
+  }
+
+  $('gen').onclick = async function(){
+    await withBusy($('gen'), '生成中…', async function(){
+      try{
+        const r = await call('generate', {hint: $('f-hint').value.trim()});
+        if(!r || !r.ok){ previewErr(JSON.stringify(r && (r.error || r))); return; }
+        const content = String(r.content || '');
+        $('preview').innerHTML =
+          '<div class="qz-polaroid qz-proof"><span class="qz-tape" aria-hidden="true"></span>'
+          + '<div class="pv-panel-h"><h2>预览</h2><i class="pv-rule"></i><span class="pv-count">待盖章</span></div>'
+          + '<div class="qz-body">' + esc(content) + '</div>'
+          + '<div class="pv-flex" style="margin-top:12px"><button class="primary qz-stamp-btn" id="publish" type="button">确认发布</button></div></div>';
+        $('publish').onclick = async function(){
+          if(!await ebConfirm('确定发布这条说说？')) return;
+          await withBusy($('publish'), '盖印中…', async function(){
+            try{
+              const rr = await call('run', {action:'send_qzone_msg', params:{
+                content: content, ugc_right: Number($('f-ugc').value)}});
+              if(rr && rr.ok){
+                setMsg('已发布：' + (rr.tid || rr.fid || '成功'), true);
+                $('preview').innerHTML = '';
+                await load();
+              } else {
+                setMsg('发布失败：' + JSON.stringify(rr), false);
+              }
+            }catch(e){ setMsg('发布失败：' + ((e&&e.message)||e), false); }
+          });
+        };
+      }catch(e){ previewErr((e && e.message) || e); }
+    });
+  };
+
+  load();
+})();
 </script>
 <!-- 2026-12-18：确认框统一走共享 EBUI.confirm（Promise<boolean>）；无 EBUI 时退化原生 -->
 <script>
@@ -510,5 +708,3 @@ function ebConfirm(message, opts){
   return Promise.resolve(window.confirm(message));
 }
 </script>
-</body>
-</html>

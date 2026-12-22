@@ -18,6 +18,7 @@ PLUGINS = ROOT / "plugins"
 SIGNATURES = {
     "chat_style": ["cs-tape", "cs-feat", "cs-chip", "cs-deco", "cs-band"],
     "ego/chat_style": ["mrp-sheet", "mrp-ghost", "mrp-crop", "mrp-spine", "mrp-stamp", "mrp-block"],
+    "qzone": ["qz-wall", "qz-polaroid", "qz-rail", "qz-ticket", "qz-tape", "qz-stamp-btn", "qz-hole"],
     # 其余 P0 页随实现逐个登记：qzone / schedule / vitals /
     # web_search / scheduler / group_chat_decider / capabilities
 }
