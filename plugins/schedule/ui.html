@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-plugin="schedule">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
@@ -346,165 +346,357 @@ select.eb-native-hidden{
   background:var(--pv-bad-soft);color:var(--pv-ink);font-size:var(--pv-fs-sm);line-height:1.5}
 .pv-err[hidden]{display:none}
 </style>
+<style id="pv-local">
+/* schedule ·「穿孔时刻带 Punch-tape Timetable」解构皮肤（2026-12-22 P0-4）
+   签名动作：贯穿「本周」的「现在」缝线（sch-stitch，按当前时刻百分比落位）+ 7 列竖挂纸条
+   （sch-strip：顶缘穿孔、底缘锯齿撕口、参差垂下；今天列反白）；添加表单 = 窄收据（sch-receipt）。
+   局部样式只进 pv-local。 */
+.sch-deco{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.5}
+.sch-deco::before{content:"";position:absolute;left:0;right:0;top:34vh;height:1px;
+  background:repeating-linear-gradient(90deg,var(--pv-line-2) 0 6px,transparent 6px 18px)}
+.sch-deco::after{content:"";position:absolute;left:8vw;top:20vh;bottom:20vh;width:1px;
+  background:var(--pv-line-2);transform:rotate(3deg)}
+.sch-wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto}
+.sch-ruler{display:block;height:6px;margin-top:8px;max-width:300px;
+  background:repeating-linear-gradient(90deg,var(--pv-gold) 0 2px,transparent 2px 10px)}
+.sch-err{margin:0 0 var(--pv-3)}
+/* 竖挂纸条周表 */
+.sch-weekwrap{position:relative;padding-top:10px}
+.sch-stitch{position:absolute;left:0;right:16px;top:var(--now,50%);height:0;z-index:3;pointer-events:none;
+  border-top:1px dashed var(--pv-bad);transition:top .4s var(--pv-ease)}
+.sch-stitch::before{content:"";position:absolute;left:-3px;top:-4px;width:7px;height:7px;border-radius:50%;
+  background:var(--pv-bad)}
+.sch-stitch-tag{position:absolute;right:0;top:-8px;padding:0 6px;background:var(--pv-surface);
+  color:var(--pv-bad);font-family:var(--pv-mono);font-size:11px;line-height:16px;letter-spacing:.04em;
+  border:1px solid var(--pv-bad-soft)}
+.sch-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:start}
+.sch-strip{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;padding:21px 8px 12px;
+  background:var(--pv-surface-2);border:1px solid var(--pv-line-2);
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 7px),86% 100%,72% calc(100% - 8px),58% 100%,42% calc(100% - 6px),28% 100%,14% calc(100% - 8px),0 100%)}
+/* 顶缘穿孔（打孔点阵） */
+.sch-strip::before{content:"";position:absolute;left:6px;right:6px;top:6px;height:8px;
+  background:radial-gradient(circle at 4px 4px,var(--pv-bg) 3px,transparent 3.2px) 0 0/14px 8px repeat-x}
+.sch-strip:nth-child(2n){padding-bottom:26px;margin-top:6px}
+.sch-strip:nth-child(3n){padding-bottom:40px;margin-top:12px}
+.sch-strip h3{font-family:var(--pv-mono);font-size:12px;color:var(--pv-ink-2);letter-spacing:.1em;margin:2px 0}
+.sch-strip.is-today{background:var(--pv-ink);border-color:var(--pv-ink);color:var(--pv-bg)}
+.sch-strip.is-today h3{color:var(--pv-bg)}
+.sch-strip.is-today::before{background:radial-gradient(circle at 4px 4px,var(--pv-surface) 3px,transparent 3.2px) 0 0/14px 8px repeat-x}
+.sch-strip.is-today .pv-hint{color:var(--pv-ink-2)}
+/* 插条：奇从顶插（缺右上角），偶从底插（缺左下角、右移 2px） */
+.sch-slot{position:relative;display:block;padding:5px 6px;font-size:12px;line-height:1.5;
+  background:var(--pv-surface);border:1px solid var(--pv-line);color:var(--pv-ink);overflow-wrap:anywhere}
+.sch-slot:nth-child(odd){clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%);transform:translateX(-1px)}
+.sch-slot:nth-child(even){clip-path:polygon(0 0,100% 0,100% 100%,7px 100%,0 calc(100% - 7px));transform:translateX(2px)}
+.sch-slot .sch-t{font-family:var(--pv-mono);font-size:11px;color:var(--pv-gold-2);display:block;
+  font-variant-numeric:tabular-nums}
+.sch-slot .sch-p{color:var(--pv-ink-3);font-size:11px}
+.sch-strip.is-today .sch-slot{background:var(--pv-bg);border-color:var(--pv-bg);color:var(--pv-ink)}
+/* 添加 = 窄收据（锯齿底 + 虚线撕口） */
+.sch-receipt{max-width:440px;padding:14px 14px 20px;background:var(--pv-surface-2);
+  border:1px dashed var(--pv-line-2);
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),94% 100%,88% calc(100% - 6px),82% 100%,76% calc(100% - 5px),70% 100%,64% calc(100% - 6px),58% 100%,52% calc(100% - 4px),46% 100%,40% calc(100% - 6px),34% 100%,28% calc(100% - 5px),22% 100%,16% calc(100% - 6px),10% 100%,4% calc(100% - 5px),0 100%)}
+.sch-receipt-h{display:flex;justify-content:space-between;align-items:center;font-family:var(--pv-mono);
+  font-size:11px;color:var(--pv-ink-3);letter-spacing:.08em;margin-bottom:10px}
+.sch-tear{height:1px;margin:10px 0;background:repeating-linear-gradient(90deg,var(--pv-line-2) 0 5px,transparent 5px 9px)}
+.sch-add{clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%)}
+.sch-note{background:var(--pv-gold-soft);transform:rotate(.4deg)}
+.pv-panel.sch-note{border-style:dashed}
+@media (max-width:900px){
+  .sch-week{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sch-strip:nth-child(2n),.sch-strip:nth-child(3n){padding-bottom:12px;margin-top:0}
+  .sch-stitch{display:none}
+}
+@media (max-width:560px){ .sch-week{grid-template-columns:1fr} }
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .sch-stitch{transition:none!important}
+  .sch-note{transform:none}
+}
+</style>
 </head>
 <body>
-  <div class="pv-head">
-    <div class="pv-hero-icon">◷</div>
-    <div class="pv-head-body">
-      <div class="pv-eyebrow">LIFE · SCHEDULE</div>
-      <h1>日程表</h1>
-      <div class="pv-sub">周表进 prompt，让它说「刚下课」时真有依据；空表 = 不注入。当前是宅家模板，按自己的作息改。</div>
-    </div>
-  </div>
-
-  <div class="pv-kpis" style="margin-bottom:16px">
-    <div class="pv-kpi hero"><span class="k">现在</span><b id="k-phase">—</b><div class="d" id="k-phase-d">—</div></div>
-    <div class="pv-kpi"><span class="k">下一次</span><b id="k-next">—</b><div class="d" id="k-next-d">—</div></div>
-    <div class="pv-kpi"><span class="k">还剩</span><b id="k-left">—</b><div class="d">分钟</div></div>
-    <div class="pv-kpi"><span class="k">自由时</span><b id="k-free">—</b><div class="d">没安排时怎么说</div></div>
-  </div>
-
-  <div class="pv-panel">
-    <div class="pv-panel-h"><h2>本周</h2><i class="pv-rule"></i>
-      <span class="pv-count">今天高亮</span></div>
-    <div class="pv-grid7" id="week"></div>
-  </div>
-
-  <div class="pv-split">
-    <div class="pv-panel">
-      <div class="pv-panel-h"><h2>加一条</h2><i class="pv-rule"></i></div>
-      <div class="pv-grid cols-2">
-        <div class="pv-field" style="margin:0">
-          <label class="pv-label">天数（1=周一，可写 1-5 / 6,7）</label>
-          <input class="pv-input" id="f-days" placeholder="1-5">
-        </div>
-        <div class="pv-field" style="margin:0">
-          <label class="pv-label">标题</label>
-          <input class="pv-input" id="f-title" placeholder="打游戏">
-        </div>
-        <div class="pv-field" style="margin:0">
-          <label class="pv-label">开始</label>
-          <input class="pv-input" id="f-start" placeholder="13:30">
-        </div>
-        <div class="pv-field" style="margin:0">
-          <label class="pv-label">结束</label>
-          <input class="pv-input" id="f-end" placeholder="18:00">
-        </div>
-        <div class="pv-field" style="margin:0">
-          <label class="pv-label">地点（可选）</label>
-          <input class="pv-input" id="f-place" placeholder="房间">
-        </div>
-        <div style="display:flex;align-items:flex-end">
-          <button class="primary" id="add">添加</button>
-        </div>
+  <div class="sch-deco" aria-hidden="true"></div>
+  <div class="sch-wrap">
+    <div class="pv-head">
+      <div class="pv-hero-icon" aria-hidden="true">◷</div>
+      <div class="pv-head-body">
+        <div class="pv-eyebrow pv-pix-en">LIFE · SCHEDULE</div>
+        <h1 class="pv-pix">日程表</h1>
+        <span class="sch-ruler" aria-hidden="true"></span>
+        <div class="pv-sub">周表进 prompt，让它说「刚下课」时真有依据；空表 = 不注入。当前是宅家模板，按自己的作息改。</div>
       </div>
-      <div class="pv-msg" id="msg"></div>
+      <div class="pv-toolbar" style="flex:none;align-items:center">
+        <span class="pv-count" id="updated">—</span>
+        <button class="btn sm" id="refresh" type="button">刷新</button>
+      </div>
+    </div>
+
+    <div class="pv-err sch-err" id="load-err" hidden>
+      <span id="load-err-text">读取失败</span>
+      <button class="btn sm" id="retry" type="button">重试</button>
+    </div>
+    <div class="pv-msg" id="msg" role="status" aria-live="polite"></div>
+
+    <div class="pv-kpis" style="margin-bottom:16px">
+      <div class="pv-kpi hero"><span class="k">现在</span><b id="k-phase">—</b><div class="d" id="k-phase-d">—</div></div>
+      <div class="pv-kpi"><span class="k">下一次</span><b id="k-next">—</b><div class="d" id="k-next-d">—</div></div>
+      <div class="pv-kpi"><span class="k">还剩</span><b id="k-left">—</b><div class="d">分钟</div></div>
+      <div class="pv-kpi"><span class="k">自由时</span><b id="k-free">—</b><div class="d">没安排时怎么说</div></div>
     </div>
 
     <div class="pv-panel">
-      <div class="pv-panel-h"><h2>例外日期</h2><i class="pv-rule"></i>
-        <span class="pv-count">放假 / 调休</span></div>
-      <div class="pv-flex">
-        <input class="pv-input" id="f-exc" placeholder="2026-11-01" style="max-width:170px">
-        <button id="add-exc">添加</button>
+      <div class="pv-panel-h"><h2>本周</h2><i class="pv-rule"></i>
+        <span class="pv-count">今天反白 · 7 条竖挂时刻带</span></div>
+      <div class="sch-weekwrap" id="weekwrap" aria-busy="true" aria-label="加载中">
+        <div class="sch-stitch" aria-hidden="true"><span class="sch-stitch-tag" id="now-tag">现在</span></div>
+        <div class="sch-week" id="week">
+          <div class="sch-strip"><div class="pv-skeleton" style="margin-top:8px"></div><div class="pv-skeleton" style="margin-top:8px;width:72%"></div></div>
+          <div class="sch-strip"><div class="pv-skeleton" style="margin-top:8px"></div><div class="pv-skeleton" style="margin-top:8px;width:72%"></div></div>
+          <div class="sch-strip"><div class="pv-skeleton" style="margin-top:8px"></div><div class="pv-skeleton" style="margin-top:8px;width:72%"></div></div>
+          <div class="sch-strip"><div class="pv-skeleton" style="margin-top:8px"></div><div class="pv-skeleton" style="margin-top:8px;width:72%"></div></div>
+          <div class="sch-strip"><div class="pv-skeleton" style="margin-top:8px"></div><div class="pv-skeleton" style="margin-top:8px;width:72%"></div></div>
+          <div class="sch-strip"><div class="pv-skeleton" style="margin-top:8px"></div><div class="pv-skeleton" style="margin-top:8px;width:72%"></div></div>
+          <div class="sch-strip"><div class="pv-skeleton" style="margin-top:8px"></div><div class="pv-skeleton" style="margin-top:8px;width:72%"></div></div>
+          
+        </div>
       </div>
-      <div class="pv-flex" id="excs" style="margin-top:12px"><span class="pv-hint">无</span></div>
-      <div class="pv-hint">这些天视为放假，不注入任何日程。</div>
     </div>
-  </div>
 
-  <div class="pv-panel">
-    <div class="pv-panel-h"><h2>全部条目</h2><i class="pv-rule"></i>
-      <span class="pv-count" id="n-entry">—</span></div>
-    <div class="pv-scroll">
-      <table class="pv-table">
-        <thead><tr><th style="width:170px">星期</th><th style="width:130px">时间</th><th>标题</th>
-          <th style="width:120px">地点</th><th style="width:70px"></th></tr></thead>
-        <tbody id="entries"></tbody>
-      </table>
+    <div class="pv-split">
+      <div class="pv-panel">
+        <div class="sch-receipt">
+          <div class="sch-receipt-h"><span>NO. RECEIPT · 加一条</span><span>按天/时间</span></div>
+          <div class="pv-grid cols-2">
+            <div class="pv-field" style="margin:0">
+              <label class="pv-label" for="f-days">天数（1=周一，可写 1-5 / 6,7）</label>
+              <input class="pv-input" id="f-days" placeholder="1-5">
+            </div>
+            <div class="pv-field" style="margin:0">
+              <label class="pv-label" for="f-title">标题</label>
+              <input class="pv-input" id="f-title" placeholder="打游戏">
+            </div>
+            <div class="pv-field" style="margin:0">
+              <label class="pv-label" for="f-start">开始</label>
+              <input class="pv-input" id="f-start" placeholder="13:30">
+            </div>
+            <div class="pv-field" style="margin:0">
+              <label class="pv-label" for="f-end">结束</label>
+              <input class="pv-input" id="f-end" placeholder="18:00">
+            </div>
+            <div class="pv-field" style="margin:0">
+              <label class="pv-label" for="f-place">地点（可选）</label>
+              <input class="pv-input" id="f-place" placeholder="房间">
+            </div>
+            <div style="display:flex;align-items:flex-end">
+              <button class="primary sch-add" id="add" type="button">添加</button>
+            </div>
+          </div>
+          <div class="sch-tear" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="pv-panel sch-note">
+        <div class="pv-panel-h"><h2>例外日期</h2><i class="pv-rule"></i>
+          <span class="pv-count">放假 / 调休</span></div>
+        <div class="pv-flex">
+          <input class="pv-input" id="f-exc" placeholder="2026-11-01" style="max-width:170px">
+          <button id="add-exc" type="button">添加</button>
+        </div>
+        <div class="pv-flex" id="excs" style="margin-top:12px"><span class="pv-hint">无</span></div>
+        <div class="pv-hint">这些天视为放假，不注入任何日程。</div>
+      </div>
+    </div>
+
+    <div class="pv-panel">
+      <div class="pv-panel-h"><h2>全部条目</h2><i class="pv-rule"></i>
+        <span class="pv-count" id="n-entry">—</span></div>
+      <div class="pv-scroll">
+        <table class="pv-table">
+          <thead><tr><th style="width:170px">星期</th><th style="width:130px">时间</th><th>标题</th>
+            <th style="width:120px">地点</th><th style="width:70px"></th></tr></thead>
+          <tbody id="entries">
+            <tr><td colspan="5"><div class="pv-skeleton" style="margin:6px 0"></div><div class="pv-skeleton" style="margin:6px 0;width:70%"></div></td></tr>
+            <tr><td colspan="5"><div class="pv-skeleton" style="margin:6px 0;width:84%"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 
 <script>
-const API='/api/plugins/action';
-const $=id=>document.getElementById(id);
-const msg=$('msg');
-const DAYS=['周一','周二','周三','周四','周五','周六','周日'];
+(function(){
+  'use strict';
+  const API = '/api/plugins/action';
+  const $ = id => document.getElementById(id);
+  const msgEl = $('msg');
+  const DAYS = ['周一','周二','周三','周四','周五','周六','周日'];
 
-async function call(action,params){
-  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({plugin_id:'schedule',action,params:params||{}})});
-  const t=await r.text(); try{return JSON.parse(t)}catch{return {raw:t}}
-}
-function setMsg(t,ok){ msg.className='pv-msg '+(ok?'ok':'err'); msg.textContent=t||''; }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+  function uiToast(t, type){ try{ if(window.EBUI && EBUI.toast){ EBUI.toast(t||'', type||''); return; } }catch(e){} console.log('[schedule]', t); }
+  function setMsg(t, ok){ msgEl.className='pv-msg '+(ok?'ok':'err'); msgEl.textContent = t || ''; if(t) uiToast(t, ok?'ok':'err'); }
+  function onLoadError(t){ $('load-err-text').textContent = t; $('load-err').hidden = false; }
+  function clearLoadError(){ $('load-err').hidden = true; }
 
-function drawWeek(week){
-  const today=(new Date().getDay()+6)%7+1;
-  $('week').innerHTML=(week||[]).map(d=>{
-    const slots=(d.entries||[]).map(e=>'<div class="pv-slot"><em>'+e.start+'–'+e.end+'</em> '
-      +e.title+(e.place?(' <em>@'+e.place+'</em>'):'')+'</div>').join('');
-    return '<div class="pv-day'+(d.day===today?' today':'')+'"><h3>'+d.label+'</h3>'
-      +(slots||'<div class="pv-hint">—</div>')+'</div>';
-  }).join('')||'<div class="pv-empty">还没有日程</div>';
-}
-function drawEntries(cfg){
-  const list=(cfg.entries||[]).map((e,i)=>({i,e}));
-  $('n-entry').textContent=list.length+' 条';
-  $('entries').innerHTML=list.map(({i,e})=>{
-    const days=(e.days||[]).map(d=>DAYS[d-1]).join(' ');
-    return '<tr><td class="k">'+days+'</td><td><code>'+(e.start||'')+'–'+(e.end||'')+'</code></td>'
-      +'<td>'+e.title+'</td><td class="pv-muted">'+(e.place||'—')+'</td>'
-      +'<td style="text-align:right"><button class="danger sm" data-del="'+i+'">删除</button></td></tr>';
-  }).join('')||'<tr><td colspan="5" class="pv-empty">空表：不注入任何日程</td></tr>';
-  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
-    const r=await call('delete_entry',{index:+b.dataset.del});
-    if(r&&r.ok){ setMsg('已删除',true); await load(); } else setMsg('删除失败：'+JSON.stringify(r),false);
-  });
-  const exc=(cfg.exceptions||[]);
-  $('excs').innerHTML=exc.length?exc.map(d=>'<span class="pv-tag bad">'+d
-    +' <a href="#" data-exc="'+d+'" style="text-decoration:none">×</a></span>').join('')
-    :'<span class="pv-hint">无</span>';
-  document.querySelectorAll('[data-exc]').forEach(a=>a.onclick=async(ev)=>{
-    ev.preventDefault();
-    const r=await call('remove_exception',{date:a.dataset.exc});
-    if(r&&r.ok){ setMsg('已移除例外',true); await load(); }
-  });
-}
-async function load(){
-  const cfg=await call('get_config');
-  if(!cfg||cfg.error){ setMsg('读取失败：'+JSON.stringify(cfg),false); return; }
-  drawWeek(cfg.week||[]);
-  drawEntries(cfg);
-  const st=await call('today');
-  const s=(st&&st.state)||{};
-  $('k-phase').textContent=s.phase==='in'?(s.title||'在忙'):(s.phase==='before'?'空闲':'自由');
-  $('k-phase-d').textContent=s.place?('在'+s.place):(s.phase==='exception'?'今天放假':'没有安排');
-  $('k-next').textContent=s.next_title||'—';
-  $('k-next-d').textContent=s.next_start||'今天没有了';
-  $('k-left').textContent=s.remaining_min?String(s.remaining_min):'—';
-  $('k-free').textContent=cfg.state_when_free||'在家';
-}
-$('add').onclick=async()=>{
-  const days=[]; $('f-days').value.trim().split(',').forEach(c=>{
-    c=c.trim(); if(!c) return;
-    if(c.includes('-')){const [a,b]=c.split('-'); for(let i=+a;i<=+b;i++) days.push(i);}
-    else days.push(+c);
-  });
-  const payload={days,start:$('f-start').value.trim(),end:$('f-end').value.trim(),
-    title:$('f-title').value.trim(),place:$('f-place').value.trim()};
-  if(!payload.title||!payload.start||!payload.end||!days.length){ setMsg('天数/开始/结束/标题都要填',false); return; }
-  const r=await call('add_entry',payload);
-  if(r&&r.ok){ setMsg('已添加',true); $('f-title').value=''; $('f-place').value=''; await load(); }
-  else setMsg('添加失败：'+((r&&r.error)||JSON.stringify(r)),false);
-};
-$('add-exc').onclick=async()=>{
-  const d=$('f-exc').value.trim();
-  if(!d){ setMsg('先填日期',false); return; }
-  const r=await call('add_exception',{date:d});
-  if(r&&r.ok){ setMsg('已添加例外 '+d,true); $('f-exc').value=''; await load(); }
-  else setMsg('失败：'+((r&&r.error)||JSON.stringify(r)),false);
-};
-load();
+  async function call(action, params){
+    try{
+      const r = await fetch(API, {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({plugin_id:'schedule', action, params: params || {}})});
+      const t = await r.text();
+      try{ return JSON.parse(t); }catch(e){ return {raw:t}; }
+    }catch(e){
+      throw new Error('请求失败：' + ((e && e.message) || e));
+    }
+  }
+  async function withBusy(btn, label, fn){
+    if(!btn) return fn();
+    const old = btn.textContent;
+    btn.disabled = true; btn.textContent = label;
+    try{ return await fn(); }
+    finally{ btn.disabled = false; btn.textContent = old; }
+  }
+
+  /* 「现在」缝线：按当前时刻占全天 0–24h 的百分比落位（6%–94% 防止贴边看不见） */
+  function updateNow(){
+    try{
+      const el = $('weekwrap'); if(!el) return;
+      const d = new Date();
+      const mins = d.getHours() * 60 + d.getMinutes();
+      const pct = Math.max(6, Math.min(94, (mins / 1440) * 100));
+      el.style.setProperty('--now', pct.toFixed(1) + '%');
+      const tag = $('now-tag');
+      if(tag) tag.textContent = '现在 ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+    }catch(e){}
+  }
+
+  function drawWeek(week){
+    const today = (new Date().getDay() + 6) % 7 + 1;
+    const wrap = $('weekwrap'); if(wrap) wrap.setAttribute('aria-busy', 'false');
+    const list = week || [];
+    if(!list.length){
+      $('week').innerHTML = '<div class="pv-empty" style="grid-column:1/-1">还没有日程——先在下方填张收据加一条</div>';
+      return;
+    }
+    $('week').innerHTML = list.map(function(d){
+      const slots = (d.entries || []).map(function(e){
+        return '<div class="sch-slot"><span class="sch-t">' + esc(e.start) + '–' + esc(e.end) + '</span>'
+          + esc(e.title)
+          + (e.place ? (' <span class="sch-p">@' + esc(e.place) + '</span>') : '') + '</div>';
+      }).join('');
+      return '<div class="sch-strip' + (d.day === today ? ' is-today' : '') + '"><h3>' + esc(d.label) + '</h3>'
+        + (slots || '<div class="pv-hint" style="margin:0;font-size:11px">—</div>') + '</div>';
+    }).join('');
+  }
+
+  function drawEntries(cfg){
+    const list = (cfg.entries || []).map(function(e, i){ return {i:i, e:e}; });
+    $('n-entry').textContent = list.length + ' 条';
+    $('entries').innerHTML = list.map(function(pair){
+      const i = pair.i, e = pair.e;
+      const days = (e.days || []).map(function(d){ return DAYS[d-1] || ''; }).join(' ');
+      return '<tr><td class="k">' + esc(days) + '</td><td><code>' + esc(e.start) + '–' + esc(e.end) + '</code></td>'
+        + '<td>' + esc(e.title) + '</td><td class="pv-muted">' + esc(e.place || '—') + '</td>'
+        + '<td style="text-align:right"><button class="danger sm" data-del="' + i + '" type="button">删除</button></td></tr>';
+    }).join('') || '<tr><td colspan="5"><div class="pv-empty">空表：不注入任何日程</div></td></tr>';
+
+    document.querySelectorAll('[data-del]').forEach(function(b){
+      b.onclick = async function(){
+        await withBusy(b, '删除中…', async function(){
+          try{
+            const r = await call('delete_entry', {index: +b.dataset.del});
+            if(r && r.ok){ setMsg('已删除', true); await load(); }
+            else setMsg('删除失败：' + JSON.stringify(r), false);
+          }catch(e){ setMsg('删除失败：' + ((e&&e.message)||e), false); }
+        });
+      };
+    });
+
+    const exc = cfg.exceptions || [];
+    $('excs').innerHTML = exc.length ? exc.map(function(d){
+      return '<span class="pv-tag bad">' + esc(d)
+        + ' <a href="#" data-exc="' + esc(d) + '" style="text-decoration:none" aria-label="移除例外 ' + esc(d) + '">×</a></span>';
+    }).join('') : '<span class="pv-hint">无</span>';
+    document.querySelectorAll('[data-exc]').forEach(function(a){
+      a.onclick = async function(ev){
+        ev.preventDefault();
+        try{
+          const r = await call('remove_exception', {date: a.dataset.exc});
+          if(r && r.ok){ setMsg('已移除例外', true); await load(); }
+          else setMsg('移除失败：' + JSON.stringify(r), false);
+        }catch(e){ setMsg('移除失败：' + ((e&&e.message)||e), false); }
+      };
+    });
+  }
+
+  async function load(){
+    try{
+      const cfg = await call('get_config');
+      if(!cfg || cfg.error){ onLoadError('读取失败：' + JSON.stringify(cfg && (cfg.error || cfg))); return; }
+      clearLoadError();
+      drawWeek(cfg.week || []);
+      drawEntries(cfg);
+      const st = await call('today');
+      const s = (st && st.state) || {};
+      $('k-phase').textContent = s.phase === 'in' ? (s.title || '在忙') : (s.phase === 'before' ? '空闲' : '自由');
+      $('k-phase-d').textContent = s.place ? ('在' + s.place) : (s.phase === 'exception' ? '今天放假' : '没有安排');
+      $('k-next').textContent = s.next_title || '—';
+      $('k-next-d').textContent = s.next_start || '今天没有了';
+      $('k-left').textContent = s.remaining_min ? String(s.remaining_min) : '—';
+      $('k-free').textContent = cfg.state_when_free || '在家';
+      $('updated').textContent = '更新于 ' + new Date().toLocaleTimeString();
+      updateNow();
+    }catch(e){
+      onLoadError('读取失败：' + ((e && e.message) || e));
+    }
+  }
+
+  $('refresh').onclick = load;
+  $('retry').onclick = function(){ clearLoadError(); load(); };
+
+  $('add').onclick = async function(){
+    const days = [];
+    $('f-days').value.trim().split(',').forEach(function(c){
+      c = c.trim(); if(!c) return;
+      if(c.indexOf('-') >= 0){
+        const parts = c.split('-');
+        const a = +parts[0], b = +parts[1];
+        for(let i = a; i <= b; i++) days.push(i);
+      } else days.push(+c);
+    });
+    const payload = {days: days, start: $('f-start').value.trim(), end: $('f-end').value.trim(),
+      title: $('f-title').value.trim(), place: $('f-place').value.trim()};
+    if(!payload.title || !payload.start || !payload.end || !days.length){
+      setMsg('天数/开始/结束/标题都要填', false); return;
+    }
+    await withBusy($('add'), '添加中…', async function(){
+      try{
+        const r = await call('add_entry', payload);
+        if(r && r.ok){
+          setMsg('已添加', true);
+          $('f-title').value = ''; $('f-place').value = '';
+          await load();
+        } else {
+          setMsg('添加失败：' + ((r && r.error) || JSON.stringify(r)), false);
+        }
+      }catch(e){ setMsg('添加失败：' + ((e&&e.message)||e), false); }
+    });
+  };
+
+  $('add-exc').onclick = async function(){
+    const d = $('f-exc').value.trim();
+    if(!d){ setMsg('先填日期', false); return; }
+    await withBusy($('add-exc'), '添加中…', async function(){
+      try{
+        const r = await call('add_exception', {date: d});
+        if(r && r.ok){ setMsg('已添加例外 ' + d, true); $('f-exc').value = ''; await load(); }
+        else setMsg('失败：' + ((r && r.error) || JSON.stringify(r)), false);
+      }catch(e){ setMsg('失败：' + ((e&&e.message)||e), false); }
+    });
+  };
+
+  load();
+  setInterval(updateNow, 60000);
+})();
 </script>
 </body>
 </html>
