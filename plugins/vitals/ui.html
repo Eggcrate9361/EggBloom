@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-plugin="vitals">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
@@ -346,206 +346,355 @@ select.eb-native-hidden{
   background:var(--pv-bad-soft);color:var(--pv-ink);font-size:var(--pv-fs-sm);line-height:1.5}
 .pv-err[hidden]{display:none}
 </style>
+<style id="pv-local">
+/* vitals ·「病历斜片 Torn Chart」解构皮肤（2026-12-22 P0-5）
+   签名动作：斜向错缝的病历卡（vt-cards/vt-card：顶缘打孔、偶列下移 24px、发作卡切角 + 斜盖戳
+   vt-stamp）+ 打孔心电笔迹（vt-lead：幅度编码数值）；右栏竖排诊断联（vt-slip）；趋势=描图纸断墨线。 */
+.vt-deco{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.45}
+.vt-deco::before{content:"";position:absolute;right:6vw;top:10vh;width:22vw;height:1px;
+  background:var(--pv-line-2);transform:rotate(45deg)}
+.vt-deco::after{content:"";position:absolute;left:4vw;bottom:12vh;width:26vw;height:8px;
+  background:var(--pv-gold-soft);transform:rotate(-2.4deg)}
+.vt-wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto}
+.vt-err{margin:0 0 var(--pv-3)}
+/* ── 病历卡 ── */
+.vt-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;align-items:start}
+.vt-card{position:relative;min-width:0;padding:22px 12px 10px;background:var(--pv-surface-2);
+  border:1px solid var(--pv-line);overflow:hidden}
+.vt-card::before{content:"";position:absolute;left:8px;right:8px;top:6px;height:8px;
+  background:radial-gradient(circle at 4px 4px,var(--pv-bg) 3px,transparent 3.2px) 0 0/14px 8px repeat-x;
+  border-bottom:1px dashed var(--pv-line-2)}
+.vt-card:nth-child(2n){margin-top:24px}
+.vt-card.is-warn{border-color:var(--pv-warn-soft)}
+.vt-card.is-bad{clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%);
+  border-color:var(--pv-bad-soft);background:var(--pv-surface-3)}
+.vt-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.vt-name{font-size:var(--pv-fs-sm);color:var(--pv-ink-2);letter-spacing:.04em}
+.vt-val{font-family:var(--pv-mono);font-size:var(--pv-fs-lg);font-variant-numeric:tabular-nums}
+.vt-lead{display:block;width:100%;height:18px;margin-top:6px}
+.vt-lead polyline{fill:none;stroke:var(--pv-line-2);stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round}
+.vt-card.is-warn .vt-lead polyline{stroke:var(--pv-warn)}
+.vt-card.is-bad .vt-lead polyline{stroke:var(--pv-bad)}
+.vt-stamp{position:absolute;right:6px;top:16px;padding:0 6px;border:1px solid var(--pv-bad);
+  color:var(--pv-bad);font-family:var(--pv-pix-en);font-size:12px;line-height:18px;letter-spacing:.16em;
+  transform:rotate(-6deg);background:var(--pv-surface);opacity:.94}
+.vt-skel{padding:22px 12px 10px;background:var(--pv-surface-2);border:1px solid var(--pv-line)}
+.vt-skel:nth-child(2n){margin-top:24px}
+/* ── 趋势：描图纸 + 断墨曲线 ── */
+.vt-chartpaper{background:repeating-linear-gradient(0deg,transparent 0 11px,var(--pv-line) 11px 12px);
+  padding:2px 0}
+#chart .line{stroke-dasharray:5 3;stroke-width:1.4}
+#chart .grid line{stroke:var(--pv-line-2)}
+#chart .vt-stop-a{stop-color:var(--pv-gold);stop-opacity:.28}
+#chart .vt-stop-b{stop-color:var(--pv-gold);stop-opacity:0}
+/* ── 右栏：竖排「诊断联」 ── */
+.vt-colwrap{position:relative;padding-right:18px}
+.vt-slip{position:absolute;right:0;top:0;bottom:0;width:14px;writing-mode:vertical-rl;
+  font-family:var(--pv-mono);font-size:10px;letter-spacing:.28em;color:var(--pv-ink-3);
+  border-left:1px solid var(--pv-line);pointer-events:none;user-select:none;overflow:hidden}
+.vt-colwrap .pv-msg{font-size:var(--pv-fs-sm)}
+@media (max-width:900px){
+  .vt-colwrap{padding-right:0}
+  .vt-slip{display:none}
+  .vt-card:nth-child(2n),.vt-skel:nth-child(2n){margin-top:0}
+}
+@media (max-width:620px){ .vt-cards{grid-template-columns:1fr} }
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
 </head>
 <body>
-  <div class="pv-head">
-    <div class="pv-hero-icon">☾</div>
-    <div class="pv-head-body">
-      <div class="pv-eyebrow">LIFE · VITALS</div>
-      <h1>疾病与精神疾病</h1>
-      <div class="pv-sub">为什么会这样呢。被冷落会孤独，被骂会受伤，熬夜会失眠；一切只改「怎么说话」，不改「是谁」。</div>
-    </div>
-  </div>
-
-  <div class="pv-kpis" style="margin-bottom:16px">
-    <div class="pv-kpi"><span class="k">平均强度</span><b id="k-avg">0.00</b><div class="d" id="k-avg-d">八项均值</div></div>
-    <div class="pv-kpi"><span class="k">最高项</span><b id="k-max">—</b><div class="d" id="k-max-d">—</div></div>
-    <div class="pv-kpi hero"><span class="k">发作中</span><b id="k-active">0</b><div class="d" id="k-active-d">按病表阈值判定</div></div>
-    <div class="pv-kpi"><span class="k">采样</span><b id="k-samples">0</b><div class="d" id="k-updated">—</div></div>
-  </div>
-
-  <div class="pv-split">
-    <div>
-      <div class="pv-panel">
-        <div class="pv-panel-h"><h2>八项状态</h2><i class="pv-rule"></i>
-          <span class="pv-count">0–1 · 越高越明显</span></div>
-        <div class="pv-grid cols-2" id="cards"></div>
+  <div class="vt-deco" aria-hidden="true"></div>
+  <div class="vt-wrap">
+    <div class="pv-head">
+      <div class="pv-hero-icon" aria-hidden="true">☾</div>
+      <div class="pv-head-body">
+        <div class="pv-eyebrow pv-pix-en">LIFE · VITALS</div>
+        <h1 class="pv-pix">疾病与精神疾病</h1>
+        <div class="pv-sub">为什么会这样呢。被冷落会孤独，被骂会受伤，熬夜会失眠；一切只改「怎么说话」，不改「是谁」。</div>
       </div>
-
-      <div class="pv-panel">
-        <div class="pv-panel-h"><h2>趋势</h2><i class="pv-rule"></i>
-          <span class="pv-count" id="hist-n">—</span></div>
-        <svg class="pv-chart" id="chart" viewBox="0 0 600 120" preserveAspectRatio="none">
-          <defs><linearGradient id="pv-grad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#d8b877" stop-opacity=".35"/>
-            <stop offset="100%" stop-color="#d8b877" stop-opacity="0"/></linearGradient></defs>
-          <g class="grid"><line x1="0" y1="30" x2="600" y2="30"/><line x1="0" y1="60" x2="600" y2="60"/>
-            <line x1="0" y1="90" x2="600" y2="90"/></g>
-          <path class="area" id="area" d=""/><path class="line" id="line" d=""/>
-        </svg>
-        <div class="pv-hint">每 10 分钟采样一次；曲线取八项里的最高值。</div>
-      </div>
-
-      <div class="pv-panel">
-        <div class="pv-panel-h"><h2>最近变化</h2><i class="pv-rule"></i>
-          <span class="pv-count" id="ev-n">—</span></div>
-        <ul class="pv-timeline" id="events"></ul>
+      <div class="pv-toolbar" style="flex:none;align-items:center">
+        <span class="pv-count" id="updated">—</span>
+        <button class="btn sm" id="refresh" type="button">刷新</button>
       </div>
     </div>
 
-    <aside>
-      <div class="pv-panel">
-        <div class="pv-panel-h"><h2>当前发作</h2><i class="pv-rule"></i></div>
-        <div class="pv-flex" id="active"><span class="pv-hint">没有发作中的病</span></div>
-        <div class="pv-hint" style="margin-top:10px">判定依据是病表里的 trigger 表达式，可直接改文件。</div>
-      </div>
+    <div class="pv-err vt-err" id="load-err" hidden>
+      <span id="load-err-text">读取失败</span>
+      <button class="btn sm" id="retry" type="button">重试</button>
+    </div>
 
-      <div class="pv-panel">
-        <div class="pv-panel-h"><h2>此刻的表现</h2><i class="pv-rule"></i></div>
-        <div id="symptoms"><div class="pv-empty">无 —— 它现在按常态说话</div></div>
-        <div class="pv-hint" style="margin-top:10px">这些行会原样进 prompt；不会让它变话多。</div>
-      </div>
+    <div class="pv-kpis" style="margin-bottom:16px">
+      <div class="pv-kpi"><span class="k">平均强度</span><b id="k-avg">—</b><div class="d" id="k-avg-d">八项均值</div></div>
+      <div class="pv-kpi"><span class="k">最高项</span><b id="k-max">—</b><div class="d" id="k-max-d">—</div></div>
+      <div class="pv-kpi hero"><span class="k">发作中</span><b id="k-active">—</b><div class="d" id="k-active-d">按病表阈值判定</div></div>
+      <div class="pv-kpi"><span class="k">采样</span><b id="k-samples">—</b><div class="d" id="k-updated">—</div></div>
+    </div>
 
-      <div class="pv-panel">
-        <div class="pv-panel-h"><h2>控制</h2><i class="pv-rule"></i></div>
-        <div class="pv-flex">
-          <button class="primary" id="refresh">刷新</button>
-          <button class="danger" id="reset">全部清零</button>
+    <div class="pv-split">
+      <div>
+        <div class="pv-panel">
+          <div class="pv-panel-h"><h2>八项状态</h2><i class="pv-rule"></i>
+            <span class="pv-count">0–1 · 越高越明显</span></div>
+          <div class="vt-cards" id="cards" aria-busy="true" aria-label="加载中">
+            <div class="vt-skel"><div class="pv-skeleton" style="width:42%"></div><div class="pv-skeleton" style="margin-top:8px;width:72%"></div></div>
+            <div class="vt-skel"><div class="pv-skeleton" style="width:42%"></div><div class="pv-skeleton" style="margin-top:8px;width:72%"></div></div>
+            <div class="vt-skel"><div class="pv-skeleton" style="width:42%"></div><div class="pv-skeleton" style="margin-top:8px;width:72%"></div></div>
+            <div class="vt-skel"><div class="pv-skeleton" style="width:42%"></div><div class="pv-skeleton" style="margin-top:8px;width:72%"></div></div>
+            
+          </div>
         </div>
-        <div class="pv-msg" id="msg"></div>
-      </div>
-    </aside>
-  </div>
 
-  <div class="pv-panel">
-    <div class="pv-panel-h"><h2>疾病目录</h2><i class="pv-rule"></i>
-      <span class="pv-count" id="dis-n">—</span></div>
-    <div class="pv-scroll">
-      <table class="pv-table">
-        <thead><tr><th style="width:56px">类</th><th style="width:96px">病</th><th>触发</th>
-          <th>表现</th><th style="width:70px">状态</th></tr></thead>
-        <tbody id="diseases"></tbody>
-      </table>
+        <div class="pv-panel">
+          <div class="pv-panel-h"><h2>趋势</h2><i class="pv-rule"></i>
+            <span class="pv-count" id="hist-n">—</span></div>
+          <div class="vt-chartpaper">
+            <svg class="pv-chart" id="chart" viewBox="0 0 600 120" preserveAspectRatio="none" aria-label="最高强度趋势">
+              <defs><linearGradient id="pv-grad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" class="vt-stop-a"/><stop offset="100%" class="vt-stop-b"/></linearGradient></defs>
+              <g class="grid"><line x1="0" y1="30" x2="600" y2="30"/><line x1="0" y1="60" x2="600" y2="60"/>
+                <line x1="0" y1="90" x2="600" y2="90"/></g>
+              <path class="area" id="area" d=""/><path class="line" id="line" d=""/>
+            </svg>
+          </div>
+          <div class="pv-hint">每 10 分钟采样一次；曲线取八项里的最高值。</div>
+        </div>
+
+        <div class="pv-panel">
+          <div class="pv-panel-h"><h2>最近变化</h2><i class="pv-rule"></i>
+            <span class="pv-count" id="ev-n">—</span></div>
+          <ul class="pv-timeline" id="events">
+            <li><div class="pv-skeleton" style="width:64%"></div></li>
+            <li><div class="pv-skeleton" style="width:48%"></div></li>
+          </ul>
+        </div>
+      </div>
+
+      <aside class="vt-colwrap">
+        <div class="vt-slip" aria-hidden="true">VITALS · 诊断联 · 生命体征 · 8 ITEMS · 每 10 分钟采样</div>
+        <div class="pv-panel">
+          <div class="pv-panel-h"><h2>当前发作</h2><i class="pv-rule"></i></div>
+          <div class="pv-flex" id="active"><span class="pv-hint">没有发作中的病</span></div>
+          <div class="pv-hint" style="margin-top:10px">判定依据是病表里的 trigger 表达式，可直接改文件。</div>
+        </div>
+
+        <div class="pv-panel">
+          <div class="pv-panel-h"><h2>此刻的表现</h2><i class="pv-rule"></i></div>
+          <div id="symptoms"><div class="pv-empty">无 —— 它现在按常态说话</div></div>
+          <div class="pv-hint" style="margin-top:10px">这些行会原样进 prompt；不会让它变话多。</div>
+        </div>
+
+        <div class="pv-panel">
+          <div class="pv-panel-h"><h2>控制</h2><i class="pv-rule"></i></div>
+          <div class="pv-flex">
+            <button class="danger" id="reset" type="button">全部清零</button>
+          </div>
+          <div class="pv-msg" id="msg" role="status" aria-live="polite"></div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="pv-panel">
+      <div class="pv-panel-h"><h2>疾病目录</h2><i class="pv-rule"></i>
+        <span class="pv-count" id="dis-n">—</span></div>
+      <div class="pv-scroll">
+        <table class="pv-table">
+          <thead><tr><th style="width:56px">类</th><th style="width:96px">病</th><th>触发</th>
+            <th>表现</th><th style="width:70px">状态</th></tr></thead>
+          <tbody id="diseases">
+            <tr><td colspan="5"><div class="pv-skeleton" style="margin:6px 0"></div><div class="pv-skeleton" style="margin:6px 0;width:74%"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 
 <script>
-const API='/api/plugins/action';
-const $=id=>document.getElementById(id);
-const NAMES={cold:'感冒',fever:'发烧',insomnia:'失眠',loneliness:'孤独',
-  wounded:'受伤',guard:'戒备',irritability:'易怒',burnout:'倦怠'};
-const KEYS=Object.keys(NAMES);
-const EV_LABEL={'message.in':'群消息','poke':'被戳','no_reply_10min':'十分钟没人接话','help_reset':'求助清零'};
-const msg=$('msg');
+(function(){
+  'use strict';
+  const API = '/api/plugins/action';
+  const $ = id => document.getElementById(id);
+  const NAMES = {cold:'感冒', fever:'发烧', insomnia:'失眠', loneliness:'孤独',
+    wounded:'受伤', guard:'戒备', irritability:'易怒', burnout:'倦怠'};
+  const KEYS = Object.keys(NAMES);
+  const EV_LABEL = {'message.in':'群消息', 'poke':'被戳', 'no_reply_10min':'十分钟没人接话', 'help_reset':'求助清零'};
+  const msgEl = $('msg');
 
-async function call(action,params){
-  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({plugin_id:'vitals',action,params:params||{}})});
-  const t=await r.text(); try{return JSON.parse(t)}catch{return {raw:t}}
-}
-function setMsg(t,ok){ msg.className='pv-msg '+(ok?'ok':'err'); msg.textContent=t||''; }
-function sev(v){ return v>=0.6?'bad':(v>=0.35?'warn':''); }
-function pct(v){ return Math.max(0,Math.min(1,Number(v)||0)); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+  function uiToast(t, type){ try{ if(window.EBUI && EBUI.toast){ EBUI.toast(t||'', type||''); return; } }catch(e){} console.log('[vitals]', t); }
+  function setMsg(t, ok){ msgEl.className = 'pv-msg ' + (ok?'ok':'err'); msgEl.textContent = t || ''; if(t) uiToast(t, ok?'ok':'err'); }
+  function onLoadError(t){ $('load-err-text').textContent = t; $('load-err').hidden = false; }
+  function clearLoadError(){ $('load-err').hidden = true; }
+  function sev(v){ return v >= 0.6 ? 'bad' : (v >= 0.35 ? 'warn' : ''); }
+  function pct(v){ return Math.max(0, Math.min(1, Number(v) || 0)); }
 
-function paint(v){
-  const vals=KEYS.map(k=>pct(v[k]));
-  const avg=vals.reduce((a,b)=>a+b,0)/vals.length;
-  const max=Math.max(...vals);
-  const maxKey=KEYS[vals.indexOf(max)];
-  $('k-avg').textContent=avg.toFixed(2);
-  $('k-avg-d').textContent=avg>0.5?'偏高':'平稳';
-  $('k-max').textContent=max.toFixed(2);
-  $('k-max-d').textContent=NAMES[maxKey];
-  $('k-samples').textContent=(v.history||[]).length;
-  $('k-updated').textContent=v.updated?new Date(v.updated*1000).toLocaleTimeString():'—';
-  $('cards').innerHTML=KEYS.map(k=>{
-    const x=pct(v[k]);
-    const color=x>=0.6?'var(--pv-bad)':x>=0.35?'var(--pv-warn)':'var(--pv-ink-2)';
-    return '<div class="pv-card"><div class="pv-flex" style="justify-content:space-between">'
-      +'<span class="pv-muted" style="font-size:12px">'+NAMES[k]+'</span>'
-      +'<span class="mono" style="color:'+color+'">'+x.toFixed(2)+'</span></div>'
-      +'<div class="pv-bar '+sev(x)+'" style="margin-top:8px"><i style="width:'+(x*100).toFixed(1)+'%"></i></div></div>';
-  }).join('');
-}
-function drawChart(hist){
-  hist=hist||[];
-  $('hist-n').textContent=hist.length?(hist.length+' 个采样'):'还没有采样';
-  if(hist.length<2){ $('line').setAttribute('d',''); $('area').setAttribute('d',''); return; }
-  const w=600,h=120,pad=6;
-  const step=(w-pad*2)/Math.max(1,hist.length-1);
-  const pts=hist.map((x,i)=>{
-    const max=Math.max(...KEYS.map(k=>pct(x[k])));
-    return [pad+i*step, h-pad-max*(h-pad*2)];
-  });
-  const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
-  $('line').setAttribute('d',d);
-  $('area').setAttribute('d',d+' L '+pts[pts.length-1][0].toFixed(1)+' '+h
-    +' L '+pts[0][0].toFixed(1)+' '+h+' Z');
-}
-function drawEvents(events){
-  events=(events||[]).slice().reverse();
-  $('ev-n').textContent=events.length?(events.length+' 条'):'暂无';
-  $('events').innerHTML=events.map(e=>{
-    const ds=Object.keys(e.deltas||{}).map(k=>{
-      const dv=e.deltas[k];
-      return (dv>0?'+':'')+dv.toFixed(2)+' '+NAMES[k];
-    }).join(' · ');
-    const t=e.t?new Date(e.t*1000).toLocaleTimeString():'—';
-    return '<li'+(ds?' class="hot"':'')+'><div class="t">'+t+' · '+(EV_LABEL[e.ev]||e.ev)+'</div>'
-      +'<div class="tx">'+(ds||'—')
-      +(e.note?(' <span class="pv-muted">「'+String(e.note).replace(/</g,'&lt;')+'」</span>'):'')
-      +'</div></li>';
-  }).join('')||'<li><div class="tx pv-muted">还没有状态变化</div></li>';
-}
-function drawActive(active){
-  active=active||[];
-  $('k-active').textContent=active.length;
-  $('k-active-d').textContent=active.length?active.map(a=>a.name).slice(0,3).join('、'):'身体平稳';
-  $('active').innerHTML=active.length?active.map(a=>
-    '<span class="pv-tag '+(a.kind==='physical'?'warn':'bad')+'">'+a.name+'</span>').join('')
-    :'<span class="pv-hint">没有发作中的病</span>';
-}
-function drawSymptoms(lines){
-  lines=lines||[];
-  $('symptoms').innerHTML=lines.length
-    ?lines.map(l=>'<div class="pv-card" style="margin-bottom:8px">'+l+'</div>').join('')
-    :'<div class="pv-empty">无 —— 它现在按常态说话</div>';
-}
-function drawDiseases(list, active){
-  const act=new Set((active||[]).map(a=>a.name));
-  $('dis-n').textContent=(list||[]).length+' 条';
-  $('diseases').innerHTML=(list||[]).map(d=>{
-    const on=act.has(d.name);
-    const eff=Array.isArray(d.effects)?d.effects.join('、'):String(d.effects||'');
-    return '<tr'+(on?' style="background:var(--pv-gold-soft)"':'')+'>'
-      +'<td>'+(d.kind==='physical'?'<span class="pv-tag">生理</span>':'<span class="pv-tag">心理</span>')+'</td>'
-      +'<td class="k">'+d.name+'</td><td><code>'+d.trigger+'</code></td>'
-      +'<td class="pv-muted">'+eff+'</td>'
-      +'<td>'+(on?'<span class="pv-tag bad">发作</span>':'<span class="pv-tag">安静</span>')+'</td></tr>';
-  }).join('');
-}
-async function load(){
-  setMsg('读取中…');
-  const d=await call('get_vitals');
-  if(!d||d.error||!d.vitals){ setMsg('读取失败：'+JSON.stringify(d&&(d.error||d.raw)),false); return; }
-  paint(d.vitals);
-  drawChart(d.history);
-  drawActive(d.active);
-  drawSymptoms(d.symptoms);
-  drawEvents(d.events);
-  const ds=await call('get_diseases');
-  drawDiseases((ds&&ds.diseases)||[], d.active);
-  setMsg('');
-}
-$('refresh').onclick=load;
-$('reset').onclick=async()=>{
-  if(!await ebConfirm('把所有状态清零？')) return;
-  const r=await call('reset_vitals');
-  setMsg(r&&r.ok?'已清零':'清零失败：'+JSON.stringify(r), !!(r&&r.ok));
+  async function call(action, params){
+    try{
+      const r = await fetch(API, {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({plugin_id:'vitals', action, params: params || {}})});
+      const t = await r.text();
+      try{ return JSON.parse(t); }catch(e){ return {raw:t}; }
+    }catch(e){
+      throw new Error('请求失败：' + ((e && e.message) || e));
+    }
+  }
+  async function withBusy(btn, label, fn){
+    if(!btn) return fn();
+    const old = btn.textContent;
+    btn.disabled = true; btn.textContent = label;
+    try{ return await fn(); }
+    finally{ btn.disabled = false; btn.textContent = old; }
+  }
+
+  /* 心电笔迹点串：按病名定种子保形状稳定，幅度随数值放大（真实编码，不是随机噪点） */
+  function tracePoints(x, key){
+    let seed = 7;
+    for(let i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) % 9973;
+    const amp = 0.8 + x * 7.2;
+    const n = 12, pts = ['0,9'];
+    for(let i = 1; i < n; i++){
+      seed = (seed * 137 + 71) % 9973;
+      const j = seed / 9973 - 0.5;
+      const spike = (i % 4 === 2) ? (j * 2.2) : (j * 0.5);
+      const y = Math.max(1, Math.min(17, 9 - spike * amp));
+      pts.push((i * (120 / n)).toFixed(1) + ',' + y.toFixed(1));
+    }
+    pts.push('120,9');
+    return pts.join(' ');
+  }
+
+  function paint(v){
+    const vals = KEYS.map(k => pct(v[k]));
+    const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+    const max = Math.max.apply(null, vals);
+    const maxKey = KEYS[vals.indexOf(max)];
+    $('k-avg').textContent = avg.toFixed(2);
+    $('k-avg-d').textContent = avg > 0.5 ? '偏高' : '平稳';
+    $('k-max').textContent = max.toFixed(2);
+    $('k-max-d').textContent = NAMES[maxKey];
+    $('k-samples').textContent = (v.history || []).length;
+    $('k-updated').textContent = v.updated ? new Date(v.updated * 1000).toLocaleTimeString() : '—';
+    const cards = $('cards');
+    cards.setAttribute('aria-busy', 'false');
+    cards.innerHTML = KEYS.map(function(k){
+      const x = pct(v[k]);
+      const cls = sev(x);
+      const color = x >= 0.6 ? 'var(--pv-bad)' : (x >= 0.35 ? 'var(--pv-warn)' : 'var(--pv-ink-2)');
+      return '<div class="vt-card' + (cls ? (' is-' + cls) : '') + '">'
+        + '<div class="vt-head"><span class="vt-name">' + esc(NAMES[k]) + '</span>'
+        + '<span class="vt-val" style="color:' + color + '">' + x.toFixed(2) + '</span></div>'
+        + '<svg class="vt-lead" viewBox="0 0 120 18" preserveAspectRatio="none" aria-hidden="true">'
+        + '<polyline points="' + tracePoints(x, k) + '"/></svg>'
+        + (x >= 0.6 ? '<span class="vt-stamp">发作</span>' : '')
+        + '</div>';
+    }).join('');
+  }
+
+  function drawChart(hist){
+    hist = hist || [];
+    $('hist-n').textContent = hist.length ? (hist.length + ' 个采样') : '还没有采样';
+    if(hist.length < 2){ $('line').setAttribute('d', ''); $('area').setAttribute('d', ''); return; }
+    const w = 600, h = 120, pad = 6;
+    const step = (w - pad * 2) / Math.max(1, hist.length - 1);
+    const pts = hist.map(function(x, i){
+      const mx = Math.max.apply(null, KEYS.map(k => pct(x[k])));
+      return [pad + i * step, h - pad - mx * (h - pad * 2)];
+    });
+    const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    $('line').setAttribute('d', d);
+    $('area').setAttribute('d', d + ' L ' + pts[pts.length - 1][0].toFixed(1) + ' ' + h
+      + ' L ' + pts[0][0].toFixed(1) + ' ' + h + ' Z');
+  }
+
+  function drawEvents(events){
+    events = (events || []).slice().reverse();
+    $('ev-n').textContent = events.length ? (events.length + ' 条') : '暂无';
+    $('events').innerHTML = events.map(function(e){
+      const ds = Object.keys(e.deltas || {}).map(function(k){
+        const dv = e.deltas[k];
+        return (dv > 0 ? '+' : '') + dv.toFixed(2) + ' ' + (NAMES[k] || k);
+      }).join(' · ');
+      const t = e.t ? new Date(e.t * 1000).toLocaleTimeString() : '—';
+      return '<li' + (ds ? ' class="hot"' : '') + '><div class="t">' + esc(t) + ' · ' + esc(EV_LABEL[e.ev] || e.ev) + '</div>'
+        + '<div class="tx">' + esc(ds || '—')
+        + (e.note ? (' <span class="pv-muted">「' + esc(e.note) + '」</span>') : '')
+        + '</div></li>';
+    }).join('') || '<li><div class="tx pv-muted">还没有状态变化</div></li>';
+  }
+
+  function drawActive(active){
+    active = active || [];
+    $('k-active').textContent = active.length;
+    $('k-active-d').textContent = active.length ? active.map(a => a.name).slice(0, 3).join('、') : '身体平稳';
+    $('active').innerHTML = active.length ? active.map(a =>
+      '<span class="pv-tag ' + (a.kind === 'physical' ? 'warn' : 'bad') + '">' + esc(a.name) + '</span>').join('')
+      : '<span class="pv-hint">没有发作中的病</span>';
+  }
+
+  function drawSymptoms(lines){
+    lines = lines || [];
+    $('symptoms').innerHTML = lines.length
+      ? lines.map(l => '<div class="pv-card" style="margin-bottom:8px">' + esc(l) + '</div>').join('')
+      : '<div class="pv-empty">无 —— 它现在按常态说话</div>';
+  }
+
+  function drawDiseases(list, active){
+    const act = new Set((active || []).map(a => a.name));
+    $('dis-n').textContent = (list || []).length + ' 条';
+    $('diseases').innerHTML = (list || []).map(function(d){
+      const on = act.has(d.name);
+      const eff = Array.isArray(d.effects) ? d.effects.join('、') : String(d.effects || '');
+      return '<tr' + (on ? ' style="background:var(--pv-gold-soft)"' : '') + '>'
+        + '<td>' + (d.kind === 'physical' ? '<span class="pv-tag">生理</span>' : '<span class="pv-tag">心理</span>') + '</td>'
+        + '<td class="k">' + esc(d.name) + '</td><td><code>' + esc(d.trigger) + '</code></td>'
+        + '<td class="pv-muted">' + esc(eff) + '</td>'
+        + '<td>' + (on ? '<span class="pv-tag bad">发作</span>' : '<span class="pv-tag">安静</span>') + '</td></tr>';
+    }).join('') || '<tr><td colspan="5"><div class="pv-empty">病表为空</div></td></tr>';
+  }
+
+  async function load(opts){
+    opts = opts || {};
+    try{
+      const d = await call('get_vitals');
+      if(!d || d.error || !d.vitals){
+        const why = JSON.stringify(d && (d.error || d.raw || d));
+        onLoadError('读取失败：' + why);
+        if(!opts.silent) setMsg('读取失败', false);
+        return;
+      }
+      clearLoadError();
+      paint(d.vitals);
+      drawChart(d.history);
+      drawActive(d.active);
+      drawSymptoms(d.symptoms);
+      drawEvents(d.events);
+      const ds = await call('get_diseases');
+      drawDiseases((ds && ds.diseases) || [], d.active);
+      $('updated').textContent = '更新于 ' + new Date().toLocaleTimeString();
+      if(!opts.silent) setMsg('');
+    }catch(e){
+      onLoadError('读取失败：' + ((e && e.message) || e));
+      if(!opts.silent) setMsg('读取失败', false);
+    }
+  }
+
+  $('refresh').onclick = function(){ load(); };
+  $('retry').onclick = function(){ clearLoadError(); load(); };
+  $('reset').onclick = async function(){
+    if(!await ebConfirm('把所有状态清零？')) return;
+    await withBusy($('reset'), '清零中…', async function(){
+      try{
+        const r = await call('reset_vitals');
+        if(r && r.ok){ setMsg('已清零', true); await load({silent:true}); }
+        else setMsg('清零失败：' + JSON.stringify(r), false);
+      }catch(e){ setMsg('清零失败：' + ((e&&e.message)||e), false); }
+    });
+  };
+
   load();
-};
-load();
-setInterval(load, 20000);
+  setInterval(function(){ load({silent:true}); }, 20000);
+})();
 </script>
 <!-- 2026-12-18：确认框统一走共享 EBUI.confirm（Promise<boolean>）；无 EBUI 时退化原生 -->
 <script>

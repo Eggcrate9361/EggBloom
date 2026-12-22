@@ -20,6 +20,7 @@ SIGNATURES = {
     "ego/chat_style": ["mrp-sheet", "mrp-ghost", "mrp-crop", "mrp-spine", "mrp-stamp", "mrp-block"],
     "qzone": ["qz-wall", "qz-polaroid", "qz-rail", "qz-ticket", "qz-tape", "qz-stamp-btn", "qz-hole"],
     "schedule": ["sch-strip", "sch-slot", "sch-stitch", "sch-receipt", "sch-weekwrap", "sch-note", "sch-ruler"],
+    "vitals": ["vt-cards", "vt-card", "vt-lead", "vt-stamp", "vt-slip", "vt-colwrap", "vt-chartpaper"],
     # 其余 P0 页随实现逐个登记：qzone / schedule / vitals /
     # web_search / scheduler / group_chat_decider / capabilities
 }

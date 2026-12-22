@@ -222,4 +222,5 @@
 | P0-2 `ego/chat_style` | ✅ 2026-12-22 | 「错版重印」：data-plugin=ego/chat_style；mrp-sheet/mrp-spine/mrp-crop/mrp-ghost/mrp-stamp/mrp-block/mrp-feat/mrp-chip；补 #msg、错误条重试、骨架、busy、脏标记；旧旧类名 wrap/panel 全换 pv-* |
 | P0-3 `qzone`「说说票根墙」 | ✅ 2026-12-22 | 拍立得拼贴 qz-polaroid/qz-tape、右缘竖票根导航 qz-rail/qz-ticket（锚点跳转）、日志改 qz-wall 拼贴、预览=打样拍立得+盖章按钮 qz-stamp-btn；补 #msg+toast/错条重试/骨架/忙/人设脏标记 |
 | P0-4 `schedule`「穿孔时刻带」 | ✅ 2026-12-22 | 现在缝线 sch-stitch（按当前时刻落位 + 每分钟走）+ 7 列竖挂纸条 sch-strip（顶缘穿孔/底缘锯齿/参差垂下/今天反白）；添加=窄收据 sch-receipt + 虚线撕口；补更新/刷新、错误条重试、骨架、忙、双通道 msg |
-| P0-5 ~ P0-9 | ⏳ | 下一位 vitals |
+| P0-5 `vitals`「病历斜片」 | ✅ 2026-12-22 | 斜缝病历卡 vt-cards/vt-card（顶打孔、偶列下移 24px、发作切角+斜盖戳 vt-stamp）、心电笔迹 vt-lead（幅度编码数值、按病名定形）、竖排诊断联 vt-slip、描图纸断墨趋势 vt-chartpaper、骨架/err/重试/busy/toast |
+| P0-6 ~ P0-9 | ⏳ | 下一位 web_search |
