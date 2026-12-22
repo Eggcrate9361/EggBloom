@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-plugin="web_search">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
@@ -345,214 +345,403 @@ select.eb-native-hidden{
   margin:0 0 var(--pv-4);border:1px solid rgba(217,123,108,.42);border-radius:var(--pv-r);
   background:var(--pv-bad-soft);color:var(--pv-ink);font-size:var(--pv-fs-sm);line-height:1.5}
 .pv-err[hidden]{display:none}
+/* 2026-12-22：hidden 属性必须真的隐藏 —— .pv-tag/.pv-err 等 display 规则会盖过 UA 的
+   [hidden]{display:none}，导致「未保存改动」等标记带 hidden 也一直显示。 */
+[hidden]{display:none!important}
+</style>
+<style id="pv-local">
+/* web_search ·「检索爆炸图 Exploded Layers」解构皮肤（2026-12-22 P0-6）
+   签名动作：三层斜向爆炸分层（wse-stack / wse-layer / wse-l1..l3，沿 45° 阶梯错开、各露 2px 顶边、
+   01/02/03 像素编号）；副母题：斜纹遮盖条（wse-redact 域黑名单）+ 拨杆开关（wse-sw/wse-track/wse-knob）。
+   局部样式只进 pv-local。 */
+.wse-deco{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.4}
+.wse-deco::before{content:"";position:absolute;left:10vw;top:18vh;width:34vw;height:1px;
+  background:var(--pv-line-2);transform:rotate(-45deg);transform-origin:left}
+.wse-deco::after{content:"";position:absolute;right:8vw;bottom:14vh;width:22vw;height:10px;
+  background:var(--pv-gold-soft);transform:rotate(-45deg)}
+.wse-wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto}
+.wse-err{margin:0 0 var(--pv-3)}
+/* ── 三层爆炸分层 ── */
+.wse-stack{margin-top:6px}
+.wse-layer{position:relative;border-radius:var(--pv-r)}
+.wse-layer::before{content:"";position:absolute;left:10px;right:-2px;top:-3px;height:2px;background:var(--pv-line-2)}
+.wse-layer.wse-l1{margin-bottom:20px}
+.wse-layer.wse-l2{margin-left:14px;margin-top:-6px;margin-bottom:20px;transform:translate(6px,-4px)}
+.wse-layer.wse-l3{margin-left:28px;margin-top:-12px;transform:translate(12px,-8px)}
+.wse-num{display:inline-block;color:var(--pv-gold-2);font-size:12px;line-height:1;min-width:30px}
+/* ── 拨杆开关 ── */
+.wse-lever{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px dashed var(--pv-line)}
+.wse-lever:last-child{border-bottom:0}
+.wse-sw{flex:none;position:relative;width:46px;height:24px;margin-top:2px;padding:0;cursor:pointer;
+  background:var(--pv-surface-3);border:1px solid var(--pv-line-2);border-radius:2px}
+.wse-track{position:absolute;inset:3px;border:1px solid var(--pv-line-2);
+  background:repeating-linear-gradient(90deg,var(--pv-surface-2) 0 4px,var(--pv-surface-3) 4px 8px)}
+.wse-knob{position:absolute;top:-3px;left:1px;width:18px;height:22px;background:var(--pv-ink-2);
+  border:1px solid var(--pv-bg);transition:left .18s var(--pv-ease),background .18s var(--pv-ease)}
+.wse-sw.wse-on .wse-knob{left:22px;background:var(--pv-gold)}
+.wse-sw.wse-on .wse-track{border-color:var(--pv-gold-2)}
+.wse-sw:focus-visible{outline:none;box-shadow:var(--pv-ring)}
+.wse-sw[disabled]{opacity:.55;cursor:wait}
+.wse-ltext{flex:1;min-width:0}
+.wse-ltext b{display:block;font-size:var(--pv-fs-sm);color:var(--pv-ink);font-weight:600}
+.wse-ltext .pv-hint{display:block;margin:2px 0 0}
+/* ── 斜纹遮盖条（域黑名单） ── */
+.wse-redactwrap textarea{background:repeating-linear-gradient(135deg,var(--pv-bad-soft) 0 6px,transparent 6px 14px);
+  caret-color:var(--pv-bad)}
+.wse-redacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.wse-redact{position:relative;font-family:var(--pv-mono);font-size:12px;line-height:1.5;padding:1px 8px;
+  color:var(--pv-ink-2);border:1px solid var(--pv-line-2);overflow:hidden;
+  background:repeating-linear-gradient(135deg,transparent 0 4px,var(--pv-bad-soft) 4px 8px)}
+.wse-redact::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;
+  background:var(--pv-bad);transform:rotate(-3deg)}
+.wse-dirty{flex:none}
+@media (max-width:760px){
+  .wse-layer.wse-l2,.wse-layer.wse-l3{margin-left:0;margin-top:0;transform:none}
+  .wse-deco{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .wse-layer.wse-l1,.wse-layer.wse-l2,.wse-layer.wse-l3{transform:none}
+}
 </style>
 </head>
 <body>
-  <div class="pv-head">
-    <h1>联网搜索</h1>
-    <div class="pv-sub">只在有信息需求时触发：先 DeepSeek 原生搜索，拿不到再回自家抓取；闲聊不搜、图片不搜</div>
-  </div>
+  <div class="wse-deco" aria-hidden="true"></div>
+  <div class="wse-wrap">
+    <div class="pv-head">
+      <div class="pv-head-body">
+        <div class="pv-eyebrow pv-pix-en">WEB SEARCH · EXPLODED VIEW</div>
+        <h1 class="pv-pix">联网搜索</h1>
+        <div class="pv-sub">只在有信息需求时触发：先 DeepSeek 原生搜索，拿不到再回自家抓取；闲聊不搜、图片不搜</div>
+      </div>
+      <div class="pv-toolbar" style="flex:none;align-items:center">
+        <span class="pv-count" id="updated">—</span>
+        <button class="btn sm" id="refresh" type="button">刷新</button>
+      </div>
+    </div>
 
-  <div class="pv-panel">
-    <div class="pv-panel-h"><h2>运行统计</h2><i class="pv-rule"></i>
-      <span class="pv-count" id="stat-note">本次运行累计</span></div>
-    <div class="pv-stats">
-      <div class="pv-stat"><b id="s-total">0</b><span>总搜索</span></div>
-      <div class="pv-stat"><b id="s-model">0</b><span>模型命中</span></div>
-      <div class="pv-stat"><b id="s-own">0</b><span>自家回退</span></div>
-      <div class="pv-stat"><b id="s-fail">0</b><span>失败</span></div>
-      <div class="pv-stat"><b id="s-avg">0ms</b><span>平均耗时</span></div>
+    <div class="pv-err wse-err" id="load-err" hidden>
+      <span id="load-err-text">读取失败</span>
+      <button class="btn sm" id="retry" type="button">重试</button>
     </div>
-  </div>
+    <div class="pv-msg" id="msg" role="status" aria-live="polite"></div>
 
-  <div class="pv-panel">
-    <div class="pv-panel-h"><h2>策略开关</h2><i class="pv-rule"></i><span class="pv-count">点击即保存</span></div>
-    <table class="pv-table">
-      <tbody>
-        <tr><td class="k" style="width:180px">优先模型搜索</td>
-          <td style="width:100px"><span class="pv-tag" id="tag-model">—</span></td>
-          <td class="pv-hint" style="margin:0">先走 DeepSeek 原生搜索（约 ¥0.005/次，失败不计费），拿不到再回自家抓取</td></tr>
-        <tr><td class="k">拦截含不确定词的回复</td>
-          <td><span class="pv-tag" id="tag-block">—</span></td>
-          <td class="pv-hint" style="margin:0">只在本轮真的联网过时生效；没联网的闲聊永不改写</td></tr>
-      </tbody>
-    </table>
-    <div class="pv-flex" style="margin-top:12px">
-      <button id="toggle-model">切换模型优先</button>
-      <button id="toggle-block">切换幻觉拦截</button>
-      <button id="refresh">刷新</button>
+    <div class="pv-panel">
+      <div class="pv-panel-h"><h2>运行统计</h2><i class="pv-rule"></i>
+        <span class="pv-count" id="stat-note">本次运行累计</span></div>
+      <div class="pv-stats">
+        <div class="pv-stat"><b id="s-total">—</b><span>总搜索</span></div>
+        <div class="pv-stat"><b id="s-model">—</b><span>模型命中</span></div>
+        <div class="pv-stat"><b id="s-own">—</b><span>自家回退</span></div>
+        <div class="pv-stat"><b id="s-fail">—</b><span>失败</span></div>
+        <div class="pv-stat"><b id="s-avg">—</b><span>平均耗时</span></div>
+      </div>
     </div>
-    <div class="pv-msg" id="msg"></div>
-  </div>
 
-  <div class="pv-panel">
-    <div class="pv-panel-h"><h2>结果层策略</h2><i class="pv-rule"></i>
-      <span class="pv-count">合并与过滤</span></div>
-    <table class="pv-table">
-      <tbody>
-        <tr><td class="k" style="width:180px">域名多样性</td>
-          <td style="width:100px"><span class="pv-tag" id="tag-div">—</span></td>
-          <td class="pv-hint" style="margin:0">合并后按域名轮转交错，前几条尽量来自不同站点；关掉就是纯按分数排</td></tr>
-      </tbody>
-    </table>
-    <div class="pv-field">
-      <label class="pv-label">域名黑名单</label>
-      <textarea class="pv-textarea" id="f-blocked" style="min-height:80px"></textarea>
-      <div class="pv-hint">一行一个，子域自动命中（填 <span class="pv-inline-code">csdn.net</span> 会挡住 blog.csdn.net）。命中的结果不进任何一条搜索路，后面的候选自动补位。</div>
-    </div>
-    <div class="pv-flex">
-      <button class="primary" id="save-result">保存结果层设置</button>
-      <button id="toggle-div">切换域名多样性</button>
-    </div>
-  </div>
+    <div class="wse-stack" aria-label="检索策略三层（爆炸分层）">
+      <!-- 01 策略开关 -->
+      <section class="pv-panel wse-layer wse-l1">
+        <div class="pv-panel-h"><span class="wse-num pv-pix-num">01</span><h2>策略开关</h2>
+          <i class="pv-rule"></i><span class="pv-count">点击即保存 · 拨杆</span></div>
+        <div class="wse-levers">
+          <div class="wse-lever">
+            <button class="wse-sw" id="toggle-model" type="button" role="switch" aria-checked="false"
+                    aria-label="优先模型搜索"><span class="wse-track"><i class="wse-knob"></i></span></button>
+            <div class="wse-ltext"><b>优先模型搜索</b>
+              <span class="pv-hint">先走 DeepSeek 原生搜索（约 ¥0.005/次，失败不计费），拿不到再回自家抓取</span></div>
+            <span class="pv-tag" id="tag-model">—</span>
+          </div>
+          <div class="wse-lever">
+            <button class="wse-sw" id="toggle-block" type="button" role="switch" aria-checked="false"
+                    aria-label="拦截含不确定词的回复"><span class="wse-track"><i class="wse-knob"></i></span></button>
+            <div class="wse-ltext"><b>拦截含不确定词的回复</b>
+              <span class="pv-hint">只在本轮真的联网过时生效；没联网的闲聊永不改写</span></div>
+            <span class="pv-tag" id="tag-block">—</span>
+          </div>
+        </div>
+      </section>
 
-  <div class="pv-panel">
-    <div class="pv-panel-h"><h2>引擎健康</h2><i class="pv-rule"></i>
-      <span class="pv-count" id="eng-note">失败分类与冷却</span></div>
-    <table class="pv-table">
-      <thead><tr><th style="width:80px">引擎</th><th style="width:96px">状态</th>
-        <th style="width:64px">失败</th><th>最近错误</th></tr></thead>
-      <tbody id="engines"></tbody>
-    </table>
-    <div class="pv-flex">
-      <button id="reset-eng">解除全部冷却</button>
-    </div>
-  </div>
+      <!-- 02 结果层策略 -->
+      <section class="pv-panel wse-layer wse-l2">
+        <div class="pv-panel-h"><span class="wse-num pv-pix-num">02</span><h2>结果层策略</h2>
+          <i class="pv-rule"></i><span class="pv-count">合并与过滤</span></div>
+        <div class="wse-lever">
+          <button class="wse-sw" id="toggle-div" type="button" role="switch" aria-checked="false"
+                  aria-label="域名多样性"><span class="wse-track"><i class="wse-knob"></i></span></button>
+          <div class="wse-ltext"><b>域名多样性</b>
+            <span class="pv-hint">合并后按域名轮转交错，前几条尽量来自不同站点；关掉就是纯按分数排</span></div>
+          <span class="pv-tag" id="tag-div">—</span>
+        </div>
+        <div class="pv-field wse-redactwrap" style="margin-bottom:0">
+          <label class="pv-label" for="f-blocked">域名黑名单（一条一行 · 红笔划掉）</label>
+          <textarea class="pv-textarea" id="f-blocked" style="min-height:84px"></textarea>
+          <div class="pv-hint">一行一个，子域自动命中（填 <span class="pv-inline-code">csdn.net</span> 会挡住 blog.csdn.net）。命中的结果不进任何一条搜索路，后面的候选自动补位。</div>
+          <div id="blocked-chips" class="wse-redacts" aria-live="polite"><span class="pv-hint" style="margin:0">暂无遮蔽域</span></div>
+        </div>
+        <div class="pv-flex" style="margin-top:10px">
+          <button class="primary" id="save-result" type="button">保存结果层设置</button>
+          <span class="pv-tag warn wse-dirty" id="dirty-result" hidden>有未保存改动</span>
+        </div>
+      </section>
 
-  <div class="pv-panel">
-    <div class="pv-panel-h"><h2>触发与放行词表</h2><i class="pv-rule"></i>
-      <span class="pv-count">一行一个</span></div>
-    <div class="pv-field">
-      <label class="pv-label">触发联网的关键词</label>
-      <textarea class="pv-textarea" id="f-need" style="min-height:110px"></textarea>
-      <div class="pv-hint">命中且是问句 / 信息需求才搜；强触发词（查一下、新闻、天气…）不受问句限制。</div>
+      <!-- 03 触发与放行词表 -->
+      <section class="pv-panel wse-layer wse-l3">
+        <div class="pv-panel-h"><span class="wse-num pv-pix-num">03</span><h2>触发与放行词表</h2>
+          <i class="pv-rule"></i><span class="pv-count">一行一个</span></div>
+        <div class="pv-field">
+          <label class="pv-label" for="f-need">触发联网的关键词</label>
+          <textarea class="pv-textarea" id="f-need" style="min-height:110px"></textarea>
+          <div class="pv-hint">命中且是问句 / 信息需求才搜；强触发词（查一下、新闻、天气…）不受问句限制。</div>
+        </div>
+        <div class="pv-field">
+          <label class="pv-label" for="f-skip">不需要联网的闲聊</label>
+          <textarea class="pv-textarea" id="f-skip" style="min-height:90px"></textarea>
+        </div>
+        <div class="pv-field">
+          <label class="pv-label" for="f-hall">AI 不确定性 / 幻觉表达</label>
+          <textarea class="pv-textarea" id="f-hall" style="min-height:90px"></textarea>
+        </div>
+        <div class="pv-flex">
+          <button class="primary" id="save-words" type="button">保存词表</button>
+          <span class="pv-tag warn wse-dirty" id="dirty-words" hidden>有未保存改动</span>
+        </div>
+      </section>
     </div>
-    <div class="pv-field">
-      <label class="pv-label">不需要联网的闲聊</label>
-      <textarea class="pv-textarea" id="f-skip" style="min-height:90px"></textarea>
-    </div>
-    <div class="pv-field">
-      <label class="pv-label">AI 不确定性 / 幻觉表达</label>
-      <textarea class="pv-textarea" id="f-hall" style="min-height:90px"></textarea>
-    </div>
-    <div class="pv-flex">
-      <button class="primary" id="save-words">保存词表</button>
-    </div>
-  </div>
 
-  <div class="pv-panel">
-    <div class="pv-panel-h"><h2>最近查询</h2><i class="pv-rule"></i>
-      <span class="pv-count" id="recent-n">每 5 秒刷新</span></div>
-    <table class="pv-table">
-      <thead><tr><th style="width:64px">时间</th><th style="width:70px">来源</th>
-        <th>检索词</th><th style="width:64px">耗时</th><th style="width:64px">结果</th></tr></thead>
-      <tbody id="recent"></tbody>
-    </table>
+    <div class="pv-panel">
+      <div class="pv-panel-h"><h2>引擎健康</h2><i class="pv-rule"></i>
+        <span class="pv-count" id="eng-note">失败分类与冷却</span></div>
+      <div class="pv-scroll">
+        <table class="pv-table">
+          <thead><tr><th style="width:80px">引擎</th><th style="width:96px">状态</th>
+            <th style="width:64px">失败</th><th>最近错误</th></tr></thead>
+          <tbody id="engines" aria-busy="true" aria-label="加载中">
+            <tr><td colspan="4"><div class="pv-skeleton" style="margin:6px 0"></div><div class="pv-skeleton" style="margin:6px 0;width:68%"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pv-flex">
+        <button id="reset-eng" type="button">解除全部冷却</button>
+      </div>
+    </div>
+
+    <div class="pv-panel">
+      <div class="pv-panel-h"><h2>最近查询</h2><i class="pv-rule"></i>
+        <span class="pv-count" id="recent-n">每 5 秒刷新</span></div>
+      <div class="pv-scroll">
+        <table class="pv-table">
+          <thead><tr><th style="width:64px">时间</th><th style="width:70px">来源</th>
+            <th>检索词</th><th style="width:64px">耗时</th><th style="width:64px">结果</th></tr></thead>
+          <tbody id="recent" aria-busy="true" aria-label="加载中">
+            <tr><td colspan="5"><div class="pv-skeleton" style="margin:6px 0"></div><div class="pv-skeleton" style="margin:6px 0;width:74%"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
 <script>
-const API='/api/plugins/action';
-const $=id=>document.getElementById(id);
-const msg=$('msg');
-let CFG={};
+(function(){
+  'use strict';
+  const API = '/api/plugins/action';
+  const $ = id => document.getElementById(id);
+  const msgEl = $('msg');
+  let CFG = {};
+  const DIRTY = new Set();   /* 'words' | 'result' —— 编辑中不被 load() 刷新覆盖 */
 
-async function call(action,params){
-  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({plugin_id:'web_search',action,params:params||{}})});
-  const t=await r.text(); try{return JSON.parse(t)}catch{return {raw:t}}
-}
-function setMsg(t,ok){ msg.className='pv-msg '+(ok?'ok':'err'); msg.textContent=t||''; }
-function lines(v){ return (v||[]).join('\n'); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+  function uiToast(t, type){ try{ if(window.EBUI && EBUI.toast){ EBUI.toast(t||'', type||''); return; } }catch(e){} console.log('[web_search]', t); }
+  function setMsg(t, ok){ msgEl.className = 'pv-msg ' + (ok?'ok':'err'); msgEl.textContent = t || ''; if(t) uiToast(t, ok?'ok':'err'); }
+  function onLoadError(t){ $('load-err-text').textContent = t; $('load-err').hidden = false; }
+  function clearLoadError(){ $('load-err').hidden = true; }
+  function markDirty(k){ DIRTY.add(k); if(k==='words') $('dirty-words').hidden = false; if(k==='result') $('dirty-result').hidden = false; }
+  function clearDirty(k){ DIRTY.delete(k); if(k==='words') $('dirty-words').hidden = true; if(k==='result') $('dirty-result').hidden = true; }
 
-function paint(){
-  const pm=CFG.prefer_model_search!==false, bl=CFG.block_uncertain_reply!==false;
-  $('tag-model').textContent=pm?'开启':'关闭';
-  $('tag-model').className='pv-tag '+(pm?'ok':'bad');
-  $('tag-block').textContent=bl?'开启':'关闭';
-  $('tag-block').className='pv-tag '+(bl?'ok':'bad');
-  const dv=CFG.diversity!==false;
-  $('tag-div').textContent=dv?'开启':'关闭';
-  $('tag-div').className='pv-tag '+(dv?'ok':'bad');
-}
-async function load(){
-  const r=await call('get_config');
-  CFG=r||{};
-  paint();
-  $('f-need').value=lines(CFG.need_search_keywords);
-  $('f-skip').value=lines(CFG.skip_patterns);
-  $('f-hall').value=lines(CFG.hallucination_patterns);
-  $('f-blocked').value=lines(CFG.blocked_domains);
-  const st=await call('stats');
-  const s=(st&&st.stats)||{};
-  $('s-total').textContent=s.total||0;
-  $('s-model').textContent=s.model||0;
-  $('s-own').textContent=s.own||0;
-  $('s-fail').textContent=s.fail||0;
-  $('s-avg').textContent=(st&&st.avg_ms?st.avg_ms:'0')+'ms';
-  await loadRecent();
-  await loadEngines();
-}
-async function loadEngines(){
-  const r=await call('engines');
-  const list=(r&&r.engines)||[];
-  if(!r||r.ok===false){ $('engines').innerHTML='<tr><td colspan="4" class="pv-empty">读取失败</td></tr>'; return; }
-  if(!list.length){ $('engines').innerHTML='<tr><td colspan="4" class="pv-empty">还没有失败记录</td></tr>'; return; }
-  const cls=x=>x==='dead'?'停用':(x==='backoff'?'退避':(x==='transient'?'瞬时':'未知'));
-  $('engines').innerHTML=list.map(x=>{
-    const st=x.cooling?(x.retry_in<0?'<span class="pv-tag bad">本会话停用</span>'
-      :'<span class="pv-tag bad">冷却 '+x.retry_in+'s</span>')
-      :'<span class="pv-tag ok">可用</span>';
-    return '<tr><td class="mono">'+String(x.name||'').replace(/</g,'&lt;')+'</td>'
-      +'<td>'+st+'</td><td class="mono">'+(x.fails||0)+' '+(cls(x.kind)||'')+'</td>'
-      +'<td class="pv-truncate" title="'+String(x.last_error||'').replace(/"/g,'&quot;')+'">'
-      +String(x.last_error||'—').replace(/</g,'&lt;')+'</td></tr>';
-  }).join('');
-}
-async function loadRecent(){
-  const r=await call('recent');
-  const list=(r&&r.searches)||[];
-  $('recent-n').textContent=list.length?('最近 '+list.length+' 次 · 每 5 秒刷新'):'暂无记录';
-  $('recent').innerHTML=list.map(x=>{
-    const src=x.source==='model'?'<span class="pv-tag ok">模型</span>'
-      :(x.source==='own'?'<span class="pv-tag">自家</span>':'<span class="pv-tag bad">失败</span>');
-    return '<tr><td class="mono">'+new Date(x.ts*1000).toTimeString().slice(0,8)+'</td>'
-      +'<td>'+src+'</td><td>'+String(x.query||'').replace(/</g,'&lt;')+'</td>'
-      +'<td class="mono">'+(x.ms||0)+'ms</td><td class="mono">'+(x.chars||0)+' 字</td></tr>';
-  }).join('')||'<tr><td colspan="5" class="pv-empty">还没有搜索记录</td></tr>';
-}
-$('toggle-model').onclick=async()=>{
-  const r=await call('set_config',{prefer_model_search:!(CFG.prefer_model_search!==false)});
-  if(r&&r.ok!==false){ setMsg('已切换',true); await load(); } else setMsg('失败：'+JSON.stringify(r),false);
-};
-$('toggle-block').onclick=async()=>{
-  const r=await call('set_config',{block_uncertain_reply:!(CFG.block_uncertain_reply!==false)});
-  if(r&&r.ok!==false){ setMsg('已切换',true); await load(); } else setMsg('失败：'+JSON.stringify(r),false);
-};
-$('save-words').onclick=async()=>{
-  const toLines=v=>v.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
-  const r=await call('set_config',{
-    need_search_keywords:toLines($('f-need').value),
-    skip_patterns:toLines($('f-skip').value),
-    hallucination_patterns:toLines($('f-hall').value)
+  async function call(action, params){
+    try{
+      const r = await fetch(API, {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({plugin_id:'web_search', action, params: params || {}})});
+      const t = await r.text();
+      try{ return JSON.parse(t); }catch(e){ return {raw:t}; }
+    }catch(e){
+      throw new Error('请求失败：' + ((e && e.message) || e));
+    }
+  }
+  async function withBusy(btn, label, fn){
+    if(!btn) return fn();
+    const old = btn.textContent;
+    btn.disabled = true; btn.textContent = label;
+    try{ return await fn(); }
+    finally{ btn.disabled = false; btn.textContent = old; }
+  }
+  function lines(v){ return (v || []).join('\n'); }
+
+  function setLever(btnId, tagId, on){
+    const b = $(btnId);
+    if(b){ b.classList.toggle('wse-on', !!on); b.setAttribute('aria-checked', on ? 'true' : 'false'); }
+    const t = $(tagId);
+    if(t){ t.textContent = on ? '开启' : '关闭'; t.className = 'pv-tag ' + (on ? 'ok' : 'bad'); }
+  }
+
+  function paint(){
+    setLever('toggle-model', 'tag-model', CFG.prefer_model_search !== false);
+    setLever('toggle-block', 'tag-block', CFG.block_uncertain_reply !== false);
+    setLever('toggle-div', 'tag-div', CFG.diversity !== false);
+  }
+
+  function paintBlocked(){
+    const list = $('f-blocked').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const host = $('blocked-chips');
+    if(!list.length){
+      host.innerHTML = '<span class="pv-hint" style="margin:0">暂无遮蔽域</span>';
+      return;
+    }
+    host.innerHTML = list.map(d => '<span class="wse-redact" title="' + esc(d) + '">' + esc(d) + '</span>').join('')
+      + '<span class="pv-count">已遮蔽 ' + list.length + ' 域</span>';
+  }
+
+  async function loadEngines(){
+    const el = $('engines');
+    try{
+      const r = await call('engines');
+      const list = (r && r.engines) || [];
+      el.setAttribute('aria-busy', 'false');
+      if(!r || r.ok === false){ el.innerHTML = '<tr><td colspan="4"><div class="pv-empty">读取失败</div></td></tr>'; return; }
+      if(!list.length){ el.innerHTML = '<tr><td colspan="4"><div class="pv-empty">还没有失败记录</div></td></tr>'; return; }
+      const cls = x => x === 'dead' ? '停用' : (x === 'backoff' ? '退避' : (x === 'transient' ? '瞬时' : '未知'));
+      el.innerHTML = list.map(function(x){
+        const st = x.cooling ? (x.retry_in < 0 ? '<span class="pv-tag bad">本会话停用</span>'
+          : '<span class="pv-tag bad">冷却 ' + esc(x.retry_in) + 's</span>')
+          : '<span class="pv-tag ok">可用</span>';
+        return '<tr><td class="mono">' + esc(x.name) + '</td><td>' + st + '</td>'
+          + '<td class="mono">' + esc(x.fails || 0) + ' ' + esc(cls(x.kind) || '') + '</td>'
+          + '<td class="pv-truncate" title="' + esc(x.last_error || '') + '">' + esc(x.last_error || '—') + '</td></tr>';
+      }).join('');
+    }catch(e){
+      el.setAttribute('aria-busy', 'false');
+      el.innerHTML = '<tr><td colspan="4"><div class="pv-err" style="margin:0"><span>读取引擎失败</span>'
+        + '<button class="btn sm" id="retry-engines" type="button">重试</button></div></td></tr>';
+      const b = $('retry-engines'); if(b) b.onclick = loadEngines;
+    }
+  }
+
+  async function loadRecent(){
+    const el = $('recent');
+    try{
+      const r = await call('recent');
+      const list = (r && r.searches) || [];
+      el.setAttribute('aria-busy', 'false');
+      $('recent-n').textContent = list.length ? ('最近 ' + list.length + ' 次 · 每 5 秒刷新') : '暂无记录';
+      el.innerHTML = list.map(function(x){
+        const src = x.source === 'model' ? '<span class="pv-tag ok">模型</span>'
+          : (x.source === 'own' ? '<span class="pv-tag">自家</span>' : '<span class="pv-tag bad">失败</span>');
+        const t = x.ts ? new Date(x.ts * 1000).toTimeString().slice(0, 8) : '—';
+        return '<tr><td class="mono">' + esc(t) + '</td><td>' + src + '</td>'
+          + '<td>' + esc(x.query || '') + '</td>'
+          + '<td class="mono">' + esc(x.ms || 0) + 'ms</td><td class="mono">' + esc(x.chars || 0) + ' 字</td></tr>';
+      }).join('') || '<tr><td colspan="5"><div class="pv-empty">还没有搜索记录</div></td></tr>';
+    }catch(e){
+      el.setAttribute('aria-busy', 'false');
+      $('recent-n').textContent = '刷新失败';
+    }
+  }
+
+  async function load(opts){
+    opts = opts || {};
+    try{
+      const r = await call('get_config');
+      if(!r || r.error){ onLoadError('读取失败：' + JSON.stringify(r && (r.error || r.raw || r))); return; }
+      clearLoadError();
+      CFG = r;
+      paint();
+      if(!DIRTY.has('words')){
+        $('f-need').value = lines(CFG.need_search_keywords);
+        $('f-skip').value = lines(CFG.skip_patterns);
+        $('f-hall').value = lines(CFG.hallucination_patterns);
+      }
+      if(!DIRTY.has('result')){
+        $('f-blocked').value = lines(CFG.blocked_domains);
+        paintBlocked();
+      }
+      try{
+        const st = await call('stats');
+        const s = (st && st.stats) || {};
+        $('s-total').textContent = s.total || 0;
+        $('s-model').textContent = s.model || 0;
+        $('s-own').textContent = s.own || 0;
+        $('s-fail').textContent = s.fail || 0;
+        $('s-avg').textContent = (st && st.avg_ms ? st.avg_ms : '0') + 'ms';
+      }catch(e){ /* 统计失败不挡主配置 */ }
+      await loadRecent();
+      await loadEngines();
+      $('updated').textContent = '更新于 ' + new Date().toLocaleTimeString();
+    }catch(e){
+      onLoadError('读取失败：' + ((e && e.message) || e));
+    }
+  }
+
+  $('refresh').onclick = function(){ load(); };
+  $('retry').onclick = function(){ clearLoadError(); load(); };
+  $('f-blocked').addEventListener('input', function(){ markDirty('result'); paintBlocked(); });
+  ['f-need', 'f-skip', 'f-hall'].forEach(function(id){
+    $(id).addEventListener('input', function(){ markDirty('words'); });
   });
-  if(r&&r.ok!==false){ setMsg('词表已保存',true); await load(); } else setMsg('保存失败：'+JSON.stringify(r),false);
-};
-$('toggle-div').onclick=async()=>{
-  const r=await call('set_config',{diversity:!(CFG.diversity!==false)});
-  if(r&&r.ok!==false){ setMsg('已切换',true); await load(); } else setMsg('失败：'+JSON.stringify(r),false);
-};
-$('save-result').onclick=async()=>{
-  const toLines=v=>v.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
-  const r=await call('set_config',{blocked_domains:toLines($('f-blocked').value)});
-  if(r&&r.ok!==false){ setMsg('结果层设置已保存',true); await load(); } else setMsg('保存失败：'+JSON.stringify(r),false);
-};
-$('reset-eng').onclick=async()=>{
-  const r=await call('reset_engines');
-  if(r&&r.ok!==false){ setMsg('冷却已解除',true); await loadEngines(); } else setMsg('失败：'+JSON.stringify(r),false);
-};
-$('refresh').onclick=load;
-load();
-setInterval(loadRecent,5000);
+
+  function bindToggle(btnId, payloadKey, curExpr){
+    $(btnId).addEventListener('click', async function(){
+      const btn = $(btnId);
+      btn.disabled = true;
+      try{
+        const r = await call('set_config', {[payloadKey]: !curExpr()});
+        if(r && r.ok !== false){ setMsg('已切换', true); await load(); }
+        else setMsg('切换失败：' + JSON.stringify(r), false);
+      }catch(e){ setMsg('切换失败：' + ((e&&e.message)||e), false); }
+      finally{ btn.disabled = false; }
+    });
+  }
+  bindToggle('toggle-model', 'prefer_model_search', function(){ return CFG.prefer_model_search !== false; });
+  bindToggle('toggle-block', 'block_uncertain_reply', function(){ return CFG.block_uncertain_reply !== false; });
+  bindToggle('toggle-div', 'diversity', function(){ return CFG.diversity !== false; });
+
+  $('save-words').onclick = async function(){
+    const toLines = v => v.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    await withBusy($('save-words'), '保存中…', async function(){
+      try{
+        const r = await call('set_config', {
+          need_search_keywords: toLines($('f-need').value),
+          skip_patterns: toLines($('f-skip').value),
+          hallucination_patterns: toLines($('f-hall').value)
+        });
+        if(r && r.ok !== false){ clearDirty('words'); setMsg('词表已保存', true); await load(); }
+        else setMsg('保存失败：' + JSON.stringify(r), false);
+      }catch(e){ setMsg('保存失败：' + ((e&&e.message)||e), false); }
+    });
+  };
+
+  $('save-result').onclick = async function(){
+    const toLines = v => v.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    await withBusy($('save-result'), '保存中…', async function(){
+      try{
+        const r = await call('set_config', {blocked_domains: toLines($('f-blocked').value)});
+        if(r && r.ok !== false){ clearDirty('result'); setMsg('结果层设置已保存', true); await load(); }
+        else setMsg('保存失败：' + JSON.stringify(r), false);
+      }catch(e){ setMsg('保存失败：' + ((e&&e.message)||e), false); }
+    });
+  };
+
+  $('reset-eng').onclick = async function(){
+    await withBusy($('reset-eng'), '解除中…', async function(){
+      try{
+        const r = await call('reset_engines');
+        if(r && r.ok !== false){ setMsg('冷却已解除', true); await loadEngines(); }
+        else setMsg('解除失败：' + JSON.stringify(r), false);
+      }catch(e){ setMsg('解除失败：' + ((e&&e.message)||e), false); }
+    });
+  };
+
+  load();
+  setInterval(function(){ if(!document.hidden) loadRecent(); }, 5000);
+})();
 </script>
 </body>
 </html>

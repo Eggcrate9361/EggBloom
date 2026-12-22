@@ -383,6 +383,9 @@ select.eb-native-hidden{
   margin:0 0 var(--pv-4);border:1px solid rgba(217,123,108,.42);border-radius:var(--pv-r);
   background:var(--pv-bad-soft);color:var(--pv-ink);font-size:var(--pv-fs-sm);line-height:1.5}
 .pv-err[hidden]{display:none}
+/* 2026-12-22：hidden 属性必须真的隐藏 —— .pv-tag/.pv-err 等 display 规则会盖过 UA 的
+   [hidden]{display:none}，导致「未保存改动」等标记带 hidden 也一直显示。 */
+[hidden]{display:none!important}
 </style>
 </head>
 <body>

@@ -21,6 +21,7 @@ SIGNATURES = {
     "qzone": ["qz-wall", "qz-polaroid", "qz-rail", "qz-ticket", "qz-tape", "qz-stamp-btn", "qz-hole"],
     "schedule": ["sch-strip", "sch-slot", "sch-stitch", "sch-receipt", "sch-weekwrap", "sch-note", "sch-ruler"],
     "vitals": ["vt-cards", "vt-card", "vt-lead", "vt-stamp", "vt-slip", "vt-colwrap", "vt-chartpaper"],
+    "web_search": ["wse-stack", "wse-layer", "wse-l1", "wse-l2", "wse-l3", "wse-num", "wse-lever", "wse-sw", "wse-redact", "wse-deco"],
     # 其余 P0 页随实现逐个登记：qzone / schedule / vitals /
     # web_search / scheduler / group_chat_decider / capabilities
 }
