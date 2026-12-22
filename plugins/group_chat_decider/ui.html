@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-plugin="group_chat_decider">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
@@ -349,171 +349,374 @@ select.eb-native-hidden{
    [hidden]{display:none}，导致「未保存改动」等标记带 hidden 也一直显示。 */
 [hidden]{display:none!important}
 </style>
+<style id="pv-local">
+/* group_chat_decider ·「空气试读卷 Marked Paper」解构皮肤（2026-12-22 P0-8）
+   签名动作：最近决策=微倾试卷条（gd-stack / gd-sheet：奇偶 ±0.6°、左侧批改边线出血）
+   + 批改戳（gd-mark：放行双圈 / 跳过 × / 观察波浪线+秒数）；置信度=铅笔涂卡 5 格（gd-bub）。
+   参数区=填空考题卡（gd-exam / gd-line：下划线输入）；参与度=等级印章（gd-seal 选中反白上浮）。
+   局部样式只进 pv-local。 */
+.gd-deco{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.4}
+.gd-deco::before{content:"";position:absolute;right:5vw;top:8vh;width:30vw;height:1px;
+  background:var(--pv-line-2);transform:rotate(-2deg)}
+.gd-deco::after{content:"";position:absolute;left:4vw;bottom:10vh;width:24vw;height:6px;
+  background:var(--pv-bad-soft);transform:rotate(1.4deg)}
+.gd-wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto}
+.gd-err{margin:0 0 var(--pv-3)}
+/* 参与度：等级印章 */
+#parts{display:flex;flex-wrap:wrap;gap:10px}
+.gd-seal{padding:6px 14px;border:1px solid var(--pv-line-2);background:var(--pv-surface-2);
+  color:var(--pv-ink-2);font-size:12px;letter-spacing:.08em;cursor:pointer;border-radius:2px;
+  transition:transform .15s var(--pv-ease),background .15s var(--pv-ease)}
+.gd-seal:hover{border-color:var(--pv-gold-2);color:var(--pv-ink)}
+.gd-seal.is-on{background:var(--pv-ink);color:var(--pv-bg);border-color:var(--pv-ink);
+  transform:translateY(-2px) rotate(-2deg);font-weight:600}
+.gd-seal[disabled]{opacity:.55;cursor:wait}
+/* 决策参数：填空考题卡 */
+.gd-exam{display:flex;flex-direction:column}
+.gd-q{display:grid;grid-template-columns:minmax(200px,1.15fr) minmax(110px,.55fr) minmax(0,1fr);
+  gap:12px;align-items:center;padding:8px 2px;border-bottom:1px dotted var(--pv-line-2)}
+.gd-q:last-child{border-bottom:0}
+.gd-k{font-family:var(--pv-mono);font-size:12px;color:var(--pv-gold-2);display:block}
+.gd-lab{display:block;font-size:11px;color:var(--pv-ink-3);margin-top:2px}
+.gd-line{width:100%;border:0;border-bottom:1px solid var(--pv-line-2);background:transparent;
+  color:var(--pv-ink);font-family:var(--pv-mono);font-size:13px;padding:3px 4px;outline:none}
+.gd-line:focus{border-bottom-color:var(--pv-gold);box-shadow:0 1px 0 0 var(--pv-gold)}
+.gd-def{font-size:11px;color:var(--pv-ink-3)}
+.gd-savebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.gd-submit{transform:rotate(-1deg)}
+/* 最近决策：微倾试卷 + 批改 */
+.gd-stack{display:flex;flex-direction:column;gap:10px;margin-left:-10px;padding-right:4px}
+.gd-sheet{position:relative;min-width:0;margin-left:0;padding:10px 12px 10px 16px;background:var(--pv-surface-2);
+  border:1px solid var(--pv-line);border-left:3px solid var(--pv-bad-soft)}
+.gd-sheet:nth-child(odd){transform:rotate(-0.6deg)}
+.gd-sheet:nth-child(even){transform:rotate(0.6deg)}
+.gd-sheet.is-inject{border-left-color:var(--pv-ok)}
+.gd-sheet.is-skip{border-left-color:var(--pv-bad)}
+.gd-sheet.is-observe{border-left-color:var(--pv-warn)}
+.gd-sheet-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gd-time{font-family:var(--pv-mono);font-size:11px;color:var(--pv-ink-3);letter-spacing:.04em}
+.gd-mark{flex:none;font-family:var(--pv-pix-en);font-size:12px;line-height:1;letter-spacing:.04em}
+.gd-mark.inject{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;
+  border:1.5px solid var(--pv-ok);color:var(--pv-ok);
+  box-shadow:0 0 0 2px var(--pv-surface-2),0 0 0 3px var(--pv-ok);transform:rotate(-8deg)}
+.gd-mark.skip{display:inline-grid;place-items:center;width:26px;height:26px;color:var(--pv-bad);
+  font-family:var(--pv-font);font-size:20px;transform:rotate(-4deg)}
+.gd-mark.observe{font-family:var(--pv-mono);font-size:12px;color:var(--pv-warn);
+  border-bottom:1.5px solid var(--pv-warn);padding-bottom:1px;transform:rotate(-1deg)}
+.gd-mark.none{color:var(--pv-ink-3)}
+.gd-confbox{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
+.gd-conf{font-family:var(--pv-mono);font-size:11px;color:var(--pv-ink-2);font-variant-numeric:tabular-nums}
+.gd-bubrow{display:inline-flex;gap:3px;align-items:center}
+.gd-bub{display:inline-block;width:10px;height:10px;border:1px solid var(--pv-line-2);background:transparent}
+.gd-bub.on{background:var(--pv-gold);border-color:var(--pv-gold)}
+.gd-quote{margin:6px 0 0;padding:2px 0 2px 10px;border-left:1px solid var(--pv-gold-2);
+  font-family:var(--pv-mono);font-style:italic;font-size:12px;color:var(--pv-ink);overflow-wrap:anywhere}
+.gd-reason{margin:4px 0 0;font-size:11px;color:var(--pv-ink-2);transform:rotate(-1deg);
+  transform-origin:left top;display:inline-block;max-width:100%;overflow-wrap:anywhere}
+.gd-skel{display:flex;gap:10px;align-items:center;padding:12px;border:1px dashed var(--pv-line-2);background:var(--pv-surface-2)}
+@media (max-width:760px){
+  .gd-stack{margin-left:0;padding-right:0}
+  .gd-sheet:nth-child(odd),.gd-sheet:nth-child(even){transform:none}
+  .gd-q{grid-template-columns:1fr;gap:4px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .gd-sheet,.gd-seal,.gd-reason,.gd-mark{transform:none!important}
+}
+</style>
 </head>
 <body>
-  <div class="pv-head">
-    <h1>群聊决策器</h1>
-    <div class="pv-sub">v3 · AI 读空气：先在零成本前置门上过滤，再让轻量模型判断「这条值不值得接」</div>
-  </div>
-
-  <div class="pv-panel">
-    <div class="pv-panel-h"><h2>状态</h2><i class="pv-rule"></i>
-      <span class="pv-count" id="ver">—</span></div>
-    <div class="pv-flex">
-      <span class="pv-tag" id="en-tag">读取中</span>
-      <button id="toggle" class="primary">切换启用</button>
-      <span class="pv-hint" style="margin:0">关掉 = 决策器不参与任何消息（发言闸与生成链不受影响）</span>
+  <div class="gd-deco" aria-hidden="true"></div>
+  <div class="gd-wrap">
+    <div class="pv-head">
+      <div class="pv-head-body">
+        <div class="pv-eyebrow pv-pix-en">GROUP_CHAT_DECIDER · MARKED PAPER</div>
+        <h1 class="pv-pix">群聊决策器</h1>
+        <div class="pv-sub">v3 · AI 读空气：先在零成本前置门上过滤，再让轻量模型判断「这条值不值得接」</div>
+      </div>
+      <div class="pv-toolbar" style="flex:none;align-items:center">
+        <span class="pv-count" id="updated">—</span>
+        <button class="btn sm" id="refresh" type="button">刷新</button>
+      </div>
     </div>
-    <div class="pv-stats" style="margin-top:14px">
-      <div class="pv-stat"><b id="s-profile">0</b><span>群画像</span></div>
-      <div class="pv-stat"><b id="s-topic">0</b><span>话题流</span></div>
-      <div class="pv-stat"><b id="s-emo">0</b><span>情绪记录</span></div>
-      <div class="pv-stat"><b id="s-chain">0</b><span>对话链</span></div>
+
+    <div class="pv-err gd-err" id="load-err" hidden>
+      <span id="load-err-text">读取失败</span>
+      <button class="btn sm" id="retry" type="button">重试</button>
     </div>
-  </div>
+    <div class="pv-msg" id="msg" role="status" aria-live="polite"></div>
 
-  <div class="pv-panel">
-    <div class="pv-panel-h"><h2>参与度</h2><i class="pv-rule"></i>
-      <span class="pv-count">决定它多主动找接梗点</span></div>
-    <div class="pv-flex" id="parts"></div>
-    <div class="pv-hint" id="part-hint">—</div>
-  </div>
-
-  <div class="pv-panel">
-    <div class="pv-panel-h"><h2>决策参数</h2><i class="pv-rule"></i>
-      <span class="pv-count">v3 真正消费的值 · 保存后立刻生效</span></div>
-    <table class="pv-table">
-      <thead><tr><th>参数</th><th style="width:150px">值</th><th>说明</th></tr></thead>
-      <tbody id="params"></tbody>
-    </table>
-    <div class="pv-flex" style="margin-top:12px">
-      <button class="primary" id="save-params">保存参数</button>
-      <span class="pv-hint" style="margin:0">置信度阈值：越低越保守（看不懂氛围时默认跳过）</span>
+    <div class="pv-panel">
+      <div class="pv-panel-h"><h2>状态</h2><i class="pv-rule"></i>
+        <span class="pv-count" id="ver">—</span></div>
+      <div class="pv-flex">
+        <span class="pv-tag" id="en-tag">读取中</span>
+        <button id="toggle" class="primary" type="button">切换启用</button>
+        <span class="pv-hint" style="margin:0">关掉 = 决策器不参与任何消息（发言闸与生成链不受影响）</span>
+      </div>
+      <div class="pv-stats" style="margin-top:14px">
+        <div class="pv-stat"><b id="s-profile">—</b><span>群画像</span></div>
+        <div class="pv-stat"><b id="s-topic">—</b><span>话题流</span></div>
+        <div class="pv-stat"><b id="s-emo">—</b><span>情绪记录</span></div>
+        <div class="pv-stat"><b id="s-chain">—</b><span>对话链</span></div>
+      </div>
     </div>
-    <div class="pv-msg" id="msg"></div>
-  </div>
 
-  <div class="pv-panel">
-    <div class="pv-panel-h"><h2>决策模型</h2><i class="pv-rule"></i>
-      <span class="pv-count">免密车道，不需要 Key</span></div>
-    <div class="pv-flex">
-      <select class="pv-select" id="model" style="max-width:300px"></select>
-      <button id="save-model">保存模型</button>
+    <div class="pv-panel">
+      <div class="pv-panel-h"><h2>参与度</h2><i class="pv-rule"></i>
+        <span class="pv-count">决定它多主动找接梗点 · 等级印章</span></div>
+      <div class="pv-flex" id="parts" aria-busy="true" aria-label="加载中">
+        <div class="pv-skeleton" style="width:64px;height:28px"></div>
+        <div class="pv-skeleton" style="width:64px;height:28px"></div>
+        <div class="pv-skeleton" style="width:64px;height:28px"></div>
+        <div class="pv-skeleton" style="width:64px;height:28px"></div>
+      </div>
+      <div class="pv-hint" id="part-hint">—</div>
     </div>
-  </div>
 
-  <div class="pv-panel">
-    <div class="pv-panel-h"><h2>最近决策</h2><i class="pv-rule"></i>
-      <span class="pv-count" id="recent-n">每 5 秒刷新</span></div>
-    <table class="pv-table">
-      <thead><tr><th style="width:64px">时间</th><th style="width:58px">动作</th><th style="width:64px">置信度</th>
-        <th>原因</th><th>触发消息</th></tr></thead>
-      <tbody id="recent"></tbody>
-    </table>
+    <div class="pv-panel">
+      <div class="pv-panel-h"><h2>决策参数</h2><i class="pv-rule"></i>
+        <span class="pv-count">v3 真正消费的值 · 交卷立刻生效</span></div>
+      <div class="gd-exam" id="params" aria-busy="true" aria-label="加载中">
+        <div class="gd-skel"><div class="pv-skeleton" style="width:40%"></div><div class="pv-skeleton" style="width:22%"></div></div>
+        <div class="gd-skel"><div class="pv-skeleton" style="width:46%"></div><div class="pv-skeleton" style="width:18%"></div></div>
+        <div class="gd-skel"><div class="pv-skeleton" style="width:36%"></div><div class="pv-skeleton" style="width:24%"></div></div>
+      </div>
+      <div class="gd-savebar">
+        <button class="primary gd-submit" id="save-params" type="button">交卷 · 保存参数</button>
+        <span class="pv-tag warn" id="dirty-params" hidden>有未保存改动</span>
+        <span class="pv-hint" style="margin:0">置信度阈值：越低越保守（看不懂氛围时默认跳过）</span>
+      </div>
+    </div>
+
+    <div class="pv-panel">
+      <div class="pv-panel-h"><h2>决策模型</h2><i class="pv-rule"></i>
+        <span class="pv-count">免密车道，不需要 Key</span></div>
+      <div class="pv-flex">
+        <select class="pv-select" id="model" style="max-width:300px" aria-label="决策模型"></select>
+        <button id="save-model" type="button">保存模型</button>
+      </div>
+    </div>
+
+    <div class="pv-panel">
+      <div class="pv-panel-h"><h2>最近决策</h2><i class="pv-rule"></i>
+        <span class="pv-count" id="recent-n">每 5 秒刷新</span></div>
+      <div class="gd-stack" id="recent" aria-busy="true" aria-label="加载中">
+        <div class="gd-skel"><div class="pv-skeleton" style="width:64px"></div><div class="pv-skeleton" style="width:36px;height:22px"></div><div class="pv-skeleton" style="flex:1"></div></div>
+        <div class="gd-skel"><div class="pv-skeleton" style="width:64px"></div><div class="pv-skeleton" style="width:36px;height:22px"></div><div class="pv-skeleton" style="flex:1"></div></div>
+        
+      </div>
+    </div>
   </div>
 
 <script>
-const API='/api/plugins/action';
-const $=id=>document.getElementById(id);
-const msg=$('msg');
+(function(){
+  'use strict';
+  const API = '/api/plugins/action';
+  const $ = id => document.getElementById(id);
+  const msgEl = $('msg');
+  let DIRTY_PARAMS = false;
 
-async function call(action,params){
-  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({plugin_id:'group_chat_decider',action,params:params||{}})});
-  const t=await r.text(); try{return JSON.parse(t)}catch{return {raw:t}}
-}
-function setMsg(t,ok){ msg.className='pv-msg '+(ok?'ok':'err'); msg.textContent=t||''; toast(t,ok); }
-/* 2026-12-18：操作反馈统一走 EBUI.toast + 行内 msg 双通道 */
-function toast(t,ok){ try { if (window.EBUI && EBUI.toast) EBUI.toast(t || '', ok ? 'ok' : 'err'); } catch (e) {} }
-function fmtTime(ts){ const d=new Date(ts*1000); return d.toTimeString().slice(0,8); }
-const ACT_LABEL={inject:'放行',skip:'跳过',observe:'观察',none:'—'};
-const ACT_CLASS={inject:'ok',skip:'',observe:'bad'};
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+  function uiToast(t, ok){ try{ if(window.EBUI && EBUI.toast){ EBUI.toast(t||'', ok ? 'ok' : 'err'); return; } }catch(e){} console.log('[decider]', t); }
+  function setMsg(t, ok){ msgEl.className = 'pv-msg ' + (ok?'ok':'err'); msgEl.textContent = t || ''; if(t) uiToast(t, ok); }
+  function onLoadError(t){ $('load-err-text').textContent = t; $('load-err').hidden = false; }
+  function clearLoadError(){ $('load-err').hidden = true; }
+  function fmtTime(ts){ const d = new Date(ts * 1000); return d.toTimeString().slice(0, 8); }
 
-function drawParts(cfg){
-  const lv=cfg.participation_levels||{};
-  const cur=cfg.participation||'normal';
-  $('parts').innerHTML=Object.keys(lv).map(k=>
-    '<button class="'+(k===cur?'primary':'')+'" data-part="'+k+'">'+lv[k]+'</button>').join('');
-  document.querySelectorAll('[data-part]').forEach(b=>b.onclick=async()=>{
-    const r=await call('set_config',{participation:b.dataset.part});
-    if(r&&r.ok){ setMsg('参与度已改为「'+lv[b.dataset.part]+'」',true); await load(); }
-    else setMsg('保存失败：'+JSON.stringify(r),false);
+  async function call(action, params){
+    try{
+      const r = await fetch(API, {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({plugin_id:'group_chat_decider', action, params: params || {}})});
+      const t = await r.text();
+      try{ return JSON.parse(t); }catch(e){ return {raw:t}; }
+    }catch(e){
+      throw new Error('请求失败：' + ((e && e.message) || e));
+    }
+  }
+  async function withBusy(btn, label, fn){
+    if(!btn) return fn();
+    const old = btn.textContent;
+    btn.disabled = true; btn.textContent = label;
+    try{ return await fn(); }
+    finally{ btn.disabled = false; btn.textContent = old; }
+  }
+
+  function drawParts(cfg){
+    const lv = cfg.participation_levels || {};
+    const cur = cfg.participation || 'normal';
+    const host = $('parts');
+    host.setAttribute('aria-busy', 'false');
+    host.innerHTML = Object.keys(lv).map(function(k){
+      return '<button type="button" class="gd-seal' + (k === cur ? ' is-on' : '')
+        + '" data-part="' + esc(k) + '" aria-pressed="' + (k === cur ? 'true' : 'false') + '">'
+        + esc(lv[k]) + '</button>';
+    }).join('') || '<span class="pv-hint" style="margin:0">没有参与度选项</span>';
+  }
+
+  function drawParams(cfg){
+    const p = cfg.decision_params || {}, d = cfg.decision_param_defaults || {};
+    const labels = {
+      confidence_threshold:'置信度阈值（越低越保守）',
+      max_context_messages:'送入 AI 的最近消息条数',
+      max_bot_replies:'窗口内最多发言次数（防刷屏）',
+      cooldown_seconds:'冷却秒数（0 = 不冷却）',
+      followup_wait_seconds:'接话窗口（追问还能再答）',
+      followup_max_chars:'追问的短消息阈值',
+      observe_before_silence_seconds:'沉默前观察秒数'
+    };
+    const host = $('params');
+    host.setAttribute('aria-busy', 'false');
+    host.innerHTML = Object.keys(d).map(function(k){
+      const isFloat = typeof d[k] === 'number' && !Number.isInteger(d[k]);
+      const val = p[k] != null ? p[k] : d[k];
+      return '<div class="gd-q"><div><span class="gd-k">' + esc(k) + '</span>'
+        + '<label class="gd-lab" for="gp_' + esc(k) + '">' + esc(labels[k] || k) + '</label></div>'
+        + '<div><input class="gd-line" id="gp_' + esc(k) + '" data-p="' + esc(k) + '" type="number" '
+        + 'step="' + (isFloat ? 0.05 : 1) + '" value="' + esc(val) + '" aria-label="' + esc(k) + '"></div>'
+        + '<div class="gd-def">默认 ' + esc(d[k]) + '</div></div>';
+    }).join('') || '<div class="pv-empty">没有可调参数</div>';
+  }
+
+  function drawRecent(list){
+    const host = $('recent');
+    host.setAttribute('aria-busy', 'false');
+    $('recent-n').textContent = list.length ? ('最近 ' + list.length + ' 条 · 每 5 秒刷新') : '暂无记录（有消息进来后出现）';
+    if(!list.length){
+      host.innerHTML = '<div class="pv-empty">还没有决策记录（有消息进来后出现）</div>';
+      return;
+    }
+    host.innerHTML = list.map(function(d){
+      const act = d.act || 'none';
+      let mark;
+      if(act === 'inject') mark = '<span class="gd-mark inject" title="放行">放行</span>';
+      else if(act === 'skip') mark = '<span class="gd-mark skip" title="跳过" aria-label="跳过">×</span>';
+      else if(act === 'observe'){
+        const after = d.after != null ? d.after : (d.after_seconds != null ? d.after_seconds : null);
+        mark = '<span class="gd-mark observe">观察' + (after != null ? (' ' + esc(after) + 's') : '') + '</span>';
+      } else mark = '<span class="gd-mark none">—</span>';
+
+      const rawConf = d.confidence != null ? Number(d.confidence) : null;
+      const conf = rawConf == null || isNaN(rawConf) ? null : Math.max(0, Math.min(1, rawConf));
+      let confHtml = '<span class="gd-conf">置信 —</span>';
+      if(conf != null){
+        const filled = Math.ceil(conf * 5);
+        confHtml = '<span class="gd-conf">置信 ' + conf.toFixed(2) + '</span><span class="gd-bubrow" aria-hidden="true">'
+          + [0,1,2,3,4].map(function(n){ return '<i class="gd-bub' + (n < filled ? ' on' : '') + '"></i>'; }).join('')
+          + '</span>';
+      }
+      return '<article class="gd-sheet is-' + esc(act) + '">'
+        + '<div class="gd-sheet-head"><span class="gd-time">' + esc(d.ts ? fmtTime(d.ts) : '—') + '</span>' + mark
+        + '<span class="gd-confbox">' + confHtml + '</span></div>'
+        + (d.text ? '<blockquote class="gd-quote">' + esc(d.text) + '</blockquote>' : '')
+        + (d.reason ? '<div class="gd-reason">' + esc(d.reason) + '</div>' : '')
+        + '</article>';
+    }).join('');
+  }
+
+  async function loadRecent(){
+    try{
+      const r = await call('recent');
+      drawRecent((r && r.decisions) || []);
+    }catch(e){
+      $('recent').setAttribute('aria-busy', 'false');
+      $('recent-n').textContent = '刷新失败';
+    }
+  }
+
+  async function load(opts){
+    opts = opts || {};
+    try{
+      const r = await call('get_config');
+      if(!r || !r.config){ onLoadError('读取失败：' + JSON.stringify(r && (r.error || r))); return; }
+      clearLoadError();
+      const c = r.config;
+      $('ver').textContent = 'group_chat_decider v3';
+      $('en-tag').textContent = r.enabled ? '已启用' : '已停用';
+      $('en-tag').className = 'pv-tag ' + (r.enabled ? 'ok' : 'bad');
+      drawParts(c);
+      if(!DIRTY_PARAMS || opts.force) drawParams(c);
+      const models = c.models || [];
+      $('model').innerHTML = models.map(function(m){
+        const id = typeof m === 'string' ? m : (m.id || m.name);
+        const label = typeof m === 'string' ? m : (m.label || m.name || id);
+        return '<option value="' + esc(id) + '"' + (id === c.active_model ? ' selected' : '') + '>' + esc(label) + '</option>';
+      }).join('') || '<option value="">（无可用模型）</option>';
+      const st = await call('stats');
+      const s = (st && st.stats) || {};
+      $('s-profile').textContent = s.group_profiles || 0;
+      $('s-topic').textContent = s.topic_flows || 0;
+      $('s-emo').textContent = s.emotion_logs || 0;
+      $('s-chain').textContent = s.conversation_chains || 0;
+      $('updated').textContent = '更新于 ' + new Date().toLocaleTimeString();
+      await loadRecent();
+    }catch(e){
+      onLoadError('读取失败：' + ((e && e.message) || e));
+      if(!opts.silent) setMsg('读取失败', false);
+    }
+  }
+
+  $('parts').addEventListener('click', async function(ev){
+    const b = ev.target && ev.target.closest ? ev.target.closest('button[data-part]') : null;
+    if(!b || b.disabled) return;
+    b.disabled = true;
+    try{
+      const r = await call('set_config', {participation: b.dataset.part});
+      if(r && r.ok){ setMsg('参与度已改为「' + (b.textContent || '').trim() + '」', true); await load(); }
+      else setMsg('保存失败：' + JSON.stringify(r), false);
+    }catch(e){ setMsg('保存失败：' + ((e&&e.message)||e), false); }
+    finally{ b.disabled = false; }
   });
-}
-function drawParams(cfg){
-  const p=cfg.decision_params||{}, d=cfg.decision_param_defaults||{};
-  const labels={
-    confidence_threshold:'置信度阈值（越低越保守）',
-    max_context_messages:'送入 AI 的最近消息条数',
-    max_bot_replies:'窗口内最多发言次数（防刷屏）',
-    cooldown_seconds:'冷却秒数（0 = 不冷却）',
-    followup_wait_seconds:'接话窗口（追问还能再答）',
-    followup_max_chars:'追问的短消息阈值',
-    observe_before_silence_seconds:'沉默前观察秒数'
+
+  $('params').addEventListener('input', function(ev){
+    if(ev.target && ev.target.dataset && ev.target.dataset.p){
+      DIRTY_PARAMS = true;
+      $('dirty-params').hidden = false;
+    }
+  });
+
+  $('toggle').onclick = async function(){
+    await withBusy($('toggle'), '处理中…', async function(){
+      try{
+        const r = await call('toggle');
+        if(r && ('enabled' in r)){ setMsg(r.enabled ? '已启用' : '已停用', true); await load(); }
+        else setMsg('切换失败：' + JSON.stringify(r), false);
+      }catch(e){ setMsg('切换失败：' + ((e&&e.message)||e), false); }
+    });
   };
-  $('params').innerHTML=Object.keys(d).map(k=>{
-    const isFloat=typeof d[k]==='number'&&!Number.isInteger(d[k]);
-    return '<tr><td><code>'+k+'</code></td>'
-      +'<td><input class="pv-input" data-p="'+k+'" type="number" step="'+(isFloat?0.05:1)+'" value="'
-      +(p[k]!=null?p[k]:d[k])+'"></td>'
-      +'<td class="pv-hint" style="margin:0">'+(labels[k]||('默认 '+d[k]))+'</td></tr>';
-  }).join('');
-}
-async function load(){
-  const r=await call('get_config');
-  if(!r||!r.config){ $('ver').textContent='读取失败'; return; }
-  const c=r.config;
-  $('ver').textContent='group_chat_decider v3';
-  $('en-tag').textContent=r.enabled?'已启用':'已停用';
-  $('en-tag').className='pv-tag '+(r.enabled?'ok':'bad');
-  drawParts(c);
-  drawParams(c);
-  const models=c.models||[];
-  $('model').innerHTML=models.map(m=>{
-    const id=typeof m==='string'?m:(m.id||m.name);
-    const label=typeof m==='string'?m:(m.label||m.name||id);
-    return '<option value="'+id+'"'+(id===c.active_model?' selected':'')+'>'+label+'</option>';
-  }).join('')||'<option value="">（无可用模型）</option>';
-  const st=await call('stats');
-  const s=(st&&st.stats)||{};
-  $('s-profile').textContent=s.group_profiles||0;
-  $('s-topic').textContent=s.topic_flows||0;
-  $('s-emo').textContent=s.emotion_logs||0;
-  $('s-chain').textContent=s.conversation_chains||0;
-  await loadRecent();
-}
-async function loadRecent(){
-  const r=await call('recent');
-  const list=(r&&r.decisions)||[];
-  $('recent-n').textContent=list.length?('最近 '+list.length+' 条 · 每 5 秒刷新'):'暂无记录（有消息进来后出现）';
-  $('recent').innerHTML=list.map(d=>{
-    const act=ACT_LABEL[d.act]||d.act;
-    return '<tr><td class="mono">'+fmtTime(d.ts)+'</td>'
-      +'<td><span class="pv-tag '+(ACT_CLASS[d.act]||'')+'">'+act+'</span></td>'
-      +'<td class="mono">'+(d.confidence!=null?Number(d.confidence).toFixed(2):'—')+'</td>'
-      +'<td>'+((d.reason||'').replace(/</g,'&lt;'))+'</td>'
-      +'<td class="pv-hint" style="margin:0">'+((d.text||'').replace(/</g,'&lt;'))+'</td></tr>';
-  }).join('')||'<tr><td colspan="5" class="pv-empty">还没有决策记录</td></tr>';
-}
-$('toggle').onclick=async()=>{
-  const r=await call('toggle');
-  if(r&&('enabled' in r)){ setMsg(r.enabled?'已启用':'已停用',true); await load(); }
-  else setMsg('切换失败：'+JSON.stringify(r),false);
-};
-$('save-params').onclick=async()=>{
-  const payload={};
-  document.querySelectorAll('[data-p]').forEach(i=>{ payload[i.dataset.p]=i.value; });
-  const r=await call('set_config',payload);
-  if(r&&r.ok){ setMsg('参数已保存',true); await load(); }
-  else setMsg('保存失败：'+JSON.stringify(r),false);
-};
-$('save-model').onclick=async()=>{
-  const r=await call('set_ai_config',{active_model:$('model').value});
-  if(r&&r.ok){ setMsg('模型已切换',true); await load(); }
-  else setMsg('切换失败：'+JSON.stringify(r),false);
-};
-load();
-setInterval(loadRecent, 5000);
+
+  $('save-params').onclick = async function(){
+    const payload = {};
+    document.querySelectorAll('[data-p]').forEach(function(i){ payload[i.dataset.p] = i.value; });
+    await withBusy($('save-params'), '交卷中…', async function(){
+      try{
+        const r = await call('set_config', payload);
+        if(r && r.ok){
+          DIRTY_PARAMS = false;
+          $('dirty-params').hidden = true;
+          setMsg('参数已保存', true);
+          await load({force:true});
+        } else setMsg('保存失败：' + JSON.stringify(r), false);
+      }catch(e){ setMsg('保存失败：' + ((e&&e.message)||e), false); }
+    });
+  };
+
+  $('save-model').onclick = async function(){
+    await withBusy($('save-model'), '保存中…', async function(){
+      try{
+        const r = await call('set_ai_config', {active_model: $('model').value});
+        if(r && r.ok){ setMsg('模型已切换', true); await load(); }
+        else setMsg('切换失败：' + JSON.stringify(r), false);
+      }catch(e){ setMsg('切换失败：' + ((e&&e.message)||e), false); }
+    });
+  };
+
+  $('refresh').onclick = function(){ load(); };
+  $('retry').onclick = function(){ clearLoadError(); load(); };
+
+  load();
+  setInterval(function(){ if(!document.hidden) loadRecent(); }, 5000);
+})();
 </script>
 </body>
 </html>

@@ -96,7 +96,8 @@ def main():
     check("G1 capabilities 有 #msg + notify + EBUI.toast",
           'id="msg"' in cap and "function notify(" in cap and "EBUI.toast" in cap)
     dec = (ROOT / "plugins" / "group_chat_decider" / "ui.html").read_text(encoding="utf-8")
-    check("G2 decider 的 setMsg 同时弹 toast", "toast(t,ok)" in dec and "EBUI.toast" in dec)
+    check("G2 decider 的 setMsg 同时弹 toast（uiToast→EBUI.toast 双通道）",
+          "uiToast(" in dec and "EBUI.toast" in dec and "setMsg" in dec)
 
     print("\n" + "=" * 56)
     print(f"通过 {PASS} / 失败 {FAIL}")

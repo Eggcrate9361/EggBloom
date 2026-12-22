@@ -23,6 +23,7 @@ SIGNATURES = {
     "vitals": ["vt-cards", "vt-card", "vt-lead", "vt-stamp", "vt-slip", "vt-colwrap", "vt-chartpaper"],
     "web_search": ["wse-stack", "wse-layer", "wse-l1", "wse-l2", "wse-l3", "wse-num", "wse-lever", "wse-sw", "wse-redact", "wse-deco"],
     "scheduler": ["tk-belt", "tk-ticket", "tk-stub", "tk-hole", "tk-ring", "tk-punch", "tk-blank", "tk-skel"],
+    "group_chat_decider": ["gd-stack", "gd-sheet", "gd-quote", "gd-mark", "gd-bub", "gd-seal", "gd-exam", "gd-line"],
     # 其余 P0 页随实现逐个登记：qzone / schedule / vitals /
     # web_search / scheduler / group_chat_decider / capabilities
 }
