@@ -164,3 +164,12 @@
 | `proactivity` / `proactive_talk` | 见 §6 | 已是完整样板（busy 文案、错误条+重试、脏标记、骨架） |
 
 **剩余（下一批）**：其余 20 余页里只有行内 msg 的，先靠共享层兜底网络级失败；后续再逐页补「保存 busy 文案 / 错误重试条 / 骨架 / 脏标记」，并统一 `setMsg` 双通道（行内 + toast）。
+
+## 8. P1 记录：反馈件逐页补齐（滚动）
+
+> P0 九页已做完整解构皮肤（见 `ui-p0-creative-plan-20261222.md`）；P1 页只补反馈件，不再重做视觉。
+
+| 页 | 日期 | 补了什么 | 顺带修的 bug |
+|---|---|---|---|
+| `bili` | 2026-12-22 | call() 网络 try/catch（不再抛未捕获）；toast/err 加 role=status/alert；`#err` 内嵌「重试」（解析失败可一键重试）；摘要/起草/执行/扫码/保存设置全部 busy；保存设置校验结果并 toast 成败；抽屉 7 个设置项 → 「有未保存改动」脏标记（保存成功才清）；写能力开关校验结果 | ① 重复 ID：tab 计数 `c-dm`/`c-cm` 与抽屉 checkbox 同名 → `getElementById` 永远拿到前面的 tab 计数 span，**「抓弹幕/抓热评」开关既读不回显也存不进去**；改名 tab 计数 `c-dm-cnt`/`c-cm-cnt`。② `saveCfg` 从不看返回值 → 失败也 toast「设置已保存」 |
+| `board_voice` | 2026-12-22 | 强度值初始骨架 + aria-busy；`load-err` + 重试；`#status` 加 aria-live 且 `setStatus` 同步 `EBUI.toast` 双通道；保存按钮 busy；切换时锁 switch 防连点；滑块改动亮「有未保存改动」、保存成功清；重置只改滑块仍标脏；返回按钮去内联 onclick | — |

@@ -565,6 +565,14 @@ label.sw input{accent-color:var(--pv-gold);width:15px;height:15px}
   border-radius:999px;padding:9px 18px;font-size:12.5px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
+<style id="pv-local">
+/* 2026-12-22 P1：错误条内嵌重试 + 抽屉未保存标记 */
+.err .retry{margin-left:10px;padding:2px 10px;font-size:12px;line-height:1.6;cursor:pointer;
+  background:transparent;border:1px solid var(--pv-bad);color:var(--pv-bad);border-radius:var(--pv-r-sm)}
+.err .retry:hover{background:var(--pv-bad-soft)}
+.err .retry:focus-visible{outline:none;box-shadow:var(--pv-ring)}
+#cfg-dirty{margin-left:8px;vertical-align:middle}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -613,7 +621,7 @@ label.sw input{accent-color:var(--pv-gold);width:15px;height:15px}
   </div>
   <div class="reslist" id="results"></div>
 
-  <div class="err" id="err"></div>
+  <div class="err" id="err" role="alert"></div>
 
   <div class="skel" id="skel">
     <div class="skrow skcover"></div>
@@ -651,8 +659,8 @@ label.sw input{accent-color:var(--pv-gold);width:15px;height:15px}
     <div class="tabs" id="tabs">
       <button class="tab on" data-pane="desc">简介</button>
       <button class="tab" data-pane="script">文稿<span class="cnt" id="c-script"></span></button>
-      <button class="tab" data-pane="dm">弹幕<span class="cnt" id="c-dm"></span></button>
-      <button class="tab" data-pane="cm">热评<span class="cnt" id="c-cm"></span></button>
+      <button class="tab" data-pane="dm">弹幕<span class="cnt" id="c-dm-cnt"></span></button>
+      <button class="tab" data-pane="cm">热评<span class="cnt" id="c-cm-cnt"></span></button>
       <button class="tab" data-pane="sum">摘要</button>
       <button class="tab" data-pane="write">发言<span class="cnt" id="c-write"></span></button>
     </div>
@@ -741,7 +749,8 @@ label.sw input{accent-color:var(--pv-gold);width:15px;height:15px}
           <input type="number" id="c-ttl" min="1" max="168"></div>
       </div>
       <div class="row"><button class="ghost" id="btn-save-cfg">保存设置</button>
-        <button class="ghost" id="btn-clear">清空缓存</button></div>
+        <button class="ghost" id="btn-clear">清空缓存</button>
+        <span class="pv-tag warn" id="cfg-dirty" hidden>有未保存改动</span></div>
     </div>
 
     <div class="sec">
@@ -767,7 +776,7 @@ label.sw input{accent-color:var(--pv-gold);width:15px;height:15px}
   </div>
 </aside>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 const API='/api/plugins/action', PID='bili';
@@ -775,9 +784,11 @@ const $=(id)=>document.getElementById(id);
 let D=null, pollTimer=null;
 
 async function call(action,params){
-  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({plugin_id:PID,action,params:params||{}})});
-  try{return await r.json();}catch(e){return {ok:false,error:'返回不是 JSON'};}
+  try{
+    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({plugin_id:PID,action,params:params||{}})});
+    try{return await r.json();}catch(e){return {ok:false,error:'返回不是 JSON'};}
+  }catch(e){ return {ok:false,error:'请求失败：'+((e&&e.message)||e)}; }
 }
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');
   clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),1800);}
@@ -787,7 +798,13 @@ function ts(s){s=Math.floor(+s||0);const h=Math.floor(s/3600),m=Math.floor(s%360
   return (h?h+':':'')+String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0');}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
-function setErr(msg){const e=$('err');if(msg){e.textContent=msg;e.classList.add('show');}else e.classList.remove('show');}
+function setErr(msg, retry){
+  const e=$('err');
+  if(!msg){ e.classList.remove('show'); e.innerHTML=''; return; }
+  e.innerHTML = esc(msg) + (typeof retry==='function' ? ' <button class="retry" type="button">重试</button>' : '');
+  if(typeof retry==='function'){ const b=e.querySelector('.retry'); if(b) b.onclick=function(){ setErr(''); retry(); }; }
+  e.classList.add('show');
+}
 function loading(on){$('skel').classList.toggle('show',on);$('btn-go').disabled=on;
   if(on){$('empty').classList.remove('show');$('card').classList.remove('show');}}
 
@@ -819,8 +836,8 @@ function render(d){
   $('desc').textContent=info.desc||'（UP 没写简介）';
 
   $('c-script').textContent=tr.cues&&tr.cues.length?(' '+tr.cues.length):'';
-  $('c-dm').textContent=dm.total?(' '+dm.total):'';
-  $('c-cm').textContent=cm.length?(' '+cm.length):'';
+  $('c-dm-cnt').textContent=dm.total?(' '+dm.total):'';
+  $('c-cm-cnt').textContent=cm.length?(' '+cm.length):'';
   $('script-meta').textContent=tr.cues&&tr.cues.length
     ? ('字幕轨'+(tr.lan_doc?' · '+tr.lan_doc:'')+' · '+tr.cues.length+' 条 · '+tr.text.length+' 字')
     : '没有字幕轨（要登录才有 AI 字幕；也可以先看弹幕高频词）';
@@ -853,7 +870,7 @@ async function parse(){
   setErr(''); loading(true);
   const r=await call('parse',{url});
   loading(false);
-  if(!r.ok){ setErr(r.error||'解析失败'); $('empty').classList.add('show');
+  if(!r.ok){ setErr(r.error||'解析失败', parse); $('empty').classList.add('show');
     $('empty').querySelector('h3').textContent='这个链接没解析出来';
     return; }
   render(r.data);
@@ -901,12 +918,16 @@ $('results').addEventListener('click',e=>{
 });
 async function summarize(){
   if(!D){toast('先解析一个视频');return;}
+  const btn=$('btn-sum'), old=btn.textContent; btn.disabled=true; btn.textContent='摘要中…';
   const box=$('sum');
   box.classList.remove('empty'); box.textContent='模型正在读…';
   switchTab('sum');
-  const r=await call('summary',{data:D});
-  if(!r.ok){ box.classList.add('empty'); box.textContent='摘要失败：'+(r.error||'未知'); return; }
-  box.textContent=r.summary;
+  try{
+    const r=await call('summary',{data:D});
+    if(!r.ok){ box.classList.add('empty'); box.textContent='摘要失败：'+(r.error||'未知');
+      toast('摘要失败'); return; }
+    box.textContent=r.summary; toast('摘要完成');
+  } finally { btn.disabled=false; btn.textContent=old; }
 }
 
 /* ── 页签 ─────────────────────────────────────────────────── */
@@ -948,11 +969,22 @@ async function loadStats(){
   $('chip-cache').querySelector('span').textContent='缓存 '+n;
 }
 async function saveCfg(){
-  await call('set_config',{enabled:$('c-enabled').checked,auto_read:$('c-auto').checked,
-    with_danmaku:$('c-dm').checked,with_comments:$('c-cm').checked,
-    inject_chars:+$('c-chars').value,inject_lines:+$('c-lines').value,ttl_hours:+$('c-ttl').value});
-  toast('设置已保存'); loadCfg();
+  const btn=$('btn-save-cfg'), old=btn.textContent; btn.disabled=true; btn.textContent='保存中…';
+  try{
+    const r=await call('set_config',{enabled:$('c-enabled').checked,auto_read:$('c-auto').checked,
+      with_danmaku:$('c-dm').checked,with_comments:$('c-cm').checked,
+      inject_chars:+$('c-chars').value,inject_lines:+$('c-lines').value,ttl_hours:+$('c-ttl').value});
+    if(r && r.ok !== false && !r.error){
+      $('cfg-dirty').hidden=true; toast('设置已保存'); await loadCfg();
+    } else {
+      toast('保存失败：'+((r&&(r.error||r.raw))||'未知'));
+    }
+  } finally { btn.disabled=false; btn.textContent=old; }
 }
+/* 2026-12-22 P1：抽屉里改任何设置项 → 亮「有未保存改动」（保存成功才清） */
+['c-enabled','c-auto','c-dm','c-cm','c-chars','c-lines','c-ttl'].forEach(function(id){
+  const el=$(id); if(el) el.addEventListener('input', function(){ $('cfg-dirty').hidden=false; });
+});
 
 /* 登录 */
 async function qrStart(){
@@ -970,7 +1002,10 @@ async function qrStart(){
     else if(p.hint) $('d-hint').textContent=p.hint;
   },2500);
 }
-$('btn-qr').onclick=qrStart;
+$('btn-qr').onclick=async()=>{
+  const b=$('btn-qr'), old=b.textContent; b.disabled=true;
+  try{ await qrStart(); } finally { b.disabled=false; b.textContent=old; }
+};
 $('btn-logout').onclick=async()=>{await call('logout');$('qr').classList.remove('on');loadCfg();toast('已退出登录');};
 $('btn-save-cookie').onclick=async()=>{
   const ck=$('cookie').value.trim(); if(!ck){toast('先粘贴 SESSDATA');return;}
@@ -1037,39 +1072,46 @@ async function doWrite(){
   if(!D){toast('先解析一个视频');return;}
   const kind=$('w-kind').value, text=$('w-text').value.trim();
   if(kind==='comment'||kind==='danmaku'){ if(!text){toast('写点内容');return;} }
+  const btn=$('w-send'), old=btn.textContent; btn.disabled=true; btn.textContent='执行中…';
   $('w-result').textContent='执行中…';
-  const map={comment:'post_comment',danmaku:'send_danmaku',like:'like_video',
-             coin:'coin_video',follow:'follow_up'};
-  const params={url:D.info.bvid||('av'+D.info.aid)};
-  if(kind==='comment'||kind==='danmaku') params.text=text;
-  const r=await call(map[kind],params);
-  if(r.ok){
-    $('w-result').textContent = r.dry_run ? ('干跑通过：'+(r.hint||'未真实发送'))
-      : ((r.hint||'已发送')+(r.rpid?(' · rpid '+r.rpid):''));
-    toast(r.dry_run?'干跑完成':'已发送');
-    if(!r.dry_run) $('w-text').value='';
-  }else{
-    $('w-result').textContent='被拒/失败：'+(r.error||'未知');
-    toast('没有执行：'+(r.error||'').slice(0,20));
-  }
+  try{
+    const map={comment:'post_comment',danmaku:'send_danmaku',like:'like_video',
+               coin:'coin_video',follow:'follow_up'};
+    const params={url:D.info.bvid||('av'+D.info.aid)};
+    if(kind==='comment'||kind==='danmaku') params.text=text;
+    const r=await call(map[kind],params);
+    if(r.ok){
+      $('w-result').textContent = r.dry_run ? ('干跑通过：'+(r.hint||'未真实发送'))
+        : ((r.hint||'已发送')+(r.rpid?(' · rpid '+r.rpid):''));
+      toast(r.dry_run?'干跑完成':'已发送');
+      if(!r.dry_run) $('w-text').value='';
+    }else{
+      $('w-result').textContent='被拒/失败：'+(r.error||'未知');
+      toast('没有执行：'+((r.error||'')+'').slice(0,20));
+    }
+  } finally { btn.disabled=false; btn.textContent=old; }
   loadWrite();
 }
 async function openWriteSettings(){
   const st=await call('write_status'); if(!st||st.error) return;
   const on=await ebConfirm('写能力当前：'+(st.enabled?'开启':'关闭')+'；'+(st.dry_run?'干跑':'真实发送')+'\n\n确定切换「开启/关闭」吗？');
   if(!on) return;
-  await call('set_write_config',{write_enabled:!st.enabled});
+  const r=await call('set_write_config',{write_enabled:!st.enabled});
+  if(r && r.ok === false){ toast('切换失败：'+((r.error||'')+'')); return; }
   toast(st.enabled?'写能力已关闭':'写能力已开启（仍在干跑）');
   loadWrite();
 }
 $('w-draft').onclick=async()=>{
   if(!D){toast('先解析一个视频');return;}
-  $('w-kind').value='comment';
-  $('w-result').textContent='模型在读这个视频，起草中…';
-  const r=await call('draft_comment',{url:D.info.bvid||('av'+D.info.aid),style:''});
-  if(r.ok){ $('w-text').value=r.draft||''; $('w-result').textContent=(r.note||'草稿已生成')+
-    (r.has_transcript?'':'（这个视频没字幕，只按弹幕和热评写的）'); }
-  else { $('w-result').textContent='草稿失败：'+(r.error||'未知'); }
+  const b=$('w-draft'), old=b.textContent; b.disabled=true; b.textContent='起草中…';
+  try{
+    $('w-kind').value='comment';
+    $('w-result').textContent='模型在读这个视频，起草中…';
+    const r=await call('draft_comment',{url:D.info.bvid||('av'+D.info.aid),style:''});
+    if(r.ok){ $('w-text').value=r.draft||''; $('w-result').textContent=(r.note||'草稿已生成')+
+      (r.has_transcript?'':'（这个视频没字幕，只按弹幕和热评写的）'); toast('草稿已生成'); }
+    else { $('w-result').textContent='草稿失败：'+(r.error||'未知'); toast('起草失败'); }
+  } finally { b.disabled=false; b.textContent=old; }
 };
 $('w-send').onclick=doWrite;
 $('w-settings').onclick=openWriteSettings;

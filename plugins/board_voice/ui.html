@@ -420,7 +420,13 @@ select.eb-native-hidden{
       <h1>委员会口音</h1>
       <div class="pv-sub" style="max-width:none">模仿《控制》The Board 说话风格，通过词对替换、斜杠分割、官僚前缀/后缀实现委员会口音转换。</div>
     </div>
+    <span class="pv-count" id="updated" style="flex:none;margin-top:var(--pv-1)">—</span>
     <span class="pv-tag gold" style="flex:none;margin-top:var(--pv-1)">board_voice v1.2.0</span>
+  </div>
+
+  <div class="pv-err" id="load-err" hidden>
+    <span id="load-err-text">读取失败</span>
+    <button class="btn sm" id="retry" type="button">重试</button>
   </div>
 
   <div class="pv-panel">
@@ -442,7 +448,7 @@ select.eb-native-hidden{
     <div class="pv-panel-h"><h2>转换强度</h2><i class="pv-rule"></i>
       <span class="pv-count">0 – 1 · 步进 0.05</span></div>
     <div class="pv-stats">
-      <div class="pv-stat"><b id="intensityValue">0.70</b><span>当前强度</span></div>
+      <div class="pv-stat"><b id="intensityValue" aria-busy="true"><span class="pv-skeleton" style="display:inline-block;width:44px;height:14px"></span></b><span>当前强度</span></div>
       <div class="pv-stat"><b>0.70</b><span>默认值</span></div>
       <div class="pv-stat"><b>0.50</b><span>斜杠门槛</span></div>
       <div class="pv-stat"><b>0.95</b><span>模板门槛</span></div>
@@ -455,12 +461,13 @@ select.eb-native-hidden{
       <span class="pv-hint" style="margin:0">1</span>
     </div>
     <div class="pv-flex" style="margin-top:var(--pv-4);flex-wrap:nowrap">
-      <button class="primary" id="saveBtn">保存</button>
-      <button id="resetBtn">重置</button>
+      <button class="primary" id="saveBtn" type="button">保存</button>
+      <button id="resetBtn" type="button">重置</button>
+      <span class="pv-tag warn" id="dirty" hidden>有未保存改动</span>
       <span class="pv-spacer"></span>
       <span class="pv-hint" style="margin:0">重置只改滑块，点保存才写入</span>
     </div>
-    <div class="pv-msg status" id="status"></div>
+    <div class="pv-msg status" id="status" role="status" aria-live="polite"></div>
   </div>
 
   <div class="pv-panel">
@@ -504,7 +511,7 @@ select.eb-native-hidden{
   </div>
 
   <div class="pv-flex" style="margin-top:var(--pv-4)">
-    <button class="ghost" onclick="window.parent.postMessage({type:'eggbloom:navigate',page:'plugins'},'*')">返回插件列表</button>
+    <button class="ghost" id="btn-back" type="button">返回插件列表</button>
   </div>
 
   <script>
@@ -516,11 +523,22 @@ select.eb-native-hidden{
     const intensityValue = document.getElementById('intensityValue');
     const saveBtn = document.getElementById('saveBtn');
     const resetBtn = document.getElementById('resetBtn');
+    let DIRTY = false;
 
-    function setStatus(text, kind){
+    function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+    function uiToast(msg, type){ try{ if(window.EBUI && EBUI.toast){ EBUI.toast(msg || '', type || ''); return; } }catch(e){} console.log('[board_voice]', msg); }
+    function setStatus(text, kind, quiet){
       statusEl.textContent = text;
-      statusEl.className = 'status ' + (kind || '');
+      statusEl.className = 'pv-msg status ' + (kind || '');
+      if(!quiet && text) uiToast(text, kind === 'error' ? 'err' : (kind === 'ok' ? 'ok' : ''));
     }
+    function markDirty(v){
+      DIRTY = !!v;
+      const d = document.getElementById('dirty');
+      if(d) d.hidden = !DIRTY;
+    }
+    function onLoadError(t){ document.getElementById('load-err-text').textContent = t; document.getElementById('load-err').hidden = false; }
+    function clearLoadError(){ document.getElementById('load-err').hidden = true; }
     function setToggleUI(enabled){
       enableSwitch.classList.toggle('on', enabled);
       enableSwitch.setAttribute('aria-checked', String(enabled));
@@ -528,29 +546,40 @@ select.eb-native-hidden{
     }
     async function call(action, params){
       const body = {plugin_id:'board_voice', action, ...(params ? {params} : {})};
-      const res = await fetch(API, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+      let res;
+      try{
+        res = await fetch(API, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+      }catch(e){
+        throw new Error('请求失败：' + ((e && e.message) || e));
+      }
       const text = await res.text();
       let data;
       try { data = JSON.parse(text); } catch { data = {raw:text}; }
       if(!res.ok) throw new Error(data.error || text || ('HTTP ' + res.status));
       return data;
     }
-    async function load(){
-      setStatus('加载中...');
+    async function load(opts){
+      opts = opts || {};
+      if(!opts.silent) setStatus('加载中...', '', true);
       try {
         const cfg = await call('get_config');
+        clearLoadError();
         const intensity = typeof cfg.intensity === 'number' ? cfg.intensity : 0.7;
+        intensityValue.removeAttribute('aria-busy');
         intensitySlider.value = intensity;
         intensityValue.textContent = Number(intensity).toFixed(2);
         setToggleUI(Boolean(cfg.enabled));
-        setStatus('已加载', 'ok');
+        markDirty(false);
+        document.getElementById('updated').textContent = '更新于 ' + new Date().toLocaleTimeString();
+        if(!opts.silent) setStatus('已加载', 'ok', true);
       } catch (e){
-        setStatus('加载失败：' + e.message, 'error');
+        onLoadError('读取失败：' + e.message);
+        if(!opts.silent) setStatus('加载失败：' + e.message, 'error', true);
       }
     }
     enableSwitch.addEventListener('click', async ()=>{
-      const next = !enableSwitch.classList.contains('on');
-      setStatus('切换中...');
+      enableSwitch.style.pointerEvents = 'none';
+      setStatus('切换中...', '', true);
       try {
         const res = await call('toggle');
         const enabled = Boolean(res.enabled);
@@ -558,30 +587,41 @@ select.eb-native-hidden{
         setStatus(enabled ? '已启用' : '已停用', 'ok');
       } catch (e){
         setStatus('切换失败：' + e.message, 'error');
-      }
+      } finally { enableSwitch.style.pointerEvents = ''; }
     });
     intensitySlider.addEventListener('input', ()=>{
       intensityValue.textContent = Number(intensitySlider.value).toFixed(2);
+      markDirty(true);
+      setStatus('有未保存的改动', '', true);
     });
     saveBtn.addEventListener('click', async ()=>{
-      setStatus('保存中...');
+      const old = saveBtn.textContent;
+      saveBtn.disabled = true; saveBtn.textContent = '保存中…';
+      setStatus('保存中...', '', true);
       try {
         const saved = await call('set_config', {intensity: Number(intensitySlider.value)});
         const intensity = typeof saved.intensity === 'number' ? saved.intensity : Number(intensitySlider.value);
         intensitySlider.value = intensity;
         intensityValue.textContent = Number(intensity).toFixed(2);
+        markDirty(false);
         setStatus('已保存', 'ok');
       } catch (e){
         setStatus('保存失败：' + e.message, 'error');
-      }
+      } finally { saveBtn.disabled = false; saveBtn.textContent = old; }
     });
     resetBtn.addEventListener('click', ()=>{
       intensitySlider.value = 0.7;
       intensityValue.textContent = '0.70';
+      markDirty(true);
       setStatus('已重置为默认值，请点击保存', '');
     });
+    document.getElementById('retry').addEventListener('click', ()=>{ clearLoadError(); load(); });
+    document.getElementById('btn-back').addEventListener('click', ()=>{
+      window.parent.postMessage({type:'eggbloom:navigate', page:'plugins'}, '*');
+    });
+    /* 进度条式滑块配色已在旧样式里；行内 ripple 若不需要可无视 */
     load();
-  </script>
+    </script>
 <script>
 (function(){
   if (window.__eggbMotion) return; window.__eggbMotion = true;
